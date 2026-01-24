@@ -76,8 +76,10 @@ export default function Today() {
         </Card>
       )}
 
-      {/* Habits Section */}
-      <Card>
+      {/* Two Column Layout for Habits & Daily Goals */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Habits Section */}
+        <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg">
             <Flame size={20} className="text-accent" />
@@ -139,11 +141,11 @@ export default function Today() {
             onAdd={(name) => createHabit.mutate({ name })}
             disabled={!canAddHabit}
           />
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Daily Goals Section */}
-      <Card>
+        {/* Daily Goals Section */}
+        <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg">
             <Target size={20} className="text-primary" />
@@ -197,8 +199,9 @@ export default function Today() {
             onAdd={(name) => createGoal.mutate({ name })}
             disabled={!canAddGoal}
           />
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
