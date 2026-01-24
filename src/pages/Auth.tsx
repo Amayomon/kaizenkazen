@@ -75,7 +75,7 @@ export default function Auth() {
         <div className="text-center mb-8">
           <span className="text-5xl mb-4 block">🎯</span>
           <h1 className="text-foreground mx-0 px-0 font-serif font-medium text-4xl">​KAIZEŇ</h1>
-          <p className="text-muted-foreground mt-2">Lepší pozdě než přece.      </p>
+          <p className="text-muted-foreground mt-2 font-extralight">- LEPŠÍ POZDĚ NEŽ PŘECE -       </p>
         </div>
 
         <Card className="shadow-medium">
