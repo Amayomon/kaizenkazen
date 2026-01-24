@@ -8,7 +8,6 @@ import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { getTodayDateString, formatFullDate, getToday, calculateStreak } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-
 export default function Today() {
   const today = getTodayDateString();
   const {
@@ -19,9 +18,8 @@ export default function Today() {
     isHabitCompleted,
     getHabitLogs,
     canAddHabit,
-    maxHabits,
+    maxHabits
   } = useHabits();
-
   const {
     activeGoals,
     isLoading: goalsLoading,
@@ -29,29 +27,22 @@ export default function Today() {
     toggleLog,
     isGoalCompleted,
     canAddGoal,
-    maxGoals,
+    maxGoals
   } = useDailyGoals();
-
   const isLoading = habitsLoading || goalsLoading;
-
   const completedHabitsCount = activeHabits.filter(h => isHabitCompleted(h.id, today)).length;
   const completedGoalsCount = activeGoals.filter(g => isGoalCompleted(g.id, today)).length;
   const totalItems = activeHabits.length + activeGoals.length;
   const completedItems = completedHabitsCount + completedGoalsCount;
-  const progressPercent = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
-
+  const progressPercent = totalItems > 0 ? Math.round(completedItems / totalItems * 100) : 0;
   if (isLoading) {
-    return (
-      <div className="space-y-6">
+    return <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-48 w-full" />
-      </div>
-    );
+      </div>;
   }
-
-  return (
-    <div className="space-y-6 fade-in">
+  return <div className="space-y-6 fade-in">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-foreground">Today</h1>
@@ -59,8 +50,7 @@ export default function Today() {
       </div>
 
       {/* Progress Summary */}
-      {totalItems > 0 && (
-        <Card className="bg-gradient-primary text-primary-foreground overflow-hidden">
+      {totalItems > 0 && <Card className="bg-gradient-primary text-primary-foreground overflow-hidden">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -73,8 +63,7 @@ export default function Today() {
               </div>
             </div>
           </CardContent>
-        </Card>
-      )}
+        </Card>}
 
       {/* Two Column Layout for Habits & Daily Goals */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -90,57 +79,31 @@ export default function Today() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {activeHabits.length === 0 ? (
-            <EmptyState
-              icon={Flame}
-              title="No habits yet"
-              description="Add your first habit to start tracking"
-            />
-          ) : (
-            activeHabits.map((habit) => {
-              const isCompleted = isHabitCompleted(habit.id, today);
-              const streak = calculateStreak(getHabitLogs(habit.id));
-              
-              return (
-                <div
-                  key={habit.id}
-                  className={cn(
-                    'flex items-center gap-3 p-3 rounded-lg border transition-all',
-                    isCompleted 
-                      ? 'bg-primary/5 border-primary/20' 
-                      : 'bg-card border-border hover:border-primary/30'
-                  )}
-                >
-                  <HabitCheckbox
-                    checked={isCompleted}
-                    onChange={() => toggleHabitLog.mutate({ habitId: habit.id, date: today })}
-                  />
+          {activeHabits.length === 0 ? <EmptyState icon={Flame} title="No habits yet" description="Add your first habit to start tracking" /> : activeHabits.map(habit => {
+            const isCompleted = isHabitCompleted(habit.id, today);
+            const streak = calculateStreak(getHabitLogs(habit.id));
+            return <div key={habit.id} className={cn('flex items-center gap-3 p-3 rounded-lg border transition-all', isCompleted ? 'bg-primary/5 border-primary/20' : 'bg-card border-border hover:border-primary/30')}>
+                  <HabitCheckbox checked={isCompleted} onChange={() => toggleHabitLog.mutate({
+                habitId: habit.id,
+                date: today
+              })} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{habit.emoji}</span>
-                      <span className={cn(
-                        'font-medium truncate',
-                        isCompleted && 'line-through text-muted-foreground'
-                      )}>
+                      
+                      <span className={cn('font-medium truncate', isCompleted && 'line-through text-muted-foreground')}>
                         {habit.name}
                       </span>
                     </div>
                   </div>
-                  {streak > 0 && (
-                    <span className="streak-badge">
+                  {streak > 0 && <span className="streak-badge">
                       🔥 {streak}
-                    </span>
-                  )}
-                </div>
-              );
-            })
-          )}
+                    </span>}
+                </div>;
+          })}
 
-          <AddItemForm
-            placeholder="Add a habit"
-            onAdd={(name) => createHabit.mutate({ name })}
-            disabled={!canAddHabit}
-          />
+          <AddItemForm placeholder="Add a habit" onAdd={name => createHabit.mutate({
+            name
+          })} disabled={!canAddHabit} />
           </CardContent>
         </Card>
 
@@ -156,52 +119,25 @@ export default function Today() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {activeGoals.length === 0 ? (
-            <EmptyState
-              icon={Target}
-              title="No daily goals"
-              description="Set up to 3 daily goals to focus on"
-            />
-          ) : (
-            activeGoals.map((goal) => {
-              const isCompleted = isGoalCompleted(goal.id, today);
-              
-              return (
-                <div
-                  key={goal.id}
-                  className={cn(
-                    'flex items-center gap-3 p-3 rounded-lg border transition-all',
-                    isCompleted 
-                      ? 'bg-success/5 border-success/20' 
-                      : 'bg-card border-border hover:border-success/30'
-                  )}
-                >
-                  <HabitCheckbox
-                    checked={isCompleted}
-                    onChange={() => toggleLog.mutate({ goalId: goal.id, date: today })}
-                  />
-                  <span className={cn(
-                    'flex-1 font-medium truncate',
-                    isCompleted && 'line-through text-muted-foreground'
-                  )}>
+          {activeGoals.length === 0 ? <EmptyState icon={Target} title="No daily goals" description="Set up to 3 daily goals to focus on" /> : activeGoals.map(goal => {
+            const isCompleted = isGoalCompleted(goal.id, today);
+            return <div key={goal.id} className={cn('flex items-center gap-3 p-3 rounded-lg border transition-all', isCompleted ? 'bg-success/5 border-success/20' : 'bg-card border-border hover:border-success/30')}>
+                  <HabitCheckbox checked={isCompleted} onChange={() => toggleLog.mutate({
+                goalId: goal.id,
+                date: today
+              })} />
+                  <span className={cn('flex-1 font-medium truncate', isCompleted && 'line-through text-muted-foreground')}>
                     {goal.name}
                   </span>
-                  {isCompleted && (
-                    <CheckCircle2 size={18} className="text-success" />
-                  )}
-                </div>
-              );
-            })
-          )}
+                  {isCompleted && <CheckCircle2 size={18} className="text-success" />}
+                </div>;
+          })}
 
-          <AddItemForm
-            placeholder="Add a daily goal"
-            onAdd={(name) => createGoal.mutate({ name })}
-            disabled={!canAddGoal}
-          />
+          <AddItemForm placeholder="Add a daily goal" onAdd={name => createGoal.mutate({
+            name
+          })} disabled={!canAddGoal} />
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
+    </div>;
 }
