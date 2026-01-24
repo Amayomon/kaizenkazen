@@ -37,7 +37,7 @@ export function Layout({
         <div className="container flex items-center justify-between h-14 px-4">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-5xl">○</span>
-            <span className="font-semibold text-foreground font-serif">​KAIZEŇ </span>
+            <span className="font-semibold text-foreground font-sans text-2xl text-center px-0">​K A I Z E Ň </span>
           </Link>
           
           {/* Desktop Nav */}
