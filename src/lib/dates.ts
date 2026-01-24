@@ -1,0 +1,110 @@
+import { format, startOfWeek, endOfWeek, eachDayOfInterval, subDays, isToday, isSameDay, parseISO, differenceInDays, startOfDay } from 'date-fns';
+
+// Timezone: Europe/Prague (CET/CEST)
+// Week starts on Monday
+
+export const TIMEZONE = 'Europe/Prague';
+export const WEEK_START = 1; // Monday = 1
+
+export function getToday(): Date {
+  return new Date();
+}
+
+export function getTodayDateString(): string {
+  return format(getToday(), 'yyyy-MM-dd');
+}
+
+export function getWeekStart(date: Date = getToday()): Date {
+  return startOfWeek(date, { weekStartsOn: WEEK_START });
+}
+
+export function getWeekEnd(date: Date = getToday()): Date {
+  return endOfWeek(date, { weekStartsOn: WEEK_START });
+}
+
+export function getWeekDays(date: Date = getToday()): Date[] {
+  return eachDayOfInterval({
+    start: getWeekStart(date),
+    end: getWeekEnd(date),
+  });
+}
+
+export function getWeekStartString(date: Date = getToday()): string {
+  return format(getWeekStart(date), 'yyyy-MM-dd');
+}
+
+export function getLast30Days(): Date[] {
+  const today = getToday();
+  return eachDayOfInterval({
+    start: subDays(today, 29),
+    end: today,
+  });
+}
+
+export function formatDateShort(date: Date | string): string {
+  const d = typeof date === 'string' ? parseISO(date) : date;
+  return format(d, 'MMM d');
+}
+
+export function formatDayName(date: Date): string {
+  return format(date, 'EEE');
+}
+
+export function formatDayNumber(date: Date): string {
+  return format(date, 'd');
+}
+
+export function formatFullDate(date: Date | string): string {
+  const d = typeof date === 'string' ? parseISO(date) : date;
+  return format(d, 'EEEE, MMMM d, yyyy');
+}
+
+export function formatWeekRange(date: Date): string {
+  const start = getWeekStart(date);
+  const end = getWeekEnd(date);
+  return `${format(start, 'MMM d')} - ${format(end, 'MMM d, yyyy')}`;
+}
+
+export function isTodayDate(date: Date | string): boolean {
+  const d = typeof date === 'string' ? parseISO(date) : date;
+  return isToday(d);
+}
+
+export function isSameDayDate(date1: Date | string, date2: Date | string): boolean {
+  const d1 = typeof date1 === 'string' ? parseISO(date1) : date1;
+  const d2 = typeof date2 === 'string' ? parseISO(date2) : date2;
+  return isSameDay(d1, d2);
+}
+
+export function dateToString(date: Date): string {
+  return format(date, 'yyyy-MM-dd');
+}
+
+export function calculateStreak(completedDates: string[]): number {
+  if (completedDates.length === 0) return 0;
+  
+  const sortedDates = [...completedDates].sort().reverse();
+  const today = startOfDay(getToday());
+  
+  let streak = 0;
+  let currentDate = today;
+  
+  for (const dateStr of sortedDates) {
+    const date = startOfDay(parseISO(dateStr));
+    const diff = differenceInDays(currentDate, date);
+    
+    if (diff === 0 || (diff === 1 && streak === 0)) {
+      streak++;
+      currentDate = date;
+    } else if (diff > 1) {
+      break;
+    }
+  }
+  
+  return streak;
+}
+
+export function calculateCompletionRate(completedCount: number, totalDays: number): number {
+  if (totalDays === 0) return 0;
+  return Math.round((completedCount / totalDays) * 100);
+}
