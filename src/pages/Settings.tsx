@@ -1,0 +1,230 @@
+import { useState } from 'react';
+import { Trash2, Edit2, Check, X, LogOut } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useAuth } from '@/hooks/useAuth';
+import { useHabits } from '@/hooks/useHabits';
+import { useDailyGoals } from '@/hooks/useDailyGoals';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+
+export default function Settings() {
+  const { user, signOut } = useAuth();
+  const { activeHabits, isLoading: habitsLoading, updateHabit, deleteHabit } = useHabits();
+  const { activeGoals, isLoading: goalsLoading, updateGoal, deleteGoal } = useDailyGoals();
+  
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState('');
+
+  const startEditing = (id: string, currentName: string) => {
+    setEditingId(id);
+    setEditValue(currentName);
+  };
+
+  const cancelEditing = () => {
+    setEditingId(null);
+    setEditValue('');
+  };
+
+  const saveHabitEdit = (id: string) => {
+    if (editValue.trim()) {
+      updateHabit.mutate({ id, name: editValue.trim() });
+    }
+    cancelEditing();
+  };
+
+  const saveGoalEdit = (id: string) => {
+    if (editValue.trim()) {
+      updateGoal.mutate({ id, name: editValue.trim() });
+    }
+    cancelEditing();
+  };
+
+  const isLoading = habitsLoading || goalsLoading;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 fade-in">
+      <div>
+        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+        <p className="text-muted-foreground">Manage your habits and goals</p>
+      </div>
+
+      {/* Account Info */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg">Account</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium">{user?.email}</p>
+              <p className="text-sm text-muted-foreground">Signed in</p>
+            </div>
+            <Button variant="outline" onClick={signOut} className="gap-2">
+              <LogOut size={16} />
+              Sign out
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Manage Habits */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg">Manage Habits</CardTitle>
+          <CardDescription>Edit or remove your habits</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {activeHabits.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-4 text-center">
+              No habits yet. Add some on the Today page!
+            </p>
+          ) : (
+            activeHabits.map((habit) => (
+              <div
+                key={habit.id}
+                className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card"
+              >
+                <span className="text-lg">{habit.emoji}</span>
+                
+                {editingId === habit.id ? (
+                  <>
+                    <Input
+                      value={editValue}
+                      onChange={(e) => setEditValue(e.target.value)}
+                      className="flex-1"
+                      autoFocus
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') saveHabitEdit(habit.id);
+                        if (e.key === 'Escape') cancelEditing();
+                      }}
+                    />
+                    <Button size="icon" variant="ghost" onClick={() => saveHabitEdit(habit.id)}>
+                      <Check size={16} className="text-success" />
+                    </Button>
+                    <Button size="icon" variant="ghost" onClick={cancelEditing}>
+                      <X size={16} />
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <span className="flex-1 font-medium">{habit.name}</span>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => startEditing(habit.id, habit.name)}
+                    >
+                      <Edit2 size={16} />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => deleteHabit.mutate(habit.id)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </>
+                )}
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Manage Daily Goals */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg">Manage Daily Goals</CardTitle>
+          <CardDescription>Edit or remove your daily goals</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {activeGoals.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-4 text-center">
+              No daily goals yet. Add some on the Today page!
+            </p>
+          ) : (
+            activeGoals.map((goal) => (
+              <div
+                key={goal.id}
+                className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card"
+              >
+                {editingId === goal.id ? (
+                  <>
+                    <Input
+                      value={editValue}
+                      onChange={(e) => setEditValue(e.target.value)}
+                      className="flex-1"
+                      autoFocus
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') saveGoalEdit(goal.id);
+                        if (e.key === 'Escape') cancelEditing();
+                      }}
+                    />
+                    <Button size="icon" variant="ghost" onClick={() => saveGoalEdit(goal.id)}>
+                      <Check size={16} className="text-success" />
+                    </Button>
+                    <Button size="icon" variant="ghost" onClick={cancelEditing}>
+                      <X size={16} />
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <span className="flex-1 font-medium">{goal.name}</span>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => startEditing(goal.id, goal.name)}
+                    >
+                      <Edit2 size={16} />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => deleteGoal.mutate(goal.id)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </>
+                )}
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Timezone Info */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg">Preferences</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium">Timezone</p>
+              <p className="text-sm text-muted-foreground">Europe/Prague (CET)</p>
+            </div>
+          </div>
+          <div className="flex items-center justify-between mt-4">
+            <div>
+              <p className="font-medium">Week starts on</p>
+              <p className="text-sm text-muted-foreground">Monday</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
