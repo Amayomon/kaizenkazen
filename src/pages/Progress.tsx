@@ -1,7 +1,9 @@
-import { TrendingUp, Flame, Target, Calendar } from 'lucide-react';
+import { useState } from 'react';
+import { TrendingUp, Flame, Target } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ProgressRing } from '@/components/ProgressRing';
 import { EmptyState } from '@/components/EmptyState';
+import { HabitHeatmap } from '@/components/HabitHeatmap';
 import { useHabits } from '@/hooks/useHabits';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { 
@@ -13,8 +15,16 @@ import {
 } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function Progress() {
+  const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
   const last30Days = getLast30Days();
   
   const {
@@ -31,6 +41,14 @@ export default function Progress() {
   } = useDailyGoals();
 
   const isLoading = habitsLoading || goalsLoading;
+
+  // Prepare heatmap data
+  const habitLogsMap: Record<string, string[]> = {};
+  const habitNamesMap: Record<string, string> = {};
+  activeHabits.forEach(habit => {
+    habitLogsMap[habit.id] = getHabitLogs(habit.id);
+    habitNamesMap[habit.id] = `${habit.emoji || ''} ${habit.name}`.trim();
+  });
 
   // Calculate overall stats
   const habitStats = activeHabits.map(habit => {
@@ -103,8 +121,42 @@ export default function Progress() {
     <div className="space-y-6 fade-in">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Progress</h1>
-        <p className="text-muted-foreground">Last 30 days</p>
+        <p className="text-muted-foreground">Track your habit journey</p>
       </div>
+
+      {/* Year Overview Heatmap */}
+      {activeHabits.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg">Year Overview</CardTitle>
+              <Select
+                value={selectedHabitId || 'all'}
+                onValueChange={(value) => setSelectedHabitId(value === 'all' ? null : value)}
+              >
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="All Habits" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Habits</SelectItem>
+                  {activeHabits.map(habit => (
+                    <SelectItem key={habit.id} value={habit.id}>
+                      {habit.emoji} {habit.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <HabitHeatmap
+              habitLogs={habitLogsMap}
+              habitNames={habitNamesMap}
+              selectedHabitId={selectedHabitId}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Overview Cards */}
       <div className="grid grid-cols-2 gap-4">
@@ -112,7 +164,7 @@ export default function Progress() {
           <CardContent className="p-4 flex flex-col items-center justify-center">
             <ProgressRing percentage={overallHabitRate} size={72} />
             <p className="mt-2 text-sm font-medium text-foreground">Habits</p>
-            <p className="text-xs text-muted-foreground">Completion rate</p>
+            <p className="text-xs text-muted-foreground">30-day rate</p>
           </CardContent>
         </Card>
 
@@ -120,7 +172,7 @@ export default function Progress() {
           <CardContent className="p-4 flex flex-col items-center justify-center">
             <ProgressRing percentage={overallGoalRate} size={72} />
             <p className="mt-2 text-sm font-medium text-foreground">Daily Goals</p>
-            <p className="text-xs text-muted-foreground">Completion rate</p>
+            <p className="text-xs text-muted-foreground">30-day rate</p>
           </CardContent>
         </Card>
       </div>

@@ -108,3 +108,21 @@ export function calculateCompletionRate(completedCount: number, totalDays: numbe
   if (totalDays === 0) return 0;
   return Math.round((completedCount / totalDays) * 100);
 }
+
+export function getLast365Days(): Date[] {
+  const today = getToday();
+  return eachDayOfInterval({
+    start: subDays(today, 364),
+    end: today,
+  });
+}
+
+export function getWeekNumber(date: Date): number {
+  const start = startOfWeek(date, { weekStartsOn: WEEK_START });
+  const yearStart = startOfWeek(new Date(date.getFullYear(), 0, 1), { weekStartsOn: WEEK_START });
+  return Math.floor(differenceInDays(start, yearStart) / 7);
+}
+
+export function getMonthLabel(date: Date): string {
+  return format(date, 'MMM');
+}
