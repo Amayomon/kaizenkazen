@@ -74,8 +74,7 @@ export default function Auth() {
       <div className="w-full max-w-md animate-scale-in">
         <div className="text-center mb-8">
           
-          <h1 className="text-foreground mx-0 px-0 font-medium text-4xl font-sans">○
-​K A I Z E Ň</h1>
+          <h1 className="text-foreground mx-0 px-0 font-medium text-4xl font-sans">K A I Z E Ň</h1>
           <p className="text-muted-foreground mt-2 font-extralight">- LEPŠÍ POZDĚ NEŽ PŘECE -       </p>
         </div>
 
