@@ -8,41 +8,43 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { z } from 'zod';
-
 const authSchema = z.object({
   email: z.string().email('Please enter a valid email'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(6, 'Password must be at least 6 characters')
 });
-
 export default function Auth() {
-  const { user, loading, signIn, signUp } = useAuth();
+  const {
+    user,
+    loading,
+    signIn,
+    signUp
+  } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+    return <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="animate-pulse text-muted-foreground">Loading...</div>
-      </div>
-    );
+      </div>;
   }
-
   if (user) {
     return <Navigate to="/" replace />;
   }
-
   const handleSubmit = async (mode: 'signin' | 'signup') => {
-    const validation = authSchema.safeParse({ email, password });
+    const validation = authSchema.safeParse({
+      email,
+      password
+    });
     if (!validation.success) {
       toast.error(validation.error.errors[0].message);
       return;
     }
-
     setIsSubmitting(true);
     try {
       if (mode === 'signin') {
-        const { error } = await signIn(email, password);
+        const {
+          error
+        } = await signIn(email, password);
         if (error) {
           if (error.message.includes('Invalid login credentials')) {
             toast.error('Invalid email or password');
@@ -51,7 +53,9 @@ export default function Auth() {
           }
         }
       } else {
-        const { error } = await signUp(email, password);
+        const {
+          error
+        } = await signUp(email, password);
         if (error) {
           if (error.message.includes('already registered')) {
             toast.error('This email is already registered. Try signing in instead.');
@@ -66,13 +70,11 @@ export default function Auth() {
       setIsSubmitting(false);
     }
   };
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-warm p-4">
+  return <div className="min-h-screen flex items-center justify-center bg-gradient-warm p-4">
       <div className="w-full max-w-md animate-scale-in">
         <div className="text-center mb-8">
           <span className="text-5xl mb-4 block">🎯</span>
-          <h1 className="text-2xl font-bold text-foreground">Habit Tracker</h1>
+          <h1 className="text-foreground mx-0 px-0 font-serif font-medium text-4xl">​KAIZEŇ</h1>
           <p className="text-muted-foreground mt-2">Build better habits, achieve your goals</p>
         </div>
 
@@ -91,35 +93,20 @@ export default function Auth() {
                 <CardDescription className="mb-4">
                   Sign in to your account to continue
                 </CardDescription>
-                <form onSubmit={(e) => { e.preventDefault(); handleSubmit('signin'); }}>
+                <form onSubmit={e => {
+                e.preventDefault();
+                handleSubmit('signin');
+              }}>
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="signin-email">Email</Label>
-                      <Input
-                        id="signin-email"
-                        type="email"
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                      />
+                      <Input id="signin-email" type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="signin-password">Password</Label>
-                      <Input
-                        id="signin-password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                      />
+                      <Input id="signin-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} required />
                     </div>
-                    <Button 
-                      type="submit" 
-                      className="w-full" 
-                      disabled={isSubmitting}
-                    >
+                    <Button type="submit" className="w-full" disabled={isSubmitting}>
                       {isSubmitting ? 'Signing in...' : 'Sign In'}
                     </Button>
                   </div>
@@ -131,39 +118,23 @@ export default function Auth() {
                 <CardDescription className="mb-4">
                   Get started with your habit tracking journey
                 </CardDescription>
-                <form onSubmit={(e) => { e.preventDefault(); handleSubmit('signup'); }}>
+                <form onSubmit={e => {
+                e.preventDefault();
+                handleSubmit('signup');
+              }}>
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="signup-email">Email</Label>
-                      <Input
-                        id="signup-email"
-                        type="email"
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                      />
+                      <Input id="signup-email" type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="signup-password">Password</Label>
-                      <Input
-                        id="signup-password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        minLength={6}
-                      />
+                      <Input id="signup-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
                       <p className="text-xs text-muted-foreground">
                         Must be at least 6 characters
                       </p>
                     </div>
-                    <Button 
-                      type="submit" 
-                      className="w-full" 
-                      disabled={isSubmitting}
-                    >
+                    <Button type="submit" className="w-full" disabled={isSubmitting}>
                       {isSubmitting ? 'Creating account...' : 'Create Account'}
                     </Button>
                   </div>
@@ -173,6 +144,5 @@ export default function Auth() {
           </Tabs>
         </Card>
       </div>
-    </div>
-  );
+    </div>;
 }
