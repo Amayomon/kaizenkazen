@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Calendar, CalendarDays, BarChart3, Settings, LogOut } from 'lucide-react';
+import { Calendar, CalendarDays, BarChart3, Settings, LogOut, CreditCard } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,10 @@ const navItems = [{
   path: '/progress',
   label: 'Progress',
   icon: BarChart3
+}, {
+  path: '/subscriptions',
+  label: 'Subscription',
+  icon: CreditCard
 }, {
   path: '/settings',
   label: 'Settings',

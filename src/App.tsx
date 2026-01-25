@@ -10,6 +10,7 @@ import Auth from "./pages/Auth";
 import Today from "./pages/Today";
 import Week from "./pages/Week";
 import Progress from "./pages/Progress";
+import Subscriptions from "./pages/Subscriptions";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
@@ -59,6 +60,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Progress />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/subscriptions"
+              element={
+                <ProtectedRoute>
+                  <Subscriptions />
                 </ProtectedRoute>
               }
             />
