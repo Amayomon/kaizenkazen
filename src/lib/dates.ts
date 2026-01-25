@@ -117,6 +117,26 @@ export function getLast365Days(): Date[] {
   });
 }
 
+export function getLast8Weeks(): Date[] {
+  const today = getToday();
+  // Get the end of the current week (Sunday)
+  const weekEnd = endOfWeek(today, { weekStartsOn: WEEK_START });
+  // Go back 8 weeks (56 days) from the start of this week
+  const weekStart = startOfWeek(subDays(weekEnd, 55), { weekStartsOn: WEEK_START });
+  
+  return eachDayOfInterval({
+    start: weekStart,
+    end: weekEnd,
+  });
+}
+
+export function getLast8WeeksStartDate(): string {
+  const today = getToday();
+  const weekEnd = endOfWeek(today, { weekStartsOn: WEEK_START });
+  const weekStart = startOfWeek(subDays(weekEnd, 55), { weekStartsOn: WEEK_START });
+  return format(weekStart, 'yyyy-MM-dd');
+}
+
 export function getWeekNumber(date: Date): number {
   const start = startOfWeek(date, { weekStartsOn: WEEK_START });
   const yearStart = startOfWeek(new Date(date.getFullYear(), 0, 1), { weekStartsOn: WEEK_START });
