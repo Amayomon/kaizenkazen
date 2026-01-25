@@ -141,6 +141,51 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          auto_renew: boolean
+          billing_period: Database["public"]["Enums"]["billing_period"]
+          cost: number | null
+          created_at: string
+          currency: string | null
+          id: string
+          name: string
+          notes: string | null
+          provider: string | null
+          renewal_date: string
+          status: Database["public"]["Enums"]["subscription_status"]
+          user_id: string
+        }
+        Insert: {
+          auto_renew?: boolean
+          billing_period?: Database["public"]["Enums"]["billing_period"]
+          cost?: number | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          provider?: string | null
+          renewal_date: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          user_id: string
+        }
+        Update: {
+          auto_renew?: boolean
+          billing_period?: Database["public"]["Enums"]["billing_period"]
+          cost?: number | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          provider?: string | null
+          renewal_date?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       weekly_goals: {
         Row: {
           created_at: string
@@ -179,7 +224,8 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      billing_period: "monthly" | "yearly" | "weekly" | "one_time" | "custom"
+      subscription_status: "active" | "canceled" | "paused"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -306,6 +352,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      billing_period: ["monthly", "yearly", "weekly", "one_time", "custom"],
+      subscription_status: ["active", "canceled", "paused"],
+    },
   },
 } as const
