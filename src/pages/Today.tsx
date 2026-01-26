@@ -94,12 +94,7 @@ export default function Today() {
         <p className="text-muted-foreground">{formatFullDate(getToday())}</p>
       </div>
 
-      {/* Global Habit Heatmap - Always visible at top */}
-      <MiniHeatmap 
-        habitLogs={heatmapData}
-        activeHabitIds={activeHabitIds}
-        onCellClick={handleHeatmapCellClick}
-      />
+      {/* Progress Summary moved up */}
 
       {/* Progress Summary */}
       {totalItems > 0 && (
@@ -298,6 +293,13 @@ export default function Today() {
           />
         </CardContent>
       </Card>
+
+      {/* Global Habit Heatmap - Historical context at bottom */}
+      <MiniHeatmap 
+        habitLogs={heatmapData}
+        activeHabitIds={activeHabitIds}
+        onCellClick={handleHeatmapCellClick}
+      />
     </div>
   );
 }
