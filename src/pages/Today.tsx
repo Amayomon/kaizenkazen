@@ -1,4 +1,4 @@
-import { Flame, Target, CheckCircle2, Calendar } from 'lucide-react';
+import { Flame, Target, CheckCircle2, Calendar, Star } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HabitCheckbox } from '@/components/HabitCheckbox';
 import { AddItemForm } from '@/components/AddItemForm';
@@ -7,7 +7,7 @@ import { MiniHeatmap } from '@/components/MiniHeatmap';
 import { useHabits } from '@/hooks/useHabits';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { useWeeklyGoals } from '@/hooks/useWeeklyGoals';
-import { getTodayDateString, formatFullDate, getToday, calculateStreak } from '@/lib/dates';
+import { getTodayDateString, formatFullDate, getToday } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
@@ -23,7 +23,9 @@ export default function Today() {
     isHabitCompleted,
     getHabitLogs,
     canAddHabit,
-    maxHabits
+    maxHabits,
+    primaryHabitId,
+    setPrimaryHabit
   } = useHabits();
   
   const {
@@ -61,6 +63,16 @@ export default function Today() {
     [activeHabits]
   );
 
+  // Sort habits: primary first, then others
+  const sortedHabits = useMemo(() => {
+    if (!primaryHabitId) return activeHabits;
+    return [...activeHabits].sort((a, b) => {
+      if (a.id === primaryHabitId) return -1;
+      if (b.id === primaryHabitId) return 1;
+      return 0;
+    });
+  }, [activeHabits, primaryHabitId]);
+
   const completedHabitsCount = activeHabits.filter(h => isHabitCompleted(h.id, today)).length;
   const completedGoalsCount = activeGoals.filter(g => isGoalCompleted(g.id, today)).length;
   const totalItems = activeHabits.length + activeGoals.length;
@@ -73,6 +85,15 @@ export default function Today() {
       // For now, just a visual indicator is fine
     }
     // For past dates, we could show a detail modal in the future
+  };
+
+  const handleSetPrimary = (habitId: string) => {
+    // Toggle: if already primary, remove it; otherwise set as primary
+    if (primaryHabitId === habitId) {
+      setPrimaryHabit.mutate(null);
+    } else {
+      setPrimaryHabit.mutate(habitId);
+    }
   };
 
   if (isLoading) {
@@ -131,17 +152,19 @@ export default function Today() {
                 description="Add your first habit to start tracking" 
               />
             ) : (
-              activeHabits.map(habit => {
+              sortedHabits.map(habit => {
                 const isCompleted = isHabitCompleted(habit.id, today);
-                const streak = calculateStreak(getHabitLogs(habit.id));
+                const isPrimary = habit.id === primaryHabitId;
                 return (
                   <div 
                     key={habit.id} 
                     className={cn(
                       'flex items-center gap-3 p-3 rounded-lg border transition-all',
-                      isCompleted 
-                        ? 'bg-primary/5 border-primary/20' 
-                        : 'bg-card border-border hover:border-primary/30'
+                      isPrimary
+                        ? 'bg-primary/5 border-primary/30 ring-1 ring-primary/20'
+                        : isCompleted 
+                          ? 'bg-primary/5 border-primary/20' 
+                          : 'bg-card border-border hover:border-primary/30'
                     )}
                   >
                     <HabitCheckbox 
@@ -153,6 +176,9 @@ export default function Today() {
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
+                        {isPrimary && (
+                          <Star size={14} className="text-primary fill-primary flex-shrink-0" />
+                        )}
                         <span className={cn(
                           'font-medium truncate',
                           isCompleted && 'line-through text-muted-foreground'
@@ -161,11 +187,18 @@ export default function Today() {
                         </span>
                       </div>
                     </div>
-                    {streak > 0 && (
-                      <span className="streak-badge">
-                        🔥 {streak}
-                      </span>
-                    )}
+                    <button
+                      onClick={() => handleSetPrimary(habit.id)}
+                      className={cn(
+                        'p-1.5 rounded-md transition-colors',
+                        isPrimary 
+                          ? 'text-primary hover:bg-primary/10' 
+                          : 'text-muted-foreground/40 hover:text-muted-foreground hover:bg-muted'
+                      )}
+                      title={isPrimary ? 'Remove as primary' : 'Set as primary habit'}
+                    >
+                      <Star size={16} className={isPrimary ? 'fill-current' : ''} />
+                    </button>
                   </div>
                 );
               })

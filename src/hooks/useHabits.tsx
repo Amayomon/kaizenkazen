@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
+import { getTodayDateString } from '@/lib/dates';
 
 export interface Habit {
   id: string;
@@ -22,11 +23,20 @@ export interface HabitLog {
   created_at: string;
 }
 
+export interface PrimaryHabitDaily {
+  id: string;
+  user_id: string;
+  habit_id: string;
+  date: string;
+  created_at: string;
+}
+
 const MAX_ACTIVE_HABITS = 7;
 
 export function useHabits() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const today = getTodayDateString();
 
   const habitsQuery = useQuery({
     queryKey: ['habits', user?.id],
@@ -51,6 +61,21 @@ export function useHabits() {
       
       if (error) throw error;
       return data as HabitLog[];
+    },
+    enabled: !!user,
+  });
+
+  const primaryHabitQuery = useQuery({
+    queryKey: ['primary_habit_daily', user?.id, today],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('primary_habit_daily')
+        .select('*')
+        .eq('date', today)
+        .maybeSingle();
+      
+      if (error) throw error;
+      return data as PrimaryHabitDaily | null;
     },
     enabled: !!user,
   });
@@ -158,7 +183,43 @@ export function useHabits() {
     },
   });
 
+  const setPrimaryHabit = useMutation({
+    mutationFn: async (habitId: string | null) => {
+      if (!user) throw new Error('Not authenticated');
+
+      // First, delete any existing primary habit for today
+      await supabase
+        .from('primary_habit_daily')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('date', today);
+
+      // If habitId is null, just remove primary (already done above)
+      if (!habitId) {
+        return null;
+      }
+
+      // Insert the new primary habit
+      const { data, error } = await supabase
+        .from('primary_habit_daily')
+        .insert({
+          user_id: user.id,
+          habit_id: habitId,
+          date: today,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['primary_habit_daily'] });
+    },
+  });
+
   const activeHabits = habitsQuery.data?.filter(h => h.is_active) || [];
+  const primaryHabitId = primaryHabitQuery.data?.habit_id || null;
 
   const isHabitCompleted = (habitId: string, date: string): boolean => {
     return habitLogsQuery.data?.some(
@@ -176,7 +237,7 @@ export function useHabits() {
     habits: habitsQuery.data || [],
     activeHabits,
     habitLogs: habitLogsQuery.data || [],
-    isLoading: habitsQuery.isLoading || habitLogsQuery.isLoading,
+    isLoading: habitsQuery.isLoading || habitLogsQuery.isLoading || primaryHabitQuery.isLoading,
     createHabit,
     updateHabit,
     deleteHabit,
@@ -185,5 +246,7 @@ export function useHabits() {
     getHabitLogs,
     canAddHabit: activeHabits.length < MAX_ACTIVE_HABITS,
     maxHabits: MAX_ACTIVE_HABITS,
+    primaryHabitId,
+    setPrimaryHabit,
   };
 }
