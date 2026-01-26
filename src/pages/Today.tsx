@@ -88,31 +88,27 @@ export default function Today() {
 
   return (
     <div className="space-y-6 fade-in">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Today</h1>
-        <p className="text-muted-foreground">{formatFullDate(getToday())}</p>
-      </div>
-
-      {/* Progress Summary moved up */}
-
-      {/* Progress Summary */}
-      {totalItems > 0 && (
-        <Card className="bg-gradient-primary text-primary-foreground overflow-hidden">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm opacity-90">Today's Progress</p>
-                <p className="text-3xl font-bold">{progressPercent}%</p>
-                <p className="text-sm opacity-90">{completedItems} of {totalItems} completed</p>
-              </div>
-              <div className="text-6xl opacity-20">
-                {progressPercent === 100 ? '🎉' : '🎯'}
-              </div>
+      {/* Compact Header Row */}
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Today</h1>
+          <p className="text-sm text-muted-foreground">{formatFullDate(getToday())}</p>
+        </div>
+        
+        {totalItems > 0 && (
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted-foreground">
+              {completedItems} / {totalItems}
+            </span>
+            <div className="w-16 h-1 bg-muted rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-primary transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
             </div>
-          </CardContent>
-        </Card>
-      )}
+          </div>
+        )}
+      </div>
 
       {/* Two Column Layout for Habits & Daily Goals */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
