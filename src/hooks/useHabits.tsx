@@ -31,7 +31,7 @@ export interface PrimaryHabitDaily {
   created_at: string;
 }
 
-const MAX_ACTIVE_HABITS = 7;
+const MAX_ACTIVE_HABITS = 8;
 
 export function useHabits() {
   const { user } = useAuth();
