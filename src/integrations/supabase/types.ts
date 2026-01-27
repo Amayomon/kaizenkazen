@@ -275,6 +275,42 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_reviews: {
+        Row: {
+          created_at: string
+          id: string
+          is_completed: boolean
+          updated_at: string
+          user_id: string
+          week_start: string
+          what_didnt_work: string | null
+          what_to_change: string | null
+          what_worked: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          updated_at?: string
+          user_id: string
+          week_start: string
+          what_didnt_work?: string | null
+          what_to_change?: string | null
+          what_worked?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+          what_didnt_work?: string | null
+          what_to_change?: string | null
+          what_worked?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
