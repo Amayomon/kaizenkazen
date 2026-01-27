@@ -112,38 +112,38 @@ export default function Today() {
           </div>}
       </div>
 
-      {/* Two Column Layout for Habits & Daily Goals */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Three Column Layout for Habits, Daily Goals & Weekly Goals */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Habits Section */}
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Flame size={20} className="text-accent" />
+        <Card className="h-fit">
+          <CardHeader className="pb-2 pt-4 px-4">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Flame size={18} className="text-accent" />
               Habits
-              <span className="text-sm font-normal text-muted-foreground">
+              <span className="text-xs font-normal text-muted-foreground">
                 ({activeHabits.length}/{maxHabits})
               </span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {activeHabits.length === 0 ? <EmptyState icon={Flame} title="No habits yet" description="Add your first habit to start tracking" /> : sortedHabits.map(habit => {
+          <CardContent className="space-y-2 px-4 pb-4">
+            {activeHabits.length === 0 ? <EmptyState icon={Flame} title="No habits yet" description="Add your first habit" /> : sortedHabits.map(habit => {
             const isCompleted = isHabitCompleted(habit.id, today);
             const isPrimary = habit.id === primaryHabitId;
-            return <div key={habit.id} className={cn('flex items-center gap-3 p-3 rounded-lg border transition-all', isPrimary ? 'bg-primary/5 border-primary/30 ring-1 ring-primary/20' : isCompleted ? 'bg-primary/5 border-primary/20' : 'bg-card border-border hover:border-primary/30')}>
+            return <div key={habit.id} className={cn('flex items-center gap-2 p-2 rounded-md border transition-all', isPrimary ? 'bg-primary/5 border-primary/30 ring-1 ring-primary/20' : isCompleted ? 'bg-primary/5 border-primary/20' : 'bg-card border-border hover:border-primary/30')}>
                     <HabitCheckbox checked={isCompleted} onChange={() => toggleHabitLog.mutate({
                 habitId: habit.id,
                 date: today
               })} />
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        {isPrimary && <Star size={14} className="text-primary fill-primary flex-shrink-0" />}
-                        <span className={cn('font-medium truncate', isCompleted && 'line-through text-muted-foreground')}>
+                      <div className="flex items-center gap-1.5">
+                        {isPrimary && <Star size={12} className="text-primary fill-primary flex-shrink-0" />}
+                        <span className={cn('text-sm font-medium truncate', isCompleted && 'line-through text-muted-foreground')}>
                           {habit.name}
                         </span>
                       </div>
                     </div>
-                    <button onClick={() => handleSetPrimary(habit.id)} className={cn('p-1.5 rounded-md transition-colors', isPrimary ? 'text-primary hover:bg-primary/10' : 'text-muted-foreground/40 hover:text-muted-foreground hover:bg-muted')} title={isPrimary ? 'Remove as primary' : 'Set as primary habit'}>
-                      <Star size={16} className={isPrimary ? 'fill-current' : ''} />
+                    <button onClick={() => handleSetPrimary(habit.id)} className={cn('p-1 rounded transition-colors', isPrimary ? 'text-primary hover:bg-primary/10' : 'text-muted-foreground/40 hover:text-muted-foreground hover:bg-muted')} title={isPrimary ? 'Remove as primary' : 'Set as primary habit'}>
+                      <Star size={14} className={isPrimary ? 'fill-current' : ''} />
                     </button>
                   </div>;
           })}
@@ -155,28 +155,28 @@ export default function Today() {
         </Card>
 
         {/* Daily Goals Section */}
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Target size={20} className="text-primary" />
+        <Card className="h-fit">
+          <CardHeader className="pb-2 pt-4 px-4">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Target size={18} className="text-primary" />
               Daily Goals
-              <span className="text-sm font-normal text-muted-foreground">
+              <span className="text-xs font-normal text-muted-foreground">
                 ({activeGoals.length}/{maxGoals})
               </span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {activeGoals.length === 0 ? <EmptyState icon={Target} title="No daily goals" description="Set up to 3 daily goals to focus on" /> : activeGoals.map(goal => {
+          <CardContent className="space-y-2 px-4 pb-4">
+            {activeGoals.length === 0 ? <EmptyState icon={Target} title="No daily goals" description="Set goals to focus on" /> : activeGoals.map(goal => {
             const isCompleted = isGoalCompleted(goal.id, today);
-            return <div key={goal.id} className={cn('flex items-center gap-3 p-3 rounded-lg border transition-all', isCompleted ? 'bg-success/5 border-success/20' : 'bg-card border-border hover:border-success/30')}>
+            return <div key={goal.id} className={cn('flex items-center gap-2 p-2 rounded-md border transition-all', isCompleted ? 'bg-success/5 border-success/20' : 'bg-card border-border hover:border-success/30')}>
                     <HabitCheckbox checked={isCompleted} onChange={() => toggleLog.mutate({
                 goalId: goal.id,
                 date: today
               })} />
-                    <span className={cn('flex-1 font-medium truncate', isCompleted && 'line-through text-muted-foreground')}>
+                    <span className={cn('flex-1 text-sm font-medium truncate', isCompleted && 'line-through text-muted-foreground')}>
                       {goal.name}
                     </span>
-                    {isCompleted && <CheckCircle2 size={18} className="text-success" />}
+                    {isCompleted && <CheckCircle2 size={16} className="text-success flex-shrink-0" />}
                   </div>;
           })}
 
@@ -185,33 +185,33 @@ export default function Today() {
           })} disabled={!canAddGoal} />
           </CardContent>
         </Card>
-      </div>
 
-      {/* Weekly Goals Section */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Calendar size={20} className="text-primary" />
-            Weekly Goals
-            <span className="text-sm font-normal text-muted-foreground">
-              ({weeklyGoals.length}/{maxWeeklyGoals})
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {weeklyGoals.length === 0 ? <EmptyState icon={Calendar} title="No weekly goals" description="Set up to 2 weekly goals to focus on" /> : weeklyGoals.map(goal => <div key={goal.id} className={cn('flex items-center gap-3 p-3 rounded-lg border transition-all', goal.is_completed ? 'bg-primary/5 border-primary/20' : 'bg-card border-border hover:border-primary/30')}>
+        {/* Weekly Goals Section */}
+        <Card className="h-fit">
+          <CardHeader className="pb-2 pt-4 px-4">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Calendar size={18} className="text-primary" />
+              Weekly Goals
+              <span className="text-xs font-normal text-muted-foreground">
+                ({weeklyGoals.length}/{maxWeeklyGoals})
+              </span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 px-4 pb-4">
+            {weeklyGoals.length === 0 ? <EmptyState icon={Calendar} title="No weekly goals" description="Set weekly focus items" /> : weeklyGoals.map(goal => <div key={goal.id} className={cn('flex items-center gap-2 p-2 rounded-md border transition-all', goal.is_completed ? 'bg-primary/5 border-primary/20' : 'bg-card border-border hover:border-primary/30')}>
                 <HabitCheckbox checked={goal.is_completed} onChange={() => toggleCompleted.mutate(goal.id)} />
-                <span className={cn('flex-1 font-medium truncate', goal.is_completed && 'line-through text-muted-foreground')}>
+                <span className={cn('flex-1 text-sm font-medium truncate', goal.is_completed && 'line-through text-muted-foreground')}>
                   {goal.name}
                 </span>
-                {goal.is_completed && <CheckCircle2 size={18} className="text-primary" />}
+                {goal.is_completed && <CheckCircle2 size={16} className="text-primary flex-shrink-0" />}
               </div>)}
 
-          <AddItemForm placeholder="Add a weekly goal" onAdd={name => createWeeklyGoal.mutate({
+            <AddItemForm placeholder="Add a weekly goal" onAdd={name => createWeeklyGoal.mutate({
           name
         })} disabled={!canAddWeeklyGoal} />
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Global Habit Heatmap - Historical context at bottom */}
       <MiniHeatmap habitLogs={heatmapData} activeHabitIds={activeHabitIds} onCellClick={handleHeatmapCellClick} />
