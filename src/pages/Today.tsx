@@ -93,28 +93,38 @@ export default function Today() {
         <Skeleton className="h-48 w-full" />
       </div>;
   }
-  return <div className="space-y-6 fade-in">
-      {/* Compact Header Row */}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="font-bold text-foreground text-xl text-center">Minulost je mrtvá, jednej nyní.</h1>
-          <p className="text-sm text-muted-foreground">{formatFullDate(getToday())}</p>
-        </div>
+  return <div className="space-y-5 fade-in">
+      {/* Mobile-First Header */}
+      <header className="space-y-3">
+        {/* Quote as focal point */}
+        <h1 className="text-lg md:text-xl font-medium text-foreground text-center leading-snug">
+          Minulost je mrtvá, jednej nyní.
+        </h1>
         
-        {totalItems > 0 && <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground">
-              {completedItems} / {totalItems}
-            </span>
-            <div className="w-16 h-1 bg-muted rounded-full overflow-hidden">
-              <div className="h-full bg-primary transition-all duration-300" style={{
-            width: `${progressPercent}%`
-          }} />
+        {/* Date and progress row */}
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-muted-foreground/70">{formatFullDate(getToday())}</p>
+          
+          {totalItems > 0 && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground/70">
+                {completedItems} / {totalItems}
+              </span>
+              <div className="w-12 h-0.5 bg-muted rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-primary/60 transition-all duration-300" 
+                  style={{ width: `${progressPercent}%` }} 
+                />
+              </div>
             </div>
-          </div>}
-      </div>
+          )}
+        </div>
+      </header>
 
-      {/* Daily Intention */}
-      <DailyIntention />
+      {/* Daily Intention - Visual separator before tasks */}
+      <div className="pb-2 border-b border-border/30">
+        <DailyIntention />
+      </div>
 
       {/* Three Column Layout for Habits, Daily Goals & Weekly Goals */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

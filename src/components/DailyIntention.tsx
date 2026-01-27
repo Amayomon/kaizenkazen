@@ -38,8 +38,8 @@ export function DailyIntention() {
   };
 
   return (
-    <div className="space-y-1">
-      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+    <div className="space-y-1.5">
+      <label className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-wider">
         Dnešní záměr
       </label>
       <Input
@@ -51,9 +51,9 @@ export function DailyIntention() {
         placeholder="Co je dnes nejdůležitější?"
         maxLength={120}
         className={cn(
-          'bg-transparent border-0 border-b border-border/50 rounded-none px-0 h-8',
-          'text-sm text-muted-foreground placeholder:text-muted-foreground/50',
-          'focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary/50',
+          'bg-transparent border-0 border-b border-border/30 rounded-none px-0 h-7',
+          'text-sm text-foreground/80 placeholder:text-muted-foreground/40',
+          'focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary/40',
           'transition-colors'
         )}
         disabled={isLoading}
