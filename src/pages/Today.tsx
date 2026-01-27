@@ -4,6 +4,7 @@ import { HabitCheckbox } from '@/components/HabitCheckbox';
 import { AddItemForm } from '@/components/AddItemForm';
 import { EmptyState } from '@/components/EmptyState';
 import { MiniHeatmap } from '@/components/MiniHeatmap';
+import { DailyIntention } from '@/components/DailyIntention';
 import { useHabits } from '@/hooks/useHabits';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { useWeeklyGoals } from '@/hooks/useWeeklyGoals';
@@ -111,6 +112,9 @@ export default function Today() {
             </div>
           </div>}
       </div>
+
+      {/* Daily Intention */}
+      <DailyIntention />
 
       {/* Three Column Layout for Habits, Daily Goals & Weekly Goals */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
