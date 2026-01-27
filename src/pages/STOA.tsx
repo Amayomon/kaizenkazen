@@ -1,0 +1,274 @@
+import { useState } from 'react';
+import { format } from 'date-fns';
+import { cs } from 'date-fns/locale';
+import { Plus, Trash2 } from 'lucide-react';
+import { useSTOA, STOATag } from '@/hooks/useSTOA';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+
+const TAG_LABELS: Record<STOATag, string> = {
+  thought: 'myšlenka',
+  quote: 'citát',
+  question: 'otázka',
+};
+
+export default function STOA() {
+  const { entries, isLoading, createEntry, updateEntry, deleteEntry } = useSTOA();
+  const [isCreating, setIsCreating] = useState(false);
+  const [newContent, setNewContent] = useState('');
+  const [newTag, setNewTag] = useState<STOATag | 'none'>('none');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editContent, setEditContent] = useState('');
+  const [editTag, setEditTag] = useState<STOATag | 'none'>('none');
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const handleCreate = async () => {
+    if (!newContent.trim()) return;
+    
+    await createEntry.mutateAsync({
+      content: newContent.trim(),
+      tag: newTag === 'none' ? null : newTag,
+    });
+    
+    setNewContent('');
+    setNewTag('none');
+    setIsCreating(false);
+  };
+
+  const handleUpdate = async (id: string) => {
+    if (!editContent.trim()) return;
+    
+    await updateEntry.mutateAsync({
+      id,
+      content: editContent.trim(),
+      tag: editTag === 'none' ? null : editTag,
+    });
+    
+    setEditingId(null);
+  };
+
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    await deleteEntry.mutateAsync(deleteId);
+    setDeleteId(null);
+  };
+
+  const startEditing = (entry: { id: string; content: string; tag: STOATag | null }) => {
+    setEditingId(entry.id);
+    setEditContent(entry.content);
+    setEditTag(entry.tag || 'none');
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="text-muted-foreground">Načítání...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-8">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-light text-foreground tracking-wide">STOA</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Místo pro myšlenky, které stojí za to si zapamatovat
+          </p>
+        </div>
+        
+        {!isCreating && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsCreating(true)}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <Plus size={18} className="mr-1" />
+            Nový zápis
+          </Button>
+        )}
+      </div>
+
+      {/* New Entry Form */}
+      {isCreating && (
+        <div className="space-y-4 py-6 border-b border-border/30">
+          <Textarea
+            value={newContent}
+            onChange={(e) => setNewContent(e.target.value)}
+            placeholder="Zapiš si myšlenku..."
+            className="min-h-[120px] bg-transparent border-border/30 focus:border-border resize-none"
+            autoFocus
+          />
+          
+          <div className="flex items-center justify-between">
+            <Select value={newTag} onValueChange={(v) => setNewTag(v as STOATag | 'none')}>
+              <SelectTrigger className="w-[140px] bg-transparent border-border/30">
+                <SelectValue placeholder="Typ (volitelné)" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">bez typu</SelectItem>
+                <SelectItem value="thought">myšlenka</SelectItem>
+                <SelectItem value="quote">citát</SelectItem>
+                <SelectItem value="question">otázka</SelectItem>
+              </SelectContent>
+            </Select>
+            
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setIsCreating(false);
+                  setNewContent('');
+                  setNewTag('none');
+                }}
+              >
+                Zrušit
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleCreate}
+                disabled={!newContent.trim() || createEntry.isPending}
+              >
+                Uložit
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Entries List */}
+      <div className="space-y-1">
+        {entries.length === 0 && !isCreating ? (
+          <div className="text-center py-16">
+            <p className="text-muted-foreground/60 italic">
+              Zatím žádné zápisky
+            </p>
+          </div>
+        ) : (
+          entries.map((entry) => (
+            <div
+              key={entry.id}
+              className="group py-5 border-b border-border/20 last:border-0"
+            >
+              {editingId === entry.id ? (
+                <div className="space-y-4">
+                  <Textarea
+                    value={editContent}
+                    onChange={(e) => setEditContent(e.target.value)}
+                    className="min-h-[120px] bg-transparent border-border/30 focus:border-border resize-none"
+                    autoFocus
+                  />
+                  
+                  <div className="flex items-center justify-between">
+                    <Select value={editTag} onValueChange={(v) => setEditTag(v as STOATag | 'none')}>
+                      <SelectTrigger className="w-[140px] bg-transparent border-border/30">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">bez typu</SelectItem>
+                        <SelectItem value="thought">myšlenka</SelectItem>
+                        <SelectItem value="quote">citát</SelectItem>
+                        <SelectItem value="question">otázka</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditingId(null)}
+                      >
+                        Zrušit
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleUpdate(entry.id)}
+                        disabled={!editContent.trim() || updateEntry.isPending}
+                      >
+                        Uložit
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className="cursor-pointer"
+                  onClick={() => startEditing(entry)}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed">
+                        {entry.content}
+                      </p>
+                      
+                      <div className="flex items-center gap-3 mt-3">
+                        <span className="text-xs text-muted-foreground/50">
+                          {format(new Date(entry.created_at), 'd. MMMM yyyy', { locale: cs })}
+                        </span>
+                        {entry.tag && (
+                          <span className="text-xs text-muted-foreground/40 italic">
+                            {TAG_LABELS[entry.tag]}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground/40 hover:text-destructive h-8 w-8"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteId(entry.id);
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Smazat zápis?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tuto akci nelze vrátit zpět.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Zrušit</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>
+              Smazat
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

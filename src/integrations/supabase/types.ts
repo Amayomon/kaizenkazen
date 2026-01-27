@@ -227,6 +227,33 @@ export type Database = {
           },
         ]
       }
+      stoa_entries: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          tag: Database["public"]["Enums"]["stoa_tag"] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          tag?: Database["public"]["Enums"]["stoa_tag"] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          tag?: Database["public"]["Enums"]["stoa_tag"] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           auto_renew: boolean
@@ -347,6 +374,7 @@ export type Database = {
     }
     Enums: {
       billing_period: "monthly" | "yearly" | "weekly" | "one_time" | "custom"
+      stoa_tag: "thought" | "quote" | "question"
       subscription_status: "active" | "canceled" | "paused"
     }
     CompositeTypes: {
@@ -476,6 +504,7 @@ export const Constants = {
   public: {
     Enums: {
       billing_period: ["monthly", "yearly", "weekly", "one_time", "custom"],
+      stoa_tag: ["thought", "quote", "question"],
       subscription_status: ["active", "canceled", "paused"],
     },
   },
