@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Plus, Search, CreditCard } from 'lucide-react';
-import { addDays, parseISO, isAfter, isBefore } from 'date-fns';
+import { addDays, parseISO, isAfter, isBefore, differenceInDays } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,57 @@ export default function Subscriptions() {
 
   const today = new Date();
   const thirtyDaysFromNow = addDays(today, 30);
+
+  // Overview calculations
+  const overview = useMemo(() => {
+    const activeSubscriptions = subscriptions.filter(sub => sub.status === 'active');
+    const totalCount = subscriptions.length;
+    const activeCount = activeSubscriptions.length;
+
+    // Monthly total: monthly full, yearly/12, exclude one_time and custom
+    const monthlyTotal = activeSubscriptions.reduce((sum, sub) => {
+      if (!sub.cost) return sum;
+      if (sub.billing_period === 'monthly') return sum + sub.cost;
+      if (sub.billing_period === 'yearly') return sum + (sub.cost / 12);
+      if (sub.billing_period === 'weekly') return sum + (sub.cost * 4.33); // ~weeks per month
+      return sum; // one_time and custom excluded
+    }, 0);
+
+    // Yearly total: monthly*12, yearly full, exclude one_time and custom
+    const yearlyTotal = activeSubscriptions.reduce((sum, sub) => {
+      if (!sub.cost) return sum;
+      if (sub.billing_period === 'monthly') return sum + (sub.cost * 12);
+      if (sub.billing_period === 'yearly') return sum + sub.cost;
+      if (sub.billing_period === 'weekly') return sum + (sub.cost * 52);
+      return sum; // one_time and custom excluded
+    }, 0);
+
+    // Next renewal: days until nearest active subscription renewal
+    let nextRenewalDays: number | null = null;
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const upcomingActive = activeSubscriptions
+      .filter(sub => sub.renewal_date)
+      .map(sub => {
+        const renewalDate = parseISO(sub.renewal_date);
+        return differenceInDays(renewalDate, todayStart);
+      })
+      .filter(days => days >= 0)
+      .sort((a, b) => a - b);
+
+    if (upcomingActive.length > 0) {
+      nextRenewalDays = upcomingActive[0];
+    }
+
+    return {
+      totalCount,
+      activeCount,
+      monthlyTotal: Math.round(monthlyTotal),
+      yearlyTotal: Math.round(yearlyTotal),
+      nextRenewalDays,
+    };
+  }, [subscriptions]);
 
   const upcomingSubscriptions = useMemo(() => {
     return subscriptions
@@ -95,6 +146,41 @@ export default function Subscriptions() {
           <Plus className="h-4 w-4" />
           Add
         </Button>
+      </div>
+
+      {/* Overview */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="border border-border/50 rounded-lg p-4 bg-card/50">
+          <p className="text-xs text-muted-foreground mb-1">Total</p>
+          <p className="text-lg font-medium text-foreground">
+            {overview.activeCount} / {overview.totalCount}
+            <span className="text-xs text-muted-foreground ml-1">active</span>
+          </p>
+        </div>
+        <div className="border border-border/50 rounded-lg p-4 bg-card/50">
+          <p className="text-xs text-muted-foreground mb-1">Monthly</p>
+          <p className="text-lg font-medium text-foreground">
+            {overview.monthlyTotal.toLocaleString('cs-CZ')} <span className="text-xs text-muted-foreground">CZK</span>
+          </p>
+        </div>
+        <div className="border border-border/50 rounded-lg p-4 bg-card/50">
+          <p className="text-xs text-muted-foreground mb-1">Yearly</p>
+          <p className="text-lg font-medium text-foreground">
+            {overview.yearlyTotal.toLocaleString('cs-CZ')} <span className="text-xs text-muted-foreground">CZK</span>
+          </p>
+        </div>
+        <div className="border border-border/50 rounded-lg p-4 bg-card/50">
+          <p className="text-xs text-muted-foreground mb-1">Next Renewal</p>
+          <p className="text-lg font-medium text-foreground">
+            {overview.nextRenewalDays !== null ? (
+              <>
+                {overview.nextRenewalDays} <span className="text-xs text-muted-foreground">days</span>
+              </>
+            ) : (
+              <span className="text-muted-foreground">—</span>
+            )}
+          </p>
+        </div>
       </div>
 
       {/* Upcoming Renewals */}
