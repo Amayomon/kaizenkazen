@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      annual_compass: {
+        Row: {
+          compass_text: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          compass_text: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          year?: number
+        }
+        Update: {
+          compass_text?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       daily_goal_logs: {
         Row: {
           completed_date: string

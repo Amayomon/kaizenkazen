@@ -5,6 +5,7 @@ import { AddItemForm } from '@/components/AddItemForm';
 import { EmptyState } from '@/components/EmptyState';
 import { MiniHeatmap } from '@/components/MiniHeatmap';
 import { DailyIntention } from '@/components/DailyIntention';
+import { AnnualCompass } from '@/components/AnnualCompass';
 import { useHabits } from '@/hooks/useHabits';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { useWeeklyGoals } from '@/hooks/useWeeklyGoals';
@@ -226,6 +227,9 @@ export default function Today() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Annual Compass - Long-term direction */}
+      <AnnualCompass />
 
       {/* Global Habit Heatmap - Historical context at bottom */}
       <MiniHeatmap habitLogs={heatmapData} activeHabitIds={activeHabitIds} onCellClick={handleHeatmapCellClick} />
