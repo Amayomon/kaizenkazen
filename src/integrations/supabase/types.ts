@@ -76,6 +76,33 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_intentions: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          intention: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          intention: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          intention?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       habit_logs: {
         Row: {
           completed_date: string
