@@ -1,4 +1,4 @@
-import { Flame, Target, CheckCircle2, Calendar, Star } from 'lucide-react';
+import { Flame, CheckCircle2, Calendar, Star } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HabitCheckbox } from '@/components/HabitCheckbox';
 import { AddItemForm } from '@/components/AddItemForm';
@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { MiniHeatmap } from '@/components/MiniHeatmap';
 import { DailyIntention } from '@/components/DailyIntention';
 import { AnnualCompass } from '@/components/AnnualCompass';
+import { DailyGoalsSection } from '@/components/DailyGoalsSection';
 import { useHabits } from '@/hooks/useHabits';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { useWeeklyGoals } from '@/hooks/useWeeklyGoals';
@@ -13,6 +14,7 @@ import { getTodayDateString, formatFullDate, getToday } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
+
 export default function Today() {
   const today = getTodayDateString();
   const {
@@ -31,11 +33,7 @@ export default function Today() {
   const {
     activeGoals,
     isLoading: goalsLoading,
-    createGoal,
-    toggleLog,
     isGoalCompleted,
-    canAddGoal,
-    maxGoals
   } = useDailyGoals();
   const {
     goals: weeklyGoals,
@@ -170,36 +168,7 @@ export default function Today() {
         </Card>
 
         {/* Daily Goals Section */}
-        <Card className="h-fit">
-          <CardHeader className="pb-2 pt-4 px-4">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Target size={18} className="text-primary" />
-              Daily Goals
-              <span className="text-xs font-normal text-muted-foreground">
-                ({activeGoals.length}/{maxGoals})
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 px-4 pb-4">
-            {activeGoals.length === 0 ? <EmptyState icon={Target} title="No daily goals" description="Set goals to focus on" /> : activeGoals.map(goal => {
-            const isCompleted = isGoalCompleted(goal.id, today);
-            return <div key={goal.id} className={cn('flex items-center gap-2 p-2 rounded-md border transition-all', isCompleted ? 'bg-success/5 border-success/20' : 'bg-card border-border hover:border-success/30')}>
-                    <HabitCheckbox checked={isCompleted} onChange={() => toggleLog.mutate({
-                goalId: goal.id,
-                date: today
-              })} />
-                    <span className={cn('flex-1 text-sm font-medium truncate', isCompleted && 'line-through text-muted-foreground')}>
-                      {goal.name}
-                    </span>
-                    {isCompleted && <CheckCircle2 size={16} className="text-success flex-shrink-0" />}
-                  </div>;
-          })}
-
-            <AddItemForm placeholder="Add a daily goal" onAdd={name => createGoal.mutate({
-            name
-          })} disabled={!canAddGoal} />
-          </CardContent>
-        </Card>
+        <DailyGoalsSection />
 
         {/* Weekly Goals Section */}
         <Card className="h-fit">
