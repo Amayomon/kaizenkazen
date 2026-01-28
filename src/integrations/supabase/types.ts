@@ -76,6 +76,7 @@ export type Database = {
       daily_goals: {
         Row: {
           created_at: string
+          date: string
           id: string
           is_active: boolean
           name: string
@@ -85,6 +86,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          date?: string
           id?: string
           is_active?: boolean
           name: string
@@ -94,6 +96,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          date?: string
           id?: string
           is_active?: boolean
           name?: string

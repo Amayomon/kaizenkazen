@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
+import { getTodayDateString } from '@/lib/dates';
+import { format, subDays } from 'date-fns';
 
 export interface DailyGoal {
   id: string;
@@ -9,6 +11,7 @@ export interface DailyGoal {
   name: string;
   is_active: boolean;
   position: number;
+  date: string;
   created_at: string;
   updated_at: string;
 }
@@ -23,16 +26,18 @@ export interface DailyGoalLog {
 
 const MAX_ACTIVE_DAILY_GOALS = 8;
 
-export function useDailyGoals() {
+export function useDailyGoals(dateOverride?: string) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const targetDate = dateOverride || getTodayDateString();
 
   const goalsQuery = useQuery({
-    queryKey: ['daily_goals', user?.id],
+    queryKey: ['daily_goals', user?.id, targetDate],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('daily_goals')
         .select('*')
+        .eq('date', targetDate)
         .order('position', { ascending: true });
       
       if (error) throw error;
@@ -42,11 +47,12 @@ export function useDailyGoals() {
   });
 
   const logsQuery = useQuery({
-    queryKey: ['daily_goal_logs', user?.id],
+    queryKey: ['daily_goal_logs', user?.id, targetDate],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('daily_goal_logs')
-        .select('*');
+        .select('*')
+        .eq('completed_date', targetDate);
       
       if (error) throw error;
       return data as DailyGoalLog[];
@@ -58,9 +64,9 @@ export function useDailyGoals() {
     mutationFn: async ({ name }: { name: string }) => {
       if (!user) throw new Error('Not authenticated');
       
-      const activeGoals = goalsQuery.data?.filter(g => g.is_active) || [];
-      if (activeGoals.length >= MAX_ACTIVE_DAILY_GOALS) {
-        throw new Error(`Maximum ${MAX_ACTIVE_DAILY_GOALS} active daily goals allowed`);
+      const currentGoals = goalsQuery.data || [];
+      if (currentGoals.length >= MAX_ACTIVE_DAILY_GOALS) {
+        throw new Error(`Maximum ${MAX_ACTIVE_DAILY_GOALS} daily goals allowed per day`);
       }
 
       const { data, error } = await supabase
@@ -68,7 +74,8 @@ export function useDailyGoals() {
         .insert({
           user_id: user.id,
           name,
-          position: activeGoals.length,
+          date: targetDate,
+          position: currentGoals.length,
         })
         .select()
         .single();
@@ -153,7 +160,7 @@ export function useDailyGoals() {
     },
   });
 
-  const activeGoals = goalsQuery.data?.filter(g => g.is_active) || [];
+  const goals = goalsQuery.data || [];
 
   const isGoalCompleted = (goalId: string, date: string): boolean => {
     return logsQuery.data?.some(
@@ -167,9 +174,14 @@ export function useDailyGoals() {
       .map(log => log.completed_date) || [];
   };
 
+  // Helper to get yesterday's date string
+  const getYesterdayDateString = (): string => {
+    return format(subDays(new Date(), 1), 'yyyy-MM-dd');
+  };
+
   return {
-    goals: goalsQuery.data || [],
-    activeGoals,
+    goals,
+    activeGoals: goals.filter(g => g.is_active),
     logs: logsQuery.data || [],
     isLoading: goalsQuery.isLoading || logsQuery.isLoading,
     createGoal,
@@ -178,7 +190,9 @@ export function useDailyGoals() {
     toggleLog,
     isGoalCompleted,
     getGoalLogs,
-    canAddGoal: activeGoals.length < MAX_ACTIVE_DAILY_GOALS,
+    canAddGoal: goals.length < MAX_ACTIVE_DAILY_GOALS,
     maxGoals: MAX_ACTIVE_DAILY_GOALS,
+    targetDate,
+    getYesterdayDateString,
   };
 }
