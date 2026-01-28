@@ -4,11 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HabitCheckbox } from '@/components/HabitCheckbox';
 import { AddItemForm } from '@/components/AddItemForm';
 import { EmptyState } from '@/components/EmptyState';
+import { EditableItem } from '@/components/EditableItem';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { getTodayDateString } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { format, subDays } from 'date-fns';
-import { cs } from 'date-fns/locale';
 
 export function DailyGoalsSection() {
   const [viewingYesterday, setViewingYesterday] = useState(false);
@@ -22,6 +22,8 @@ export function DailyGoalsSection() {
     goals,
     isLoading,
     createGoal,
+    updateGoal,
+    deleteGoal,
     toggleLog,
     isGoalCompleted,
     canAddGoal,
@@ -31,11 +33,36 @@ export function DailyGoalsSection() {
   const activeGoals = goals.filter(g => g.is_active);
 
   // Check if yesterday had any goals
-  const {
-    goals: yesterdayGoals,
-  } = useDailyGoals(yesterday);
-
+  const { goals: yesterdayGoals } = useDailyGoals(yesterday);
   const hasYesterdayGoals = yesterdayGoals.length > 0;
+
+  const handleRename = (id: string, newName: string) => {
+    updateGoal.mutate({ id, name: newName });
+  };
+
+  const handleDelete = (id: string) => {
+    deleteGoal.mutate(id);
+  };
+
+  const handleMoveUp = (id: string) => {
+    const index = activeGoals.findIndex(g => g.id === id);
+    if (index > 0) {
+      const prevGoal = activeGoals[index - 1];
+      const currentGoal = activeGoals[index];
+      updateGoal.mutate({ id: currentGoal.id, position: prevGoal.position });
+      updateGoal.mutate({ id: prevGoal.id, position: currentGoal.position });
+    }
+  };
+
+  const handleMoveDown = (id: string) => {
+    const index = activeGoals.findIndex(g => g.id === id);
+    if (index < activeGoals.length - 1) {
+      const nextGoal = activeGoals[index + 1];
+      const currentGoal = activeGoals[index];
+      updateGoal.mutate({ id: currentGoal.id, position: nextGoal.position });
+      updateGoal.mutate({ id: nextGoal.id, position: currentGoal.position });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -65,7 +92,6 @@ export function DailyGoalsSection() {
             ({activeGoals.length}/{maxGoals})
           </span>
           
-          {/* Viewing indicator */}
           {viewingYesterday && (
             <span className="ml-auto text-xs font-normal text-muted-foreground/70 italic">
               Včera
@@ -74,7 +100,6 @@ export function DailyGoalsSection() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2 px-4 pb-4">
-        {/* Back to today button when viewing yesterday */}
         {viewingYesterday && (
           <button
             onClick={() => setViewingYesterday(false)}
@@ -92,40 +117,51 @@ export function DailyGoalsSection() {
             description={viewingYesterday ? "Yesterday had no goals" : "Set goals to focus on"} 
           />
         ) : (
-          activeGoals.map(goal => {
+          activeGoals.map((goal, index) => {
             const isCompleted = isGoalCompleted(goal.id, targetDate);
             return (
-              <div 
-                key={goal.id} 
-                className={cn(
-                  'flex items-center gap-2 p-2 rounded-md border transition-all',
-                  isCompleted 
-                    ? 'bg-success/5 border-success/20' 
-                    : 'bg-card border-border hover:border-success/30'
-                )}
+              <EditableItem
+                key={goal.id}
+                id={goal.id}
+                name={goal.name}
+                onRename={handleRename}
+                onDelete={handleDelete}
+                onMoveUp={handleMoveUp}
+                onMoveDown={handleMoveDown}
+                canMoveUp={index > 0}
+                canMoveDown={index < activeGoals.length - 1}
+                disabled={viewingYesterday}
               >
-                <HabitCheckbox 
-                  checked={isCompleted} 
-                  onChange={() => toggleLog.mutate({
-                    goalId: goal.id,
-                    date: targetDate
-                  })} 
-                />
-                <span className={cn(
-                  'flex-1 text-sm font-medium truncate',
-                  isCompleted && 'line-through text-muted-foreground'
-                )}>
-                  {goal.name}
-                </span>
-                {isCompleted && (
-                  <CheckCircle2 size={16} className="text-success flex-shrink-0" />
-                )}
-              </div>
+                <div 
+                  className={cn(
+                    'flex items-center gap-2 p-2 pr-8 rounded-md border transition-all',
+                    isCompleted 
+                      ? 'bg-success/5 border-success/20' 
+                      : 'bg-card border-border hover:border-success/30'
+                  )}
+                >
+                  <HabitCheckbox 
+                    checked={isCompleted} 
+                    onChange={() => toggleLog.mutate({
+                      goalId: goal.id,
+                      date: targetDate
+                    })} 
+                  />
+                  <span className={cn(
+                    'flex-1 text-sm font-medium truncate',
+                    isCompleted && 'line-through text-muted-foreground'
+                  )}>
+                    {goal.name}
+                  </span>
+                  {isCompleted && (
+                    <CheckCircle2 size={16} className="text-success flex-shrink-0" />
+                  )}
+                </div>
+              </EditableItem>
             );
           })
         )}
 
-        {/* Only show add form for today */}
         {!viewingYesterday && (
           <AddItemForm 
             placeholder="Add a daily goal" 
@@ -134,7 +170,6 @@ export function DailyGoalsSection() {
           />
         )}
 
-        {/* Subtle link to view yesterday - only show when viewing today and yesterday has goals */}
         {!viewingYesterday && hasYesterdayGoals && (
           <button
             onClick={() => setViewingYesterday(true)}
