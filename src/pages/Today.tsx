@@ -141,10 +141,6 @@ export default function Today() {
     <div className="space-y-5 fade-in">
       {/* Mobile-First Header */}
       <header className="space-y-3">
-        <h1 className="text-lg md:text-xl font-medium text-foreground text-center leading-snug">
-          Minulost je mrtvá, jednej nyní.
-        </h1>
-        
         <div className="flex items-center justify-between">
           <p className="text-xs text-muted-foreground/70">{formatFullDate(getToday())}</p>
           
@@ -335,6 +331,11 @@ export default function Today() {
         activeHabitIds={activeHabitIds}
         onCellClick={handleHeatmapCellClick}
       />
+
+      {/* Quiet motivational reminder */}
+      <p className="text-center text-xs text-muted-foreground/50 font-light pt-4">
+        Minulost je mrtvá, jednej nyní.
+      </p>
     </div>
   );
 }
