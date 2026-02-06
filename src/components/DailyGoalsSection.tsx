@@ -66,10 +66,10 @@ export function DailyGoalsSection() {
 
   if (isLoading) {
     return (
-      <Card className="h-fit">
+      <Card className="h-fit border-foreground/10 bg-card">
         <CardHeader className="pb-2 pt-4 px-4">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Target size={18} className="text-primary" />
+            <Target size={18} className="text-foreground" />
             Daily Goals
           </CardTitle>
         </CardHeader>
@@ -83,10 +83,10 @@ export function DailyGoalsSection() {
   }
 
   return (
-    <Card className="h-fit">
+    <Card className="h-fit border-foreground/10 bg-card shadow-sm">
       <CardHeader className="pb-2 pt-4 px-4">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Target size={18} className="text-primary" />
+          <Target size={18} className="text-foreground" />
           Daily Goals
           <span className="text-xs font-normal text-muted-foreground">
             ({activeGoals.length}/{maxGoals})
@@ -134,10 +134,10 @@ export function DailyGoalsSection() {
               >
                 <div 
                   className={cn(
-                    'flex items-center gap-2 p-2 pr-8 rounded-md border transition-all',
+                    'flex items-center gap-3 p-2.5 pr-8 rounded-md border transition-all',
                     isCompleted 
-                      ? 'bg-success/5 border-success/20' 
-                      : 'bg-card border-border hover:border-success/30'
+                      ? 'bg-primary/5 border-primary/20' 
+                      : 'bg-card border-border hover:border-primary/30'
                   )}
                 >
                   <HabitCheckbox 
@@ -145,7 +145,9 @@ export function DailyGoalsSection() {
                     onChange={() => toggleLog.mutate({
                       goalId: goal.id,
                       date: targetDate
-                    })} 
+                    })}
+                    variant="filled"
+                    size="md"
                   />
                   <span className={cn(
                     'flex-1 text-sm font-medium truncate',
@@ -154,7 +156,7 @@ export function DailyGoalsSection() {
                     {goal.name}
                   </span>
                   {isCompleted && (
-                    <CheckCircle2 size={16} className="text-success flex-shrink-0" />
+                    <CheckCircle2 size={16} className="text-primary flex-shrink-0" />
                   )}
                 </div>
               </EditableItem>
