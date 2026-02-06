@@ -198,6 +198,36 @@ export type Database = {
         }
         Relationships: []
       }
+      primary_focus: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          is_completed: boolean
+          task_text: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          is_completed?: boolean
+          task_text: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          is_completed?: boolean
+          task_text?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       primary_habit_daily: {
         Row: {
           created_at: string
