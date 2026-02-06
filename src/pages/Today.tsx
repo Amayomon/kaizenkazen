@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DailyIntention } from '@/components/DailyIntention';
+
 import { AnnualCompass } from '@/components/AnnualCompass';
 import { MiniHeatmap } from '@/components/MiniHeatmap';
 import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
