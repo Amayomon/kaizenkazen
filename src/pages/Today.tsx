@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DailyIntention } from '@/components/DailyIntention';
+
 import { AnnualCompass } from '@/components/AnnualCompass';
 import { MiniHeatmap } from '@/components/MiniHeatmap';
 import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
@@ -83,10 +83,8 @@ export default function Today() {
         </div>
       </header>
 
-      {/* Daily Intention */}
-      <div className="pb-2 border-b border-border/30">
-        <DailyIntention />
-      </div>
+
+
 
       {/* Primary Focus - The most important task */}
       <PrimaryFocusSection />
