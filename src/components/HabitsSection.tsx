@@ -1,6 +1,6 @@
-import { Flame, Star, RefreshCw } from 'lucide-react';
+import { Flame, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { HabitCheckbox } from '@/components/HabitCheckbox';
+import { HabitDayIndicators } from '@/components/HabitDayIndicators';
 import { AddItemForm } from '@/components/AddItemForm';
 import { EmptyState } from '@/components/EmptyState';
 import { EditableItem } from '@/components/EditableItem';
@@ -22,7 +22,6 @@ export function HabitsSection() {
     canAddHabit,
     maxHabits,
     primaryHabitId,
-    setPrimaryHabit
   } = useHabits();
 
   // Sort habits: primary first, then others
@@ -34,14 +33,6 @@ export function HabitsSection() {
       return 0;
     });
   }, [activeHabits, primaryHabitId]);
-
-  const handleSetPrimary = (habitId: string) => {
-    if (primaryHabitId === habitId) {
-      setPrimaryHabit.mutate(null);
-    } else {
-      setPrimaryHabit.mutate(habitId);
-    }
-  };
 
   const handleHabitRename = (id: string, newName: string) => {
     updateHabit.mutate({ id, name: newName });
@@ -100,7 +91,7 @@ export function HabitsSection() {
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-1.5 px-4 pb-4">
+      <CardContent className="space-y-0.5 px-4 pb-4">
         {activeHabits.length === 0 ? (
           <EmptyState 
             icon={Flame} 
@@ -108,73 +99,35 @@ export function HabitsSection() {
             description="Add your first habit" 
           />
         ) : (
-          sortedHabits.map((habit, index) => {
-            const isCompleted = isHabitCompleted(habit.id, today);
-            const isPrimary = habit.id === primaryHabitId;
-            return (
-              <EditableItem
-                key={habit.id}
-                id={habit.id}
-                name={habit.name}
-                onRename={handleHabitRename}
-                onDelete={handleHabitDelete}
-                onMoveUp={handleHabitMoveUp}
-                onMoveDown={handleHabitMoveDown}
-                canMoveUp={index > 0}
-                canMoveDown={index < sortedHabits.length - 1}
-              >
-                <div
-                  className={cn(
-                    'flex items-center gap-2 p-2 pr-8 rounded-md transition-all',
-                    isPrimary
-                      ? 'bg-muted/30'
-                      : isCompleted
-                      ? 'bg-muted/20'
-                      : 'hover:bg-muted/20'
-                  )}
-                >
-                  <HabitCheckbox
-                    checked={isCompleted}
-                    onChange={() =>
-                      toggleHabitLog.mutate({
-                        habitId: habit.id,
-                        date: today,
-                      })
-                    }
-                    variant="outline"
-                    size="sm"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      {isPrimary && (
-                        <Star size={11} className="text-muted-foreground fill-muted-foreground flex-shrink-0" />
-                      )}
-                      <span
-                        className={cn(
-                          'text-sm text-muted-foreground truncate',
-                          isCompleted && 'line-through text-muted-foreground/50'
-                        )}
-                      >
-                        {habit.name}
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleSetPrimary(habit.id)}
-                    className={cn(
-                      'p-1 rounded transition-colors',
-                      isPrimary
-                        ? 'text-muted-foreground'
-                        : 'text-muted-foreground/30 hover:text-muted-foreground/60'
-                    )}
-                    title={isPrimary ? 'Remove as primary' : 'Set as primary habit'}
-                  >
-                    <Star size={12} className={isPrimary ? 'fill-current' : ''} />
-                  </button>
-                </div>
-              </EditableItem>
-            );
-          })
+          sortedHabits.map((habit, index) => (
+            <EditableItem
+              key={habit.id}
+              id={habit.id}
+              name={habit.name}
+              onRename={handleHabitRename}
+              onDelete={handleHabitDelete}
+              onMoveUp={handleHabitMoveUp}
+              onMoveDown={handleHabitMoveDown}
+              canMoveUp={index > 0}
+              canMoveDown={index < sortedHabits.length - 1}
+            >
+              <div className="flex items-center justify-between gap-3 py-1.5 px-2 pr-8 rounded-md hover:bg-muted/15 transition-colors">
+                <span className="text-xs text-muted-foreground/70 truncate min-w-0">
+                  {habit.name}
+                </span>
+                <HabitDayIndicators
+                  habitId={habit.id}
+                  isCompleted={isHabitCompleted}
+                  onToggleToday={() =>
+                    toggleHabitLog.mutate({
+                      habitId: habit.id,
+                      date: today,
+                    })
+                  }
+                />
+              </div>
+            </EditableItem>
+          ))
         )}
 
         <AddItemForm
