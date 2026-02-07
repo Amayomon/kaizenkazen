@@ -6,14 +6,18 @@ import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
 import { DailyGoalsSection } from '@/components/DailyGoalsSection';
 import { HabitsSection } from '@/components/HabitsSection';
 import { WeeklyGoalsSection } from '@/components/WeeklyGoalsSection';
+import { FocusMode } from '@/components/FocusMode';
 import { useHabits } from '@/hooks/useHabits';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
+import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { getTodayDateString, formatFullDate, getToday } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useMemo } from 'react';
+import { useState, useMemo } from 'react';
 
 export default function Today() {
   const today = getTodayDateString();
+  const [isFocusMode, setIsFocusMode] = useState(false);
+  const { focus } = usePrimaryFocus();
   const {
     activeHabits,
     habitLogs,
@@ -26,7 +30,6 @@ export default function Today() {
     isLoading: goalsLoading,
     isGoalCompleted,
   } = useDailyGoals();
-
   const isLoading = habitsLoading || goalsLoading;
 
   // Prepare heatmap data
@@ -60,6 +63,16 @@ export default function Today() {
     );
   }
 
+  // Focus mode overlay
+  if (isFocusMode && focus) {
+    return (
+      <FocusMode
+        taskText={focus.task_text}
+        onFinish={() => setIsFocusMode(false)}
+      />
+    );
+  }
+
   return (
     <div className="space-y-5 fade-in">
       {/* Mobile-First Header */}
@@ -83,21 +96,13 @@ export default function Today() {
         </div>
       </header>
 
-
-
-
       {/* Primary Focus - The most important task */}
-      <PrimaryFocusSection />
+      <PrimaryFocusSection onStartFocus={() => setIsFocusMode(true)} />
 
       {/* Three Column Layout */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* Column 1: Daily Goals (Most actionable) */}
         <DailyGoalsSection />
-
-        {/* Column 2: Habits (Maintenance - quieter) */}
         <HabitsSection />
-
-        {/* Column 3: Weekly Goals (Context - most subtle) */}
         <WeeklyGoalsSection />
       </div>
 
