@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Focus, X, Check, Play, RefreshCw } from 'lucide-react';
+import { Focus, X, Check, RefreshCw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { cn } from '@/lib/utils';
 import { ChangeFocusDialog } from '@/components/ChangeFocusDialog';
@@ -111,7 +113,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
 
   // Focus is set - display it with actions
   return (
-    <>
+    <TooltipProvider>
       <Card 
         className={cn(
           "border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 transition-all",
@@ -133,7 +135,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               {focus.is_completed && <Check size={18} strokeWidth={3} />}
             </button>
 
-            {/* Task text + actions */}
+            {/* Task text */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <Focus size={14} className="text-primary/60" />
@@ -150,42 +152,45 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               >
                 {focus.task_text}
               </button>
-
-              {/* Action buttons */}
-              {!focus.is_completed && (
-                <div className="flex items-center gap-3 mt-3">
-                  <button
-                    onClick={onStartFocus}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all",
-                      "bg-primary text-primary-foreground hover:bg-primary/90"
-                    )}
-                  >
-                    <Play size={12} fill="currentColor" />
-                    Soustředit se
-                  </button>
-                  <button
-                    onClick={() => setChangeDialogOpen(true)}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
-                      "text-muted-foreground hover:text-foreground hover:bg-muted/20"
-                    )}
-                  >
-                    <RefreshCw size={12} />
-                    Změnit
-                  </button>
-                </div>
-              )}
             </div>
 
-            {/* Delete button */}
-            <button
-              onClick={() => deleteFocus.mutate()}
-              className="p-2 text-muted-foreground/40 hover:text-destructive transition-colors flex-shrink-0"
-              title="Odstranit"
-            >
-              <X size={16} />
-            </button>
+            {/* Right-side actions */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              {!focus.is_completed && (
+                <>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => setChangeDialogOpen(true)}
+                        className="p-2 rounded-lg text-muted-foreground/50 hover:text-foreground hover:bg-muted/20 transition-colors"
+                      >
+                        <RefreshCw size={16} />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">
+                      <p>Změnit hlavní úkol</p>
+                    </TooltipContent>
+                  </Tooltip>
+
+                  <Button
+                    onClick={onStartFocus}
+                    size="lg"
+                    className="font-bold tracking-wider text-sm px-6"
+                  >
+                    FOCUS
+                  </Button>
+                </>
+              )}
+
+              {/* Delete button */}
+              <button
+                onClick={() => deleteFocus.mutate()}
+                className="p-2 text-muted-foreground/40 hover:text-destructive transition-colors"
+                title="Odstranit"
+              >
+                <X size={16} />
+              </button>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -196,6 +201,6 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
         onSelect={handleChangeFocus}
         currentTask={focus.task_text}
       />
-    </>
+    </TooltipProvider>
   );
 }
