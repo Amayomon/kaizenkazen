@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2, Edit2, Check, X, LogOut } from 'lucide-react';
+import { Trash2, Edit2, Check, X, LogOut, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,11 +11,13 @@ import { cn } from '@/lib/utils';
 
 export default function Settings() {
   const { user, signOut } = useAuth();
-  const { activeHabits, isLoading: habitsLoading, updateHabit, deleteHabit } = useHabits();
+  const { activeHabits, isLoading: habitsLoading, updateHabit, deleteHabit, createHabit, canAddHabit, maxHabits } = useHabits();
   const { activeGoals, isLoading: goalsLoading, updateGoal, deleteGoal } = useDailyGoals();
   
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
+  const [isAddingHabit, setIsAddingHabit] = useState(false);
+  const [newHabitName, setNewHabitName] = useState('');
 
   const startEditing = (id: string, currentName: string) => {
     setEditingId(id);
@@ -25,6 +27,20 @@ export default function Settings() {
   const cancelEditing = () => {
     setEditingId(null);
     setEditValue('');
+  };
+
+  const handleAddHabit = () => {
+    const trimmed = newHabitName.trim();
+    if (trimmed) {
+      createHabit.mutate({ name: trimmed });
+      setNewHabitName('');
+      setIsAddingHabit(false);
+    }
+  };
+
+  const cancelAddingHabit = () => {
+    setNewHabitName('');
+    setIsAddingHabit(false);
   };
 
   const saveHabitEdit = (id: string) => {
@@ -86,9 +102,9 @@ export default function Settings() {
           <CardDescription>Edit or remove your habits</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          {activeHabits.length === 0 ? (
+          {activeHabits.length === 0 && !isAddingHabit ? (
             <p className="text-sm text-muted-foreground py-4 text-center">
-              No habits yet. Add some on the Today page!
+              No habits yet. Add your first one below.
             </p>
           ) : (
             activeHabits.map((habit) => (
@@ -139,6 +155,45 @@ export default function Settings() {
                 )}
               </div>
             ))
+          )}
+
+          {isAddingHabit ? (
+            <div className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card">
+              <span className="text-lg">✅</span>
+              <Input
+                value={newHabitName}
+                onChange={(e) => setNewHabitName(e.target.value)}
+                placeholder="Název návyku"
+                maxLength={50}
+                className="flex-1"
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleAddHabit();
+                  if (e.key === 'Escape') cancelAddingHabit();
+                }}
+                onBlur={() => {
+                  if (!newHabitName.trim()) cancelAddingHabit();
+                }}
+              />
+              <Button size="icon" variant="ghost" onClick={handleAddHabit} disabled={!newHabitName.trim()}>
+                <Check size={16} className="text-success" />
+              </Button>
+              <Button size="icon" variant="ghost" onClick={cancelAddingHabit}>
+                <X size={16} />
+              </Button>
+            </div>
+          ) : canAddHabit ? (
+            <button
+              onClick={() => setIsAddingHabit(true)}
+              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors pt-1"
+            >
+              <Plus size={14} />
+              <span>Přidat další návyk</span>
+            </button>
+          ) : (
+            <p className="text-xs text-muted-foreground pt-1">
+              Maximální počet návyků ({maxHabits}) byl dosažen.
+            </p>
           )}
         </CardContent>
       </Card>
