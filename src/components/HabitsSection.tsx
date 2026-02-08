@@ -1,12 +1,9 @@
 import { Flame, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HabitDayIndicators } from '@/components/HabitDayIndicators';
-import { AddItemForm } from '@/components/AddItemForm';
 import { EmptyState } from '@/components/EmptyState';
-import { EditableItem } from '@/components/EditableItem';
 import { useHabits } from '@/hooks/useHabits';
 import { getTodayDateString } from '@/lib/dates';
-import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
 
 export function HabitsSection() {
@@ -33,34 +30,6 @@ export function HabitsSection() {
       return 0;
     });
   }, [activeHabits, primaryHabitId]);
-
-  const handleHabitRename = (id: string, newName: string) => {
-    updateHabit.mutate({ id, name: newName });
-  };
-
-  const handleHabitDelete = (id: string) => {
-    deleteHabit.mutate(id);
-  };
-
-  const handleHabitMoveUp = (id: string) => {
-    const index = sortedHabits.findIndex(h => h.id === id);
-    if (index > 0) {
-      const prevHabit = sortedHabits[index - 1];
-      const currentHabit = sortedHabits[index];
-      updateHabit.mutate({ id: currentHabit.id, position: prevHabit.position });
-      updateHabit.mutate({ id: prevHabit.id, position: currentHabit.position });
-    }
-  };
-
-  const handleHabitMoveDown = (id: string) => {
-    const index = sortedHabits.findIndex(h => h.id === id);
-    if (index < sortedHabits.length - 1) {
-      const nextHabit = sortedHabits[index + 1];
-      const currentHabit = sortedHabits[index];
-      updateHabit.mutate({ id: currentHabit.id, position: nextHabit.position });
-      updateHabit.mutate({ id: nextHabit.id, position: currentHabit.position });
-    }
-  };
 
   if (isLoading) {
     return (
@@ -96,45 +65,30 @@ export function HabitsSection() {
           <EmptyState 
             icon={Flame} 
             title="No habits yet" 
-            description="Add your first habit" 
+            description="Add habits in Settings" 
           />
         ) : (
-          sortedHabits.map((habit, index) => (
-            <EditableItem
+          sortedHabits.map((habit) => (
+            <div
               key={habit.id}
-              id={habit.id}
-              name={habit.name}
-              onRename={handleHabitRename}
-              onDelete={handleHabitDelete}
-              onMoveUp={handleHabitMoveUp}
-              onMoveDown={handleHabitMoveDown}
-              canMoveUp={index > 0}
-              canMoveDown={index < sortedHabits.length - 1}
+              className="flex items-center justify-between gap-3 py-1.5 px-2 rounded-md hover:bg-muted/15 transition-colors"
             >
-              <div className="flex items-center justify-between gap-3 py-1.5 px-2 pr-8 rounded-md hover:bg-muted/15 transition-colors">
-                <span className="text-xs text-muted-foreground/70 truncate min-w-0">
-                  {habit.name}
-                </span>
-                <HabitDayIndicators
-                  habitId={habit.id}
-                  isCompleted={isHabitCompleted}
-                  onToggleToday={() =>
-                    toggleHabitLog.mutate({
-                      habitId: habit.id,
-                      date: today,
-                    })
-                  }
-                />
-              </div>
-            </EditableItem>
+              <span className="text-xs text-muted-foreground/70 truncate min-w-0">
+                {habit.name}
+              </span>
+              <HabitDayIndicators
+                habitId={habit.id}
+                isCompleted={isHabitCompleted}
+                onToggleToday={() =>
+                  toggleHabitLog.mutate({
+                    habitId: habit.id,
+                    date: today,
+                  })
+                }
+              />
+            </div>
           ))
         )}
-
-        <AddItemForm
-          placeholder="Add a habit"
-          onAdd={name => createHabit.mutate({ name })}
-          disabled={!canAddHabit}
-        />
       </CardContent>
     </Card>
   );
