@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { AnnualCompass } from '@/components/AnnualCompass';
-import { MiniHeatmap } from '@/components/MiniHeatmap';
+import { HabitHeatmap } from '@/components/HabitHeatmap';
 import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
 import { DailyGoalsSection } from '@/components/DailyGoalsSection';
 import { HabitsSection } from '@/components/HabitsSection';
@@ -12,7 +12,7 @@ import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { getTodayDateString, formatFullDate, getToday } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 
 export default function Today() {
   const today = getTodayDateString();
@@ -20,7 +20,6 @@ export default function Today() {
   const { focus } = usePrimaryFocus();
   const {
     activeHabits,
-    habitLogs,
     isLoading: habitsLoading,
     isHabitCompleted,
     getHabitLogs,
@@ -32,25 +31,11 @@ export default function Today() {
   } = useDailyGoals();
   const isLoading = habitsLoading || goalsLoading;
 
-  // Prepare heatmap data
-  const heatmapData = useMemo(() => {
-    const logsMap: Record<string, string[]> = {};
-    activeHabits.forEach(habit => {
-      logsMap[habit.id] = getHabitLogs(habit.id);
-    });
-    return logsMap;
-  }, [activeHabits, habitLogs, getHabitLogs]);
-  const activeHabitIds = useMemo(() => activeHabits.map(h => h.id), [activeHabits]);
-
   const completedHabitsCount = activeHabits.filter(h => isHabitCompleted(h.id, today)).length;
   const completedGoalsCount = activeGoals.filter(g => isGoalCompleted(g.id, today)).length;
   const totalItems = activeHabits.length + activeGoals.length;
   const completedItems = completedHabitsCount + completedGoalsCount;
   const progressPercent = totalItems > 0 ? Math.round(completedItems / totalItems * 100) : 0;
-
-  const handleHeatmapCellClick = (dateStr: string) => {
-    // Future: show detail modal for past dates
-  };
 
   if (isLoading) {
     return (
@@ -109,11 +94,10 @@ export default function Today() {
       {/* Annual Compass */}
       <AnnualCompass />
 
-      {/* Global Habit Heatmap */}
-      <MiniHeatmap
-        habitLogs={heatmapData}
-        activeHabitIds={activeHabitIds}
-        onCellClick={handleHeatmapCellClick}
+      {/* Habit Heatmap */}
+      <HabitHeatmap
+        activeHabits={activeHabits}
+        getHabitLogs={getHabitLogs}
       />
 
       {/* Quiet motivational reminder */}
