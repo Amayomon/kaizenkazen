@@ -73,6 +73,11 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               className="border-primary/20 bg-transparent text-base placeholder:text-muted-foreground/50 focus-visible:ring-primary/30"
               autoFocus
             />
+            <div className="flex gap-2 justify-end">
+              <Button type="submit" size="sm" disabled={!inputValue.trim()}>
+                Uložit
+              </Button>
+            </div>
           </form>
         </CardContent>
       </Card>
@@ -85,18 +90,9 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
       <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-transparent">
         <CardContent className="py-5 px-5">
           <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-primary/70">
-                <Focus size={18} />
-                <span className="text-sm font-medium">Dnešní hlavní úkol</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleCancelEdit}
-                className="p-1 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <X size={16} />
-              </button>
+            <div className="flex items-center gap-2 text-primary/70">
+              <Focus size={18} />
+              <span className="text-sm font-medium">Dnešní hlavní úkol</span>
             </div>
             <Input
               value={inputValue}
@@ -104,6 +100,14 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               className="border-primary/20 bg-transparent text-base focus-visible:ring-primary/30"
               autoFocus
             />
+            <div className="flex gap-2 justify-end">
+              <Button type="button" size="sm" variant="ghost" onClick={handleCancelEdit}>
+                Zrušit
+              </Button>
+              <Button type="submit" size="sm" disabled={!inputValue.trim()}>
+                Uložit
+              </Button>
+            </div>
           </form>
         </CardContent>
       </Card>
@@ -115,9 +119,9 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
     <TooltipProvider>
       <Card className="border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 transition-all">
         <CardContent className="py-5 px-5">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col gap-3">
             {/* Task text */}
-            <div className="flex-1 min-w-0">
+            <div>
               <div className="flex items-center gap-2 mb-1">
                 <Focus size={14} className="text-primary/60" />
                 <span className="text-xs font-medium text-primary/60 uppercase tracking-wide">
@@ -126,14 +130,14 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               </div>
               <button
                 onClick={handleStartEdit}
-                className="text-left text-lg font-semibold text-foreground w-full truncate hover:text-primary transition-colors"
+                className="text-left text-lg font-semibold text-foreground w-full hover:text-primary transition-colors break-words"
               >
                 {focus.task_text}
               </button>
             </div>
 
-            {/* Right-side actions */}
-            <div className="flex items-center gap-2 flex-shrink-0">
+            {/* Actions row */}
+            <div className="flex items-center gap-2 justify-end">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -156,7 +160,6 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
                 FOCUS
               </Button>
 
-              {/* Delete button */}
               <button
                 onClick={() => deleteFocus.mutate()}
                 className="p-2 text-muted-foreground/40 hover:text-destructive transition-colors"
