@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Focus, X, Check, RefreshCw } from 'lucide-react';
+import { Focus, X, RefreshCw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
-import { cn } from '@/lib/utils';
 import { ChangeFocusDialog } from '@/components/ChangeFocusDialog';
 
 interface PrimaryFocusSectionProps {
@@ -13,7 +12,7 @@ interface PrimaryFocusSectionProps {
 }
 
 export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) {
-  const { focus, isLoading, setFocus, toggleCompleted, deleteFocus } = usePrimaryFocus();
+  const { focus, isLoading, setFocus, deleteFocus } = usePrimaryFocus();
   const [inputValue, setInputValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [changeDialogOpen, setChangeDialogOpen] = useState(false);
@@ -114,27 +113,9 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   // Focus is set - display it with actions
   return (
     <TooltipProvider>
-      <Card 
-        className={cn(
-          "border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 transition-all",
-          focus.is_completed && "opacity-75"
-        )}
-      >
+      <Card className="border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 transition-all">
         <CardContent className="py-5 px-5">
           <div className="flex items-center gap-4">
-            {/* Checkbox */}
-            <button
-              onClick={() => toggleCompleted.mutate()}
-              className={cn(
-                "w-8 h-8 rounded-lg border-2 flex items-center justify-center transition-all flex-shrink-0",
-                focus.is_completed
-                  ? "bg-primary border-primary text-primary-foreground"
-                  : "border-primary/40 hover:border-primary hover:bg-primary/10"
-              )}
-            >
-              {focus.is_completed && <Check size={18} strokeWidth={3} />}
-            </button>
-
             {/* Task text */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
@@ -145,10 +126,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               </div>
               <button
                 onClick={handleStartEdit}
-                className={cn(
-                  "text-left text-lg font-semibold text-foreground w-full truncate hover:text-primary transition-colors",
-                  focus.is_completed && "line-through text-muted-foreground"
-                )}
+                className="text-left text-lg font-semibold text-foreground w-full truncate hover:text-primary transition-colors"
               >
                 {focus.task_text}
               </button>
@@ -156,31 +134,27 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
 
             {/* Right-side actions */}
             <div className="flex items-center gap-2 flex-shrink-0">
-              {!focus.is_completed && (
-                <>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        onClick={() => setChangeDialogOpen(true)}
-                        className="p-2 rounded-lg text-muted-foreground/50 hover:text-foreground hover:bg-muted/20 transition-colors"
-                      >
-                        <RefreshCw size={16} />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">
-                      <p>Změnit hlavní úkol</p>
-                    </TooltipContent>
-                  </Tooltip>
-
-                  <Button
-                    onClick={onStartFocus}
-                    size="lg"
-                    className="font-bold tracking-wider text-sm px-6"
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => setChangeDialogOpen(true)}
+                    className="p-2 rounded-lg text-muted-foreground/50 hover:text-foreground hover:bg-muted/20 transition-colors"
                   >
-                    FOCUS
-                  </Button>
-                </>
-              )}
+                    <RefreshCw size={16} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  <p>Změnit hlavní úkol</p>
+                </TooltipContent>
+              </Tooltip>
+
+              <Button
+                onClick={onStartFocus}
+                size="lg"
+                className="font-bold tracking-wider text-sm px-6"
+              >
+                FOCUS
+              </Button>
 
               {/* Delete button */}
               <button
