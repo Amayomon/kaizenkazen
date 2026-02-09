@@ -33,6 +33,7 @@ export default function Today() {
 
   const completedHabitsCount = activeHabits.filter(h => isHabitCompleted(h.id, today)).length;
   const completedGoalsCount = activeGoals.filter(g => isGoalCompleted(g.id, today)).length;
+  // Only count daily goals + habits, not primary focus
   const totalItems = activeHabits.length + activeGoals.length;
   const completedItems = completedHabitsCount + completedGoalsCount;
   const progressPercent = totalItems > 0 ? Math.round(completedItems / totalItems * 100) : 0;

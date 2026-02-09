@@ -5,13 +5,12 @@ import { getToday } from '@/lib/dates';
 interface HabitDayIndicatorsProps {
   habitId: string;
   isCompleted: (habitId: string, date: string) => boolean;
-  onToggleToday: () => void;
+  todayFillProgress?: number;
 }
 
-export function HabitDayIndicators({ habitId, isCompleted, onToggleToday }: HabitDayIndicatorsProps) {
+export function HabitDayIndicators({ habitId, isCompleted, todayFillProgress = 0 }: HabitDayIndicatorsProps) {
   const today = getToday();
 
-  // Last 5 days: [4 days ago, 3 days ago, 2 days ago, yesterday, today]
   const days = Array.from({ length: 5 }, (_, i) => {
     const date = subDays(today, 4 - i);
     const dateStr = format(date, 'yyyy-MM-dd');
@@ -24,18 +23,39 @@ export function HabitDayIndicators({ habitId, isCompleted, onToggleToday }: Habi
     <div className="flex items-center gap-1.5">
       {days.map(({ dateStr, isToday, completed }) => (
         isToday ? (
-          <button
+          <div
             key={dateStr}
-            onClick={onToggleToday}
-            className={cn(
-              'w-3.5 h-3.5 rounded-full transition-all duration-200 flex-shrink-0',
-              'hover:scale-125 hover:shadow-sm',
-              completed
-                ? 'bg-primary/70'
-                : 'bg-muted-foreground/15 hover:bg-muted-foreground/25'
-            )}
-            aria-label={completed ? 'Mark incomplete' : 'Mark complete'}
-          />
+            className="relative flex items-center justify-center flex-shrink-0"
+          >
+            {/* Halo effect */}
+            <span
+              className={cn(
+                'absolute w-6 h-6 rounded-full',
+                completed
+                  ? 'bg-primary/10'
+                  : 'bg-muted-foreground/5'
+              )}
+            />
+            {/* Today dot - larger */}
+            <span
+              className={cn(
+                'relative w-4 h-4 rounded-full transition-colors duration-200 overflow-hidden',
+                completed
+                  ? 'bg-primary/70'
+                  : 'bg-muted-foreground/15'
+              )}
+            >
+              {/* Fill animation during long press */}
+              {!completed && todayFillProgress > 0 && (
+                <span
+                  className="absolute inset-0 bg-primary/50 rounded-full origin-bottom transition-none"
+                  style={{
+                    transform: `scaleY(${todayFillProgress})`,
+                  }}
+                />
+              )}
+            </span>
+          </div>
         ) : (
           <span
             key={dateStr}
