@@ -119,9 +119,10 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
     <TooltipProvider>
       <Card className="border-primary/30 bg-gradient-to-br from-primary/10 to-primary/5 transition-all">
         <CardContent className="py-5 px-5">
-          <div className="flex flex-col gap-3">
+          {/* Mobile: vertical | Desktop: horizontal */}
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
             {/* Task text */}
-            <div>
+            <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <Focus size={14} className="text-primary/60" />
                 <span className="text-xs font-medium text-primary/60 uppercase tracking-wide">
@@ -130,14 +131,14 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               </div>
               <button
                 onClick={handleStartEdit}
-                className="text-left text-lg font-semibold text-foreground w-full hover:text-primary transition-colors break-words"
+                className="text-left text-lg font-semibold text-foreground w-full hover:text-primary transition-colors break-words md:truncate"
               >
                 {focus.task_text}
               </button>
             </div>
 
-            {/* Actions row */}
-            <div className="flex items-center gap-2 justify-end">
+            {/* Actions */}
+            <div className="flex items-center gap-2 justify-end flex-shrink-0">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
