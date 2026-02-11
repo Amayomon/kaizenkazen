@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WeeklyReflection } from '@/components/WeeklyReflection';
 import { WeeklySummary } from '@/components/WeeklySummary';
-import { WeeklyAdjustments } from '@/components/WeeklyAdjustments';
+import { WeekHistory } from '@/components/WeekHistory';
 import { useWeeklyReview } from '@/hooks/useWeeklyReview';
 import { useHabits } from '@/hooks/useHabits';
 import { formatWeekRange, getWeekStart, getWeekStartString } from '@/lib/dates';
@@ -114,9 +114,6 @@ export default function Week() {
       {/* B. Weekly Summary */}
       <WeeklySummary weekStart={weekStartDate} />
 
-      {/* C. Adjustments for next week */}
-      {!isCompleted && <WeeklyAdjustments />}
-
       {/* Complete Review Button */}
       {!isCompleted && (
         <div className="pt-2">
@@ -134,6 +131,12 @@ export default function Week() {
           </p>
         </div>
       )}
+
+      {/* C. Week History */}
+      <WeekHistory
+        currentWeekStart={weekStart}
+        onSelectWeek={(date) => setCurrentWeek(date)}
+      />
     </div>
   );
 }
