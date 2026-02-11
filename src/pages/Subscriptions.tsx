@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Plus, Search, CreditCard } from 'lucide-react';
-import { addDays, parseISO, isAfter, isBefore, differenceInDays } from 'date-fns';
+import { parseISO, differenceInDays } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,81 +22,59 @@ export default function Subscriptions() {
   const [filter, setFilter] = useState<FilterStatus>('active');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const today = new Date();
-  const thirtyDaysFromNow = addDays(today, 30);
-
-  // Overview calculations
-  const overview = useMemo(() => {
-    const activeSubscriptions = subscriptions.filter(sub => sub.status === 'active');
-    const totalCount = subscriptions.length;
-    const activeCount = activeSubscriptions.length;
-
-    // Monthly total: monthly full, yearly/12, exclude one_time and custom
-    const monthlyTotal = activeSubscriptions.reduce((sum, sub) => {
-      if (!sub.cost) return sum;
-      if (sub.billing_period === 'monthly') return sum + sub.cost;
-      if (sub.billing_period === 'yearly') return sum + (sub.cost / 12);
-      if (sub.billing_period === 'weekly') return sum + (sub.cost * 4.33); // ~weeks per month
-      return sum; // one_time and custom excluded
-    }, 0);
-
-    // Yearly total: monthly*12, yearly full, exclude one_time and custom
-    const yearlyTotal = activeSubscriptions.reduce((sum, sub) => {
-      if (!sub.cost) return sum;
-      if (sub.billing_period === 'monthly') return sum + (sub.cost * 12);
-      if (sub.billing_period === 'yearly') return sum + sub.cost;
-      if (sub.billing_period === 'weekly') return sum + (sub.cost * 52);
-      return sum; // one_time and custom excluded
-    }, 0);
-
-    // Next renewal: days until nearest active subscription renewal
-    let nextRenewalDays: number | null = null;
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-
-    const upcomingActive = activeSubscriptions
-      .filter(sub => sub.renewal_date)
-      .map(sub => {
-        const renewalDate = parseISO(sub.renewal_date);
-        return differenceInDays(renewalDate, todayStart);
-      })
-      .filter(days => days >= 0)
-      .sort((a, b) => a - b);
-
-    if (upcomingActive.length > 0) {
-      nextRenewalDays = upcomingActive[0];
-    }
-
-    return {
-      totalCount,
-      activeCount,
-      monthlyTotal: Math.round(monthlyTotal),
-      yearlyTotal: Math.round(yearlyTotal),
-      nextRenewalDays,
-    };
-  }, [subscriptions]);
-
-  const upcomingSubscriptions = useMemo(() => {
-    return subscriptions
-      .filter((sub) => {
-        const renewalDate = parseISO(sub.renewal_date);
-        return (
-          sub.status === 'active' &&
-          isAfter(renewalDate, today) &&
-          isBefore(renewalDate, thirtyDaysFromNow)
-        );
-      })
-      .sort((a, b) => parseISO(a.renewal_date).getTime() - parseISO(b.renewal_date).getTime());
-  }, [subscriptions, today, thirtyDaysFromNow]);
-
   const filteredSubscriptions = useMemo(() => {
-    return subscriptions.filter((sub) => {
+    const matched = subscriptions.filter((sub) => {
       const matchesFilter = filter === 'all' || sub.status === filter;
       const matchesSearch = sub.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (sub.provider?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
       return matchesFilter && matchesSearch;
     });
+
+    return matched.sort((a, b) => {
+      if (filter === 'all') {
+        if (a.status === 'active' && b.status !== 'active') return -1;
+        if (a.status !== 'active' && b.status === 'active') return 1;
+      }
+      if (filter === 'canceled' || (filter === 'all' && a.status === 'canceled' && b.status === 'canceled')) {
+        return parseISO(b.renewal_date).getTime() - parseISO(a.renewal_date).getTime();
+      }
+      return parseISO(a.renewal_date).getTime() - parseISO(b.renewal_date).getTime();
+    });
   }, [subscriptions, filter, searchQuery]);
+
+  const overview = useMemo(() => {
+    const activeSubscriptions = subscriptions.filter(sub => sub.status === 'active');
+    const monthlyTotal = activeSubscriptions.reduce((sum, sub) => {
+      if (!sub.cost) return sum;
+      if (sub.billing_period === 'monthly') return sum + sub.cost;
+      if (sub.billing_period === 'yearly') return sum + (sub.cost / 12);
+      if (sub.billing_period === 'weekly') return sum + (sub.cost * 4.33);
+      return sum;
+    }, 0);
+    const yearlyTotal = activeSubscriptions.reduce((sum, sub) => {
+      if (!sub.cost) return sum;
+      if (sub.billing_period === 'monthly') return sum + (sub.cost * 12);
+      if (sub.billing_period === 'yearly') return sum + sub.cost;
+      if (sub.billing_period === 'weekly') return sum + (sub.cost * 52);
+      return sum;
+    }, 0);
+    let nextRenewalDays: number | null = null;
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const upcomingActive = activeSubscriptions
+      .filter(sub => sub.renewal_date)
+      .map(sub => differenceInDays(parseISO(sub.renewal_date), todayStart))
+      .filter(days => days >= 0)
+      .sort((a, b) => a - b);
+    if (upcomingActive.length > 0) nextRenewalDays = upcomingActive[0];
+    return {
+      totalCount: subscriptions.length,
+      activeCount: activeSubscriptions.length,
+      monthlyTotal: Math.round(monthlyTotal),
+      yearlyTotal: Math.round(yearlyTotal),
+      nextRenewalDays,
+    };
+  }, [subscriptions]);
 
   const handleOpenForm = (subscription?: Subscription) => {
     setEditingSubscription(subscription || null);
@@ -183,26 +161,7 @@ export default function Subscriptions() {
         </div>
       </div>
 
-      {/* Upcoming Renewals */}
-      {upcomingSubscriptions.length > 0 && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg font-medium">Upcoming Renewals</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {upcomingSubscriptions.map((sub) => (
-              <SubscriptionCard
-                key={sub.id}
-                subscription={sub}
-                onEdit={handleOpenForm}
-                onDelete={setDeleteId}
-              />
-            ))}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* All Subscriptions */}
+      {/* Subscriptions List */}
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
