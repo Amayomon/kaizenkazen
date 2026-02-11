@@ -1,7 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { addMonths, addYears, addWeeks, parseISO, startOfDay, format } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+
+function rollForwardDate(renewalDate: string, billingPeriod: string): string | null {
+  if (billingPeriod === 'one_time' || billingPeriod === 'custom') return null;
+  const today = startOfDay(new Date());
+  let date = parseISO(renewalDate);
+  if (date >= today) return null;
+  const addFn = billingPeriod === 'yearly' ? addYears
+    : billingPeriod === 'weekly' ? addWeeks
+    : addMonths;
+  while (date < today) {
+    date = addFn(date, 1);
+  }
+  return format(date, 'yyyy-MM-dd');
+}
 
 export type BillingPeriod = 'monthly' | 'yearly' | 'weekly' | 'one_time' | 'custom';
 export type SubscriptionStatus = 'active' | 'canceled' | 'paused';
@@ -48,7 +63,21 @@ export function useSubscriptions() {
         .order('renewal_date', { ascending: true });
 
       if (error) throw error;
-      return data as Subscription[];
+      const subs = data as Subscription[];
+
+      // Roll forward recurring active subscriptions with past renewal dates
+      for (const sub of subs) {
+        if (sub.status !== 'active') continue;
+        const newDate = rollForwardDate(sub.renewal_date, sub.billing_period);
+        if (newDate) {
+          sub.renewal_date = newDate;
+          supabase.from('subscriptions').update({ renewal_date: newDate }).eq('id', sub.id);
+        }
+      }
+
+      return subs;
+
+      return subs;
     },
     enabled: !!user,
   });
