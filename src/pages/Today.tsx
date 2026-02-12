@@ -67,19 +67,21 @@ export default function Today() {
           <p className="text-xs text-muted-foreground/70">{formatFullDate(getToday())}</p>
           
           {totalItems > 0 && (
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground/70">
-                {completedItems} / {totalItems}
-              </span>
-              <div className="w-12 h-0.5 bg-muted rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-primary/60 transition-all duration-300" 
-                  style={{ width: `${progressPercent}%` }} 
-                />
-              </div>
-            </div>
+            <span className="text-xs text-muted-foreground/50">
+              {completedItems} / {totalItems}
+            </span>
           )}
         </div>
+
+        {/* Full-width progress bar */}
+        {totalItems > 0 && (
+          <div className="w-full h-1 bg-muted/30 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-primary/50 rounded-full transition-all duration-500 ease-out" 
+              style={{ width: `${progressPercent}%` }} 
+            />
+          </div>
+        )}
       </header>
 
       {/* Primary Focus - The most important task */}
