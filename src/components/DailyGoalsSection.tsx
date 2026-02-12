@@ -83,7 +83,7 @@ export function DailyGoalsSection() {
   }
 
   return (
-    <Card className="h-fit border-foreground/10 bg-card shadow-sm">
+    <Card className="h-fit border-foreground/10 bg-card depth-2">
       <CardHeader className="pb-2 pt-4 px-4">
         <CardTitle className="flex items-center gap-2 text-base">
           <Target size={18} className="text-foreground" />
@@ -134,9 +134,9 @@ export function DailyGoalsSection() {
               >
                 <div 
                   className={cn(
-                    'flex items-center gap-3 p-2.5 pr-8 rounded-md border transition-all',
+                    'flex items-center gap-3 p-2.5 pr-8 rounded-md border transition-all click-snap',
                     isCompleted 
-                      ? 'bg-primary/5 border-primary/20' 
+                      ? 'bg-primary/5 border-primary/20 opacity-70' 
                       : 'bg-card border-border hover:border-primary/30'
                   )}
                 >
@@ -150,13 +150,13 @@ export function DailyGoalsSection() {
                     size="md"
                   />
                   <span className={cn(
-                    'flex-1 text-sm font-medium truncate',
-                    isCompleted && 'line-through text-muted-foreground'
+                    'flex-1 text-sm font-medium truncate transition-all',
+                    isCompleted && 'animate-strikethrough text-muted-foreground'
                   )}>
                     {goal.name}
                   </span>
                   {isCompleted && (
-                    <CheckCircle2 size={16} className="text-primary flex-shrink-0" />
+                    <CheckCircle2 size={16} className="text-primary flex-shrink-0 animate-check-pop" />
                   )}
                 </div>
               </EditableItem>

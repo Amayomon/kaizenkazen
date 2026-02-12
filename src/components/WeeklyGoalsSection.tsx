@@ -50,7 +50,7 @@ export function WeeklyGoalsSection() {
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <Card className="h-fit border-muted/30 bg-transparent">
+      <Card className="h-fit border-muted/30 bg-transparent depth-1">
         <CardHeader className="pb-2 pt-4 px-4">
           <CollapsibleTrigger asChild>
             <button className="flex items-center justify-between w-full group">

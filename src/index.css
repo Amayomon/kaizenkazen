@@ -72,6 +72,15 @@
     --shadow-soft: 0 2px 8px -2px hsl(220 25% 15% / 0.08);
     --shadow-medium: 0 4px 16px -4px hsl(220 25% 15% / 0.12);
     --shadow-glow: 0 0 20px hsl(168 76% 42% / 0.25);
+
+    /* Depth system shadows */
+    --shadow-depth-1: 0 1px 3px -1px hsl(0 0% 0% / 0.06);
+    --shadow-depth-2: 0 3px 10px -3px hsl(0 0% 0% / 0.1), 0 1px 3px -1px hsl(0 0% 0% / 0.06);
+    --shadow-depth-3: 0 8px 24px -6px hsl(163 94% 24% / 0.15), 0 2px 8px -2px hsl(0 0% 0% / 0.08);
+
+    /* Primary focus altar */
+    --altar-glow: 0 0 30px -5px hsl(163 94% 24% / 0.2), 0 0 60px -10px hsl(163 94% 24% / 0.1);
+    --altar-gradient: linear-gradient(145deg, hsl(163 50% 96%) 0%, hsl(168 40% 93%) 50%, hsl(163 30% 96%) 100%);
     --chart-1: 234 89% 73%;
     --chart-2: 255 91% 76%;
     --chart-3: 270 95% 75%;
@@ -127,6 +136,12 @@
     --border: 0 0% 32%;
     --input: 0 0% 32%;
     --ring: 234 89% 73%;
+
+    --shadow-depth-1: 0 1px 3px -1px hsl(0 0% 0% / 0.1);
+    --shadow-depth-2: 0 3px 10px -3px hsl(0 0% 0% / 0.15), 0 1px 3px -1px hsl(0 0% 0% / 0.1);
+    --shadow-depth-3: 0 8px 24px -6px hsl(234 89% 73% / 0.2), 0 2px 8px -2px hsl(0 0% 0% / 0.12);
+    --altar-glow: 0 0 30px -5px hsl(234 89% 73% / 0.2), 0 0 60px -10px hsl(234 89% 73% / 0.1);
+    --altar-gradient: linear-gradient(145deg, hsl(0 0% 12%) 0%, hsl(234 20% 14%) 50%, hsl(0 0% 12%) 100%);
 
     --sidebar-background: 220 25% 12%;
     --sidebar-foreground: 0 0% 98%;
@@ -261,5 +276,77 @@
 
   .bg-gradient-accent {
     background: var(--gradient-accent);
+  }
+
+  /* Depth system */
+  .depth-1 {
+    box-shadow: var(--shadow-depth-1);
+  }
+  .depth-2 {
+    box-shadow: var(--shadow-depth-2);
+  }
+  .depth-3 {
+    box-shadow: var(--shadow-depth-3);
+  }
+
+  /* Altar glow for Primary Focus */
+  .altar-glow {
+    box-shadow: var(--altar-glow);
+  }
+  .altar-bg {
+    background: var(--altar-gradient);
+  }
+
+  /* Breath animation for FOCUS button */
+  @keyframes breath {
+    0%, 100% { box-shadow: 0 0 0px hsl(163 94% 24% / 0.15); }
+    50% { box-shadow: 0 0 14px hsl(163 94% 24% / 0.3); }
+  }
+  .animate-breath {
+    animation: breath 4.5s ease-in-out infinite;
+  }
+
+  /* Click snap */
+  .click-snap {
+    transition: transform 120ms ease-out;
+  }
+  .click-snap:active {
+    transform: scale(0.98);
+  }
+
+  /* Strikethrough animation */
+  @keyframes strikethrough {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+  .animate-strikethrough {
+    position: relative;
+  }
+  .animate-strikethrough::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 1.5px;
+    background: hsl(var(--muted));
+    animation: strikethrough 0.3s ease-out forwards;
+  }
+
+  /* Checkmark pop */
+  @keyframes checkPulse {
+    0% { transform: scale(0.8); opacity: 0; }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .animate-check-pop {
+    animation: checkPulse 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  /* Habit confirm pulse */
+  .habit-confirm {
+    transition: transform 120ms ease-out;
+  }
+  .habit-confirm:active {
+    transform: scale(0.98);
   }
 }
