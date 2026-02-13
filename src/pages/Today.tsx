@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { AnnualCompass } from '@/components/AnnualCompass';
+import { MonthlyDirection } from '@/components/MonthlyDirection';
 import { HabitHeatmap } from '@/components/HabitHeatmap';
 import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
 import { DailyGoalsSection } from '@/components/DailyGoalsSection';
@@ -94,8 +94,8 @@ export default function Today() {
         <WeeklyGoalsSection />
       </div>
 
-      {/* Annual Compass */}
-      <AnnualCompass />
+      {/* Monthly Direction */}
+      <MonthlyDirection />
 
       {/* Habit Heatmap */}
       <HabitHeatmap

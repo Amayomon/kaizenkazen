@@ -231,6 +231,36 @@ export type Database = {
         }
         Relationships: []
       }
+      monthly_focus: {
+        Row: {
+          created_at: string
+          focus_text: string
+          id: string
+          month: number
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          focus_text: string
+          id?: string
+          month?: number
+          updated_at?: string
+          user_id: string
+          year?: number
+        }
+        Update: {
+          created_at?: string
+          focus_text?: string
+          id?: string
+          month?: number
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       primary_focus: {
         Row: {
           created_at: string
