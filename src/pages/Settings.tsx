@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Trash2, Edit2, Check, X, LogOut, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,8 +6,14 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 import { useHabits } from '@/hooks/useHabits';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
+import { useMonthlyFocus } from '@/hooks/useMonthlyFocus';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+
+const MONTH_NAMES_CS = [
+  'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
+  'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec',
+];
 export default function Settings() {
   const {
     user,
@@ -28,10 +34,18 @@ export default function Settings() {
     updateGoal,
     deleteGoal
   } = useDailyGoals();
+  const { focusText, isLoading: monthlyLoading, saveFocus, currentMonth } = useMonthlyFocus();
+  const [localMonthly, setLocalMonthly] = useState('');
+  const monthlyDebounceRef = useRef<NodeJS.Timeout>();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
   const [isAddingHabit, setIsAddingHabit] = useState(false);
   const [newHabitName, setNewHabitName] = useState('');
+
+  // Sync monthly focus
+  useEffect(() => {
+    if (!monthlyLoading) setLocalMonthly(focusText);
+  }, [focusText, monthlyLoading]);
   const startEditing = (id: string, currentName: string) => {
     setEditingId(id);
     setEditValue(currentName);
@@ -102,6 +116,34 @@ export default function Settings() {
               Sign out
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Monthly Direction */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg">Měsíční směr</CardTitle>
+          <CardDescription>{MONTH_NAMES_CS[currentMonth - 1]} – na co se tento měsíc soustředím</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Input
+            type="text"
+            value={localMonthly}
+            onChange={(e) => {
+              setLocalMonthly(e.target.value);
+              if (monthlyDebounceRef.current) clearTimeout(monthlyDebounceRef.current);
+              monthlyDebounceRef.current = setTimeout(() => {
+                saveFocus.mutate(e.target.value);
+              }, 800);
+            }}
+            onBlur={() => {
+              if (monthlyDebounceRef.current) clearTimeout(monthlyDebounceRef.current);
+              saveFocus.mutate(localMonthly);
+            }}
+            placeholder="Jeden směr pro tento měsíc..."
+            maxLength={200}
+            className="bg-transparent border-0 border-b border-border/30 rounded-none px-0 h-8 text-sm placeholder:text-muted-foreground/30 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary/30 transition-colors"
+          />
         </CardContent>
       </Card>
 
