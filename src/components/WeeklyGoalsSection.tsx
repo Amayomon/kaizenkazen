@@ -151,9 +151,9 @@ export function WeeklyGoalsSection() {
                 disabled={!canAddWeeklyGoal}
               />
 
-              {activeItems.length + completedItems.length >= 6 && activeItems.length + completedItems.length <= 7 && (
+              {activeItems.length + completedItems.length >= 5 && (
                 <p className="text-[10px] text-muted-foreground/40 text-center animate-fade-in italic pt-1">
-                  Příliš mnoho závazků může rozmělnit pozornost.
+                  Zvaž, zda je tento počet závazků realistický.
                 </p>
               )}
 
