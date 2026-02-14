@@ -14,7 +14,7 @@ export interface WeeklyGoal {
   updated_at: string;
 }
 
-const MAX_WEEKLY_GOALS_PER_WEEK = 2;
+const MAX_WEEKLY_GOALS_PER_WEEK = 7;
 
 export function useWeeklyGoals(weekStart?: string) {
   const { user } = useAuth();

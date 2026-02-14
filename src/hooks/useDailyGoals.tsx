@@ -24,7 +24,7 @@ export interface DailyGoalLog {
   created_at: string;
 }
 
-const MAX_ACTIVE_DAILY_GOALS = 8;
+const MAX_ACTIVE_DAILY_GOALS = 4;
 
 export function useDailyGoals(dateOverride?: string) {
   const { user } = useAuth();
