@@ -85,13 +85,9 @@ export function DailyGoalsSection() {
   return (
     <Card className="h-fit border-foreground/10 bg-card depth-2">
       <CardHeader className="pb-2 pt-4 px-4">
-        <CardTitle className="flex items-center gap-2 text-base">
+        <CardTitle className="flex items-center gap-2 text-base w-full">
           <Target size={18} className="text-foreground" />
           Daily Goals
-          <span className="text-xs font-normal text-muted-foreground">
-            ({activeGoals.length}/{maxGoals})
-          </span>
-          
           {viewingYesterday && (
             <span className="ml-auto text-xs font-normal text-muted-foreground/70 italic">
               Včera
@@ -170,6 +166,12 @@ export function DailyGoalsSection() {
             onAdd={name => createGoal.mutate({ name })} 
             disabled={!canAddGoal} 
           />
+        )}
+
+        {!viewingYesterday && activeGoals.length === 4 && (
+          <p className="text-[10px] text-muted-foreground/60 text-center animate-fade-in italic">
+            Zvaž, zda je dnešní kapacita realistická.
+          </p>
         )}
 
         {!viewingYesterday && hasYesterdayGoals && (
