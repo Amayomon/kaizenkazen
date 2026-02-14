@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useHabits } from '@/hooks/useHabits';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { useMonthlyFocus } from '@/hooks/useMonthlyFocus';
+import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -35,17 +36,23 @@ export default function Settings() {
     deleteGoal
   } = useDailyGoals();
   const { focusText, isLoading: monthlyLoading, saveFocus, currentMonth } = useMonthlyFocus();
+  const { compassText, isLoading: compassLoading, saveCompass } = useAnnualCompass();
   const [localMonthly, setLocalMonthly] = useState('');
+  const [localCompass, setLocalCompass] = useState('');
   const monthlyDebounceRef = useRef<NodeJS.Timeout>();
+  const compassDebounceRef = useRef<NodeJS.Timeout>();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
   const [isAddingHabit, setIsAddingHabit] = useState(false);
   const [newHabitName, setNewHabitName] = useState('');
 
-  // Sync monthly focus
   useEffect(() => {
     if (!monthlyLoading) setLocalMonthly(focusText);
   }, [focusText, monthlyLoading]);
+
+  useEffect(() => {
+    if (!compassLoading) setLocalCompass(compassText);
+  }, [compassText, compassLoading]);
   const startEditing = (id: string, currentName: string) => {
     setEditingId(id);
     setEditValue(currentName);
@@ -119,7 +126,34 @@ export default function Settings() {
         </CardContent>
       </Card>
 
-      {/* Monthly Direction */}
+      {/* Annual Compass */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg">Roční kompas</CardTitle>
+          <CardDescription>Identitní směr – kým se stávám</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Input
+            type="text"
+            value={localCompass}
+            onChange={(e) => {
+              setLocalCompass(e.target.value);
+              if (compassDebounceRef.current) clearTimeout(compassDebounceRef.current);
+              compassDebounceRef.current = setTimeout(() => {
+                saveCompass.mutate(e.target.value);
+              }, 800);
+            }}
+            onBlur={() => {
+              if (compassDebounceRef.current) clearTimeout(compassDebounceRef.current);
+              saveCompass.mutate(localCompass);
+            }}
+            placeholder="Kam směřuji tento rok?"
+            maxLength={200}
+            className="bg-transparent border-0 border-b border-border/30 rounded-none px-0 h-8 text-sm placeholder:text-muted-foreground/30 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary/30 transition-colors"
+          />
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-lg">Měsíční směr</CardTitle>
