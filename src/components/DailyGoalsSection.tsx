@@ -168,9 +168,9 @@ export function DailyGoalsSection() {
           />
         )}
 
-        {!viewingYesterday && activeGoals.length === 4 && (
+        {!viewingYesterday && activeGoals.length >= 3 && (
           <p className="text-[10px] text-muted-foreground/60 text-center animate-fade-in italic">
-            Zvaž, zda je dnešní kapacita realistická.
+            Tři úkoly obvykle stačí na dobrý den.
           </p>
         )}
 
