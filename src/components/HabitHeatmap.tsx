@@ -12,7 +12,7 @@ interface HabitHeatmapProps {
   getHabitLogs: (habitId: string) => string[];
 }
 
-const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const DAY_LABELS = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
 
 export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) {
   const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
             </SelectContent>
           </Select>
           <span className="text-xs font-normal ml-auto">
-            {stats.completedDays}/{stats.totalDays} days
+            {stats.completedDays}/{stats.totalDays} dní
           </span>
         </CardTitle>
       </CardHeader>
@@ -129,14 +129,14 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
                               isToday && 'ring-1 ring-primary ring-offset-1 ring-offset-background',
                               'hover:opacity-80'
                             )}
-                            aria-label={`${formatDateShort(day.date)}: ${day.isCompleted ? 'Completed' : 'Not completed'}`}
+                            aria-label={`${formatDateShort(day.date)}: ${day.isCompleted ? 'Splněno' : 'Nesplněno'}`}
                           />
                         </TooltipTrigger>
                         <TooltipContent side="top" className="text-xs">
                           <p className="font-medium">{formatDateShort(day.date)}</p>
                           <p className="text-muted-foreground">
-                            {day.isCompleted ? 'Completed' : 'Not completed'}
-                            {isToday && ' (Today)'}
+                            {day.isCompleted ? 'Splněno' : 'Nesplněno'}
+                            {isToday && ' (Dnes)'}
                           </p>
                         </TooltipContent>
                       </Tooltip>
@@ -151,11 +151,11 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
           <div className="flex items-center justify-end gap-1.5 mt-2 text-[10px] text-muted-foreground">
             <div className="flex items-center gap-1">
               <div className="w-2.5 h-2.5 rounded-[2px] bg-muted" />
-              <span>Not completed</span>
+              <span>Nesplněno</span>
             </div>
             <div className="flex items-center gap-1 ml-2">
               <div className="w-2.5 h-2.5 rounded-[2px] bg-primary" />
-              <span>Completed</span>
+              <span>Splněno</span>
             </div>
           </div>
         </TooltipProvider>

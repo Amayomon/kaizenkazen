@@ -70,12 +70,12 @@ export function DailyGoalsSection() {
         <CardHeader className="pb-2 pt-4 px-4">
           <CardTitle className="flex items-center gap-2 text-base">
             <Target size={18} className="text-foreground" />
-            Daily Goals
+            Denní úkoly
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4">
           <div className="h-20 flex items-center justify-center text-muted-foreground text-sm">
-            Loading...
+            Načítání...
           </div>
         </CardContent>
       </Card>
@@ -87,7 +87,7 @@ export function DailyGoalsSection() {
       <CardHeader className="pb-2 pt-4 px-4">
         <CardTitle className="flex items-center gap-2 text-base w-full">
           <Target size={18} className="text-foreground" />
-          Daily Goals
+          Denní úkoly
           {viewingYesterday && (
             <span className="ml-auto text-xs font-normal text-muted-foreground/70 italic">
               Včera
@@ -109,8 +109,8 @@ export function DailyGoalsSection() {
         {activeGoals.length === 0 ? (
           <EmptyState 
             icon={Target} 
-            title={viewingYesterday ? "Žádné cíle včera" : "No daily goals"} 
-            description={viewingYesterday ? "Yesterday had no goals" : "Set goals to focus on"} 
+            title={viewingYesterday ? "Žádné úkoly včera" : "Zatím žádné denní úkoly"} 
+            description={viewingYesterday ? "Včera nebyly žádné úkoly" : "Přidej úkoly pro dnešní den"}
           />
         ) : (
           activeGoals.map((goal, index) => {
@@ -162,7 +162,7 @@ export function DailyGoalsSection() {
 
         {!viewingYesterday && (
           <AddItemForm 
-            placeholder="Add a daily goal" 
+            placeholder="Přidat denní úkol" 
             onAdd={name => createGoal.mutate({ name })} 
             disabled={!canAddGoal} 
           />
@@ -179,7 +179,7 @@ export function DailyGoalsSection() {
             onClick={() => setViewingYesterday(true)}
             className="w-full text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors pt-2 text-center"
           >
-            Zobrazit včerejší cíle
+            Zobrazit včerejší úkoly
           </button>
         )}
       </CardContent>

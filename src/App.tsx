@@ -13,6 +13,7 @@ import Week from "./pages/Week";
 import STOA from "./pages/STOA";
 import Subscriptions from "./pages/Subscriptions";
 import Settings from "./pages/Settings";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -80,6 +81,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+            <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
