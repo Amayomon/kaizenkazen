@@ -64,15 +64,15 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
   if (activeHabits.length === 0) return null;
 
   return (
-    <Card className="bg-muted/30 border-muted">
-      <CardHeader className="pb-1 pt-3 px-4">
-        <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <Calendar size={14} />
+    <Card className="bg-muted/20 border-muted/50 shadow-none">
+      <CardHeader className="pb-1 pt-4 px-5">
+        <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground/70">
+          <Calendar size={13} className="opacity-60" />
           <Select
             value={currentHabitId || ''}
             onValueChange={setSelectedHabitId}
           >
-            <SelectTrigger className="h-7 w-auto min-w-[120px] max-w-[200px] bg-transparent border-none shadow-none text-sm font-medium text-muted-foreground px-1 gap-1">
+            <SelectTrigger className="h-7 w-auto min-w-[120px] max-w-[200px] bg-transparent border-none shadow-none text-sm font-medium text-muted-foreground/70 px-1 gap-1">
               <SelectValue placeholder="Select habit" />
             </SelectTrigger>
             <SelectContent>
@@ -83,20 +83,20 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
               ))}
             </SelectContent>
           </Select>
-          <span className="text-xs font-normal ml-auto">
-            {stats.completedDays}/{stats.totalDays} dní
+          <span className="text-[10px] font-normal ml-auto text-muted-foreground/40">
+            {stats.completedDays}/{stats.totalDays}
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-4 pb-3 pt-1">
+      <CardContent className="px-5 pb-4 pt-2">
         <TooltipProvider delayDuration={100}>
-          <div className="flex gap-0.5">
+          <div className="flex gap-1">
             {/* Day labels */}
-            <div className="flex flex-col gap-0.5 mr-1">
+            <div className="flex flex-col gap-1 mr-1.5">
               {DAY_LABELS.map((label, i) => (
                 <div
                   key={i}
-                  className="w-3 h-4 flex items-center justify-center text-[10px] text-muted-foreground"
+                  className="w-3 h-3 flex items-center justify-center text-[9px] text-muted-foreground/40"
                 >
                   {label}
                 </div>
@@ -104,15 +104,15 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
             </div>
 
             {/* Weeks grid */}
-            <div className="flex gap-0.5 flex-1 justify-end">
+            <div className="flex gap-1 flex-1 justify-end">
               {weeks.map((week, weekIndex) => (
-                <div key={weekIndex} className="flex flex-col gap-0.5">
+                <div key={weekIndex} className="flex flex-col gap-1">
                   {week.map((day, dayIndex) => {
                     if (!day) {
                       return (
                         <div
                           key={dayIndex}
-                          className="w-4 h-4 rounded-[2px] bg-transparent"
+                          className="w-3 h-3 rounded-[4px] bg-transparent"
                         />
                       );
                     }
@@ -124,9 +124,11 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
                         <TooltipTrigger asChild>
                           <div
                             className={cn(
-                              'w-4 h-4 rounded-[2px] transition-all cursor-default',
-                              day.isCompleted ? 'bg-primary' : 'bg-muted',
-                              isToday && 'ring-1 ring-primary ring-offset-1 ring-offset-background',
+                              'w-3 h-3 rounded-[4px] transition-all cursor-default',
+                              day.isCompleted
+                                ? 'bg-primary/50'
+                                : 'bg-muted/60',
+                              isToday && 'ring-1 ring-primary/40 ring-offset-1 ring-offset-background',
                               'hover:opacity-80'
                             )}
                             aria-label={`${formatDateShort(day.date)}: ${day.isCompleted ? 'Splněno' : 'Nesplněno'}`}
@@ -144,18 +146,6 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
                   })}
                 </div>
               ))}
-            </div>
-          </div>
-
-          {/* Legend */}
-          <div className="flex items-center justify-end gap-1.5 mt-2 text-[10px] text-muted-foreground">
-            <div className="flex items-center gap-1">
-              <div className="w-2.5 h-2.5 rounded-[2px] bg-muted" />
-              <span>Nesplněno</span>
-            </div>
-            <div className="flex items-center gap-1 ml-2">
-              <div className="w-2.5 h-2.5 rounded-[2px] bg-primary" />
-              <span>Splněno</span>
             </div>
           </div>
         </TooltipProvider>
