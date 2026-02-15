@@ -109,8 +109,8 @@ export function DailyGoalsSection() {
         {activeGoals.length === 0 ? (
           <EmptyState 
             icon={Target} 
-            title={viewingYesterday ? "Žádné úkoly včera" : "Zatím žádné denní úkoly"} 
-            description={viewingYesterday ? "Včera nebyly žádné úkoly" : "Přidej úkoly pro dnešní den"}
+            title={viewingYesterday ? "Žádné úkoly včera" : "Den je otevřený."} 
+            description={viewingYesterday ? "Včera nebyly žádné úkoly" : "Co dnes stojí za pozornost?"}
           />
         ) : (
           activeGoals.map((goal, index) => {
