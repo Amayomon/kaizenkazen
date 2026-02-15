@@ -15,26 +15,11 @@ const MONTH_NAMES_CS = [
   'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
   'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec',
 ];
+
 export default function Settings() {
-  const {
-    user,
-    signOut
-  } = useAuth();
-  const {
-    activeHabits,
-    isLoading: habitsLoading,
-    updateHabit,
-    deleteHabit,
-    createHabit,
-    canAddHabit,
-    maxHabits
-  } = useHabits();
-  const {
-    activeGoals,
-    isLoading: goalsLoading,
-    updateGoal,
-    deleteGoal
-  } = useDailyGoals();
+  const { user, signOut } = useAuth();
+  const { activeHabits, isLoading: habitsLoading, updateHabit, deleteHabit, createHabit, canAddHabit, maxHabits } = useHabits();
+  const { activeGoals, isLoading: goalsLoading, updateGoal, deleteGoal } = useDailyGoals();
   const { focusText, isLoading: monthlyLoading, saveFocus, currentMonth } = useMonthlyFocus();
   const { compassText, isLoading: compassLoading, saveCompass } = useAnnualCompass();
   const [localMonthly, setLocalMonthly] = useState('');
@@ -53,6 +38,7 @@ export default function Settings() {
   useEffect(() => {
     if (!compassLoading) setLocalCompass(compassText);
   }, [compassText, compassLoading]);
+
   const startEditing = (id: string, currentName: string) => {
     setEditingId(id);
     setEditValue(currentName);
@@ -64,9 +50,7 @@ export default function Settings() {
   const handleAddHabit = () => {
     const trimmed = newHabitName.trim();
     if (trimmed) {
-      createHabit.mutate({
-        name: trimmed
-      });
+      createHabit.mutate({ name: trimmed });
       setNewHabitName('');
       setIsAddingHabit(false);
     }
@@ -77,50 +61,49 @@ export default function Settings() {
   };
   const saveHabitEdit = (id: string) => {
     if (editValue.trim()) {
-      updateHabit.mutate({
-        id,
-        name: editValue.trim()
-      });
+      updateHabit.mutate({ id, name: editValue.trim() });
     }
     cancelEditing();
   };
   const saveGoalEdit = (id: string) => {
     if (editValue.trim()) {
-      updateGoal.mutate({
-        id,
-        name: editValue.trim()
-      });
+      updateGoal.mutate({ id, name: editValue.trim() });
     }
     cancelEditing();
   };
+
   const isLoading = habitsLoading || goalsLoading;
   if (isLoading) {
-    return <div className="space-y-6">
+    return (
+      <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-48 w-full" />
         <Skeleton className="h-48 w-full" />
-      </div>;
+      </div>
+    );
   }
-  return <div className="space-y-6 fade-in">
+
+  return (
+    <div className="space-y-6 fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-        <p className="text-muted-foreground">Manage your habits and goals</p>
+        <h1 className="text-2xl font-bold text-foreground">Nastavení</h1>
+        <p className="text-muted-foreground">Správa návyků a úkolů</p>
       </div>
 
       {/* Account Info */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Account</CardTitle>
+          <CardTitle className="text-lg">Účet</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium">{user?.email}</p>
-              <p className="text-sm text-muted-foreground">Signed in</p>
+              <p className="text-sm text-muted-foreground">Přihlášen</p>
             </div>
             <Button variant="outline" onClick={signOut} className="gap-2">
               <LogOut size={16} />
-              Sign out
+              Odhlásit
             </Button>
           </div>
         </CardContent>
@@ -156,7 +139,7 @@ export default function Settings() {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Měsíční směr</CardTitle>
+          <CardTitle className="text-lg">Směr měsíce</CardTitle>
           <CardDescription>{MONTH_NAMES_CS[currentMonth - 1]} – na co se tento měsíc soustředím</CardDescription>
         </CardHeader>
         <CardContent>
@@ -184,27 +167,32 @@ export default function Settings() {
       {/* Manage Habits */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Manage Habits</CardTitle>
-          <CardDescription>Edit or remove your habits</CardDescription>
+          <CardTitle className="text-lg">Správa návyků</CardTitle>
+          <CardDescription>Uprav nebo odstraň své návyky</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          {activeHabits.length === 0 && !isAddingHabit ? <p className="text-sm text-muted-foreground py-4 text-center">
-              No habits yet. Add your first one below.
-            </p> : activeHabits.map(habit => <div key={habit.id} className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card">
-                
-                
-                {editingId === habit.id ? <>
+          {activeHabits.length === 0 && !isAddingHabit ? (
+            <p className="text-sm text-muted-foreground py-4 text-center">
+              Zatím žádné návyky. Přidej první níže.
+            </p>
+          ) : (
+            activeHabits.map(habit => (
+              <div key={habit.id} className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card">
+                {editingId === habit.id ? (
+                  <>
                     <Input value={editValue} onChange={e => setEditValue(e.target.value)} className="flex-1" autoFocus onKeyDown={e => {
-              if (e.key === 'Enter') saveHabitEdit(habit.id);
-              if (e.key === 'Escape') cancelEditing();
-            }} />
+                      if (e.key === 'Enter') saveHabitEdit(habit.id);
+                      if (e.key === 'Escape') cancelEditing();
+                    }} />
                     <Button size="icon" variant="ghost" onClick={() => saveHabitEdit(habit.id)}>
                       <Check size={16} className="text-success" />
                     </Button>
                     <Button size="icon" variant="ghost" onClick={cancelEditing}>
                       <X size={16} />
                     </Button>
-                  </> : <>
+                  </>
+                ) : (
+                  <>
                     <span className="flex-1 font-medium">{habit.name}</span>
                     <Button size="icon" variant="ghost" onClick={() => startEditing(habit.id, habit.name)}>
                       <Edit2 size={16} />
@@ -212,54 +200,70 @@ export default function Settings() {
                     <Button size="icon" variant="ghost" onClick={() => deleteHabit.mutate(habit.id)} className="text-destructive hover:text-destructive">
                       <Trash2 size={16} />
                     </Button>
-                  </>}
-              </div>)}
+                  </>
+                )}
+              </div>
+            ))
+          )}
 
-          {isAddingHabit ? <div className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card">
+          {isAddingHabit ? (
+            <div className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card">
               <span className="text-lg">✅</span>
               <Input value={newHabitName} onChange={e => setNewHabitName(e.target.value)} placeholder="Název návyku" maxLength={50} className="flex-1" autoFocus onKeyDown={e => {
-            if (e.key === 'Enter') handleAddHabit();
-            if (e.key === 'Escape') cancelAddingHabit();
-          }} onBlur={() => {
-            if (!newHabitName.trim()) cancelAddingHabit();
-          }} />
+                if (e.key === 'Enter') handleAddHabit();
+                if (e.key === 'Escape') cancelAddingHabit();
+              }} onBlur={() => {
+                if (!newHabitName.trim()) cancelAddingHabit();
+              }} />
               <Button size="icon" variant="ghost" onClick={handleAddHabit} disabled={!newHabitName.trim()}>
                 <Check size={16} className="text-success" />
               </Button>
               <Button size="icon" variant="ghost" onClick={cancelAddingHabit}>
                 <X size={16} />
               </Button>
-            </div> : canAddHabit ? <button onClick={() => setIsAddingHabit(true)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors pt-1">
+            </div>
+          ) : canAddHabit ? (
+            <button onClick={() => setIsAddingHabit(true)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors pt-1">
               <Plus size={14} />
               <span>Přidat další návyk</span>
-            </button> : <p className="text-xs text-muted-foreground pt-1">
+            </button>
+          ) : (
+            <p className="text-xs text-muted-foreground pt-1">
               Maximální počet návyků ({maxHabits}) byl dosažen.
-            </p>}
+            </p>
+          )}
         </CardContent>
       </Card>
 
       {/* Manage Daily Goals */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Manage Daily Goals</CardTitle>
-          <CardDescription>Edit or remove your daily goals</CardDescription>
+          <CardTitle className="text-lg">Správa denních úkolů</CardTitle>
+          <CardDescription>Uprav nebo odstraň své denní úkoly</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          {activeGoals.length === 0 ? <p className="text-sm text-muted-foreground py-4 text-center">
-              No daily goals yet. Add some on the Today page!
-            </p> : activeGoals.map(goal => <div key={goal.id} className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card">
-                {editingId === goal.id ? <>
+          {activeGoals.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-4 text-center">
+              Zatím žádné denní úkoly. Přidej je na stránce Dnes.
+            </p>
+          ) : (
+            activeGoals.map(goal => (
+              <div key={goal.id} className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card">
+                {editingId === goal.id ? (
+                  <>
                     <Input value={editValue} onChange={e => setEditValue(e.target.value)} className="flex-1" autoFocus onKeyDown={e => {
-              if (e.key === 'Enter') saveGoalEdit(goal.id);
-              if (e.key === 'Escape') cancelEditing();
-            }} />
+                      if (e.key === 'Enter') saveGoalEdit(goal.id);
+                      if (e.key === 'Escape') cancelEditing();
+                    }} />
                     <Button size="icon" variant="ghost" onClick={() => saveGoalEdit(goal.id)}>
                       <Check size={16} className="text-success" />
                     </Button>
                     <Button size="icon" variant="ghost" onClick={cancelEditing}>
                       <X size={16} />
                     </Button>
-                  </> : <>
+                  </>
+                ) : (
+                  <>
                     <span className="flex-1 font-medium">{goal.name}</span>
                     <Button size="icon" variant="ghost" onClick={() => startEditing(goal.id, goal.name)}>
                       <Edit2 size={16} />
@@ -267,30 +271,34 @@ export default function Settings() {
                     <Button size="icon" variant="ghost" onClick={() => deleteGoal.mutate(goal.id)} className="text-destructive hover:text-destructive">
                       <Trash2 size={16} />
                     </Button>
-                  </>}
-              </div>)}
+                  </>
+                )}
+              </div>
+            ))
+          )}
         </CardContent>
       </Card>
 
-      {/* Timezone Info */}
+      {/* Preferences */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Preferences</CardTitle>
+          <CardTitle className="text-lg">Předvolby</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium">Timezone</p>
+              <p className="font-medium">Časové pásmo</p>
               <p className="text-sm text-muted-foreground">Europe/Prague (CET)</p>
             </div>
           </div>
           <div className="flex items-center justify-between mt-4">
             <div>
-              <p className="font-medium">Week starts on</p>
-              <p className="text-sm text-muted-foreground">Monday</p>
+              <p className="font-medium">Týden začíná</p>
+              <p className="text-sm text-muted-foreground">Pondělí</p>
             </div>
           </div>
         </CardContent>
       </Card>
-    </div>;
+    </div>
+  );
 }

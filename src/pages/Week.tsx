@@ -50,7 +50,7 @@ export default function Week() {
       {/* Header with week navigation */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Týdenní reflexe</h1>
+          <h1 className="text-xl font-bold text-foreground">Týdenní uzavření</h1>
           <p className="text-sm text-muted-foreground">{formatWeekRange(currentWeek)}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -72,7 +72,7 @@ export default function Week() {
       {isCompleted && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/30 rounded-lg px-3 py-2">
           <Check size={16} className="text-primary" />
-          <span>Reflexe dokončena</span>
+          <span>Uzavření dokončeno</span>
         </div>
       )}
 
@@ -124,7 +124,7 @@ export default function Week() {
             disabled={completeReview.isPending}
           >
             <Check size={16} className="mr-2" />
-            Dokončit reflexi
+            Uzavřít týden
           </Button>
           <p className="text-xs text-muted-foreground/60 text-center mt-2">
             Uzavři tento týden a pokračuj dál

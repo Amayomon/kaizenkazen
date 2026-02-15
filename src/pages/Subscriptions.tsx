@@ -119,40 +119,40 @@ export default function Subscriptions() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground">Subscriptions</h1>
+        <h1 className="text-2xl font-bold text-foreground">Předplatné</h1>
         <Button onClick={() => handleOpenForm()} className="gap-2">
           <Plus className="h-4 w-4" />
-          Add
+          Přidat
         </Button>
       </div>
 
       {/* Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="border border-border/50 rounded-lg p-4 bg-card/50">
-          <p className="text-xs text-muted-foreground mb-1">Total</p>
+          <p className="text-xs text-muted-foreground mb-1">Celkem</p>
           <p className="text-lg font-medium text-foreground">
             {overview.activeCount} / {overview.totalCount}
-            <span className="text-xs text-muted-foreground ml-1">active</span>
+            <span className="text-xs text-muted-foreground ml-1">aktivní</span>
           </p>
         </div>
         <div className="border border-border/50 rounded-lg p-4 bg-card/50">
-          <p className="text-xs text-muted-foreground mb-1">Monthly</p>
+          <p className="text-xs text-muted-foreground mb-1">Měsíčně</p>
           <p className="text-lg font-medium text-foreground">
             {overview.monthlyTotal.toLocaleString('cs-CZ')} <span className="text-xs text-muted-foreground">CZK</span>
           </p>
         </div>
         <div className="border border-border/50 rounded-lg p-4 bg-card/50">
-          <p className="text-xs text-muted-foreground mb-1">Yearly</p>
+          <p className="text-xs text-muted-foreground mb-1">Ročně</p>
           <p className="text-lg font-medium text-foreground">
             {overview.yearlyTotal.toLocaleString('cs-CZ')} <span className="text-xs text-muted-foreground">CZK</span>
           </p>
         </div>
         <div className="border border-border/50 rounded-lg p-4 bg-card/50">
-          <p className="text-xs text-muted-foreground mb-1">Next Renewal</p>
+          <p className="text-xs text-muted-foreground mb-1">Další obnovení</p>
           <p className="text-lg font-medium text-foreground">
             {overview.nextRenewalDays !== null ? (
               <>
-                {overview.nextRenewalDays} <span className="text-xs text-muted-foreground">days</span>
+                {overview.nextRenewalDays} <span className="text-xs text-muted-foreground">dní</span>
               </>
             ) : (
               <span className="text-muted-foreground">—</span>
@@ -165,11 +165,11 @@ export default function Subscriptions() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <CardTitle className="text-lg font-medium flex-1">All Subscriptions</CardTitle>
+            <CardTitle className="text-lg font-medium flex-1">Všechna předplatné</CardTitle>
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search subscriptions..."
+                placeholder="Hledat předplatné..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
@@ -178,9 +178,9 @@ export default function Subscriptions() {
           </div>
           <Tabs value={filter} onValueChange={(v) => setFilter(v as FilterStatus)} className="mt-3">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="active">Active</TabsTrigger>
-              <TabsTrigger value="canceled">Canceled</TabsTrigger>
-              <TabsTrigger value="all">All</TabsTrigger>
+              <TabsTrigger value="active">Aktivní</TabsTrigger>
+              <TabsTrigger value="canceled">Zrušené</TabsTrigger>
+              <TabsTrigger value="all">Vše</TabsTrigger>
             </TabsList>
           </Tabs>
         </CardHeader>
@@ -188,8 +188,8 @@ export default function Subscriptions() {
           {filteredSubscriptions.length === 0 ? (
             <EmptyState
               icon={CreditCard}
-              title={searchQuery ? "No matches found" : "No subscriptions yet"}
-              description={searchQuery ? "Try a different search term" : "Add your first subscription to start tracking"}
+              title={searchQuery ? "Nic nenalezeno" : "Zatím žádné předplatné"}
+              description={searchQuery ? "Zkus jiný hledaný výraz" : "Přidej první předplatné"}
             />
           ) : (
             filteredSubscriptions.map((sub) => (
@@ -217,15 +217,15 @@ export default function Subscriptions() {
       <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Subscription?</AlertDialogTitle>
+            <AlertDialogTitle>Smazat předplatné?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. The subscription will be permanently removed.
+              Tuto akci nelze vrátit zpět. Předplatné bude trvale odstraněno.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Zrušit</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Delete
+              Smazat
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

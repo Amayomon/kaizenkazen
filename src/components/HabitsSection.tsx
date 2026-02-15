@@ -98,12 +98,12 @@ export function HabitsSection() {
         <CardHeader className="pb-2 pt-4 px-4">
           <CardTitle className="flex items-center gap-2 text-base text-muted-foreground">
             <RefreshCw size={16} className="text-muted-foreground/60" />
-            Habits
+            Návyky
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4">
           <div className="h-20 flex items-center justify-center text-muted-foreground/50 text-sm">
-            Loading...
+            Načítání...
           </div>
         </CardContent>
       </Card>
@@ -115,10 +115,7 @@ export function HabitsSection() {
       <CardHeader className="pb-2 pt-4 px-4">
         <CardTitle className="flex items-center gap-2 text-base text-muted-foreground">
           <RefreshCw size={16} className="text-muted-foreground/60" />
-          Habits
-          <span className="text-xs font-normal text-muted-foreground/50">
-            ({activeHabits.length}/{maxHabits})
-          </span>
+          Návyky
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-0.5 px-4 pb-4">
@@ -131,8 +128,8 @@ export function HabitsSection() {
         {activeHabits.length === 0 ? (
           <EmptyState
             icon={Flame}
-            title="No habits yet"
-            description="Add habits in Settings"
+            title="Zatím žádné návyky"
+            description="Přidej návyky v Nastavení"
           />
         ) : (
           sortedHabits.map((habit) => (
