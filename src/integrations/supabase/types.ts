@@ -399,8 +399,10 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_cancelled: boolean
           is_completed: boolean
           name: string
+          rollover_count: number
           updated_at: string
           user_id: string
           week_start: string
@@ -408,8 +410,10 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_cancelled?: boolean
           is_completed?: boolean
           name: string
+          rollover_count?: number
           updated_at?: string
           user_id: string
           week_start: string
@@ -417,8 +421,10 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_cancelled?: boolean
           is_completed?: boolean
           name?: string
+          rollover_count?: number
           updated_at?: string
           user_id?: string
           week_start?: string

@@ -4,6 +4,7 @@ import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
 import { DailyGoalsSection } from '@/components/DailyGoalsSection';
 import { HabitsSection } from '@/components/HabitsSection';
 import { WeeklyGoalsSection } from '@/components/WeeklyGoalsSection';
+import { WeeklyRolloverPanel } from '@/components/WeeklyRolloverPanel';
 import { FocusMode } from '@/components/FocusMode';
 import { useHabits } from '@/hooks/useHabits';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
@@ -63,6 +64,9 @@ export default function Today() {
           </div>
         )}
       </header>
+
+      {/* Weekly Rollover Panel */}
+      <WeeklyRolloverPanel />
 
       {/* Roční kompas | Směr měsíce */}
       <DirectionBar />
