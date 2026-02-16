@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Trash2, Edit2, Check, X, LogOut, Plus } from 'lucide-react';
+import { Trash2, Edit2, Check, X, LogOut, Plus, Calendar } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,7 @@ import { useMonthlyFocus } from '@/hooks/useMonthlyFocus';
 import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { HabitDetailCalendar } from '@/components/HabitDetailCalendar';
 
 const MONTH_NAMES_CS = [
   'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
@@ -30,7 +31,7 @@ export default function Settings() {
   const [editValue, setEditValue] = useState('');
   const [isAddingHabit, setIsAddingHabit] = useState(false);
   const [newHabitName, setNewHabitName] = useState('');
-
+  const [detailHabitId, setDetailHabitId] = useState<string | null>(null);
   useEffect(() => {
     if (!monthlyLoading) setLocalMonthly(focusText);
   }, [focusText, monthlyLoading]);
@@ -194,6 +195,9 @@ export default function Settings() {
                 ) : (
                   <>
                     <span className="flex-1 font-medium">{habit.name}</span>
+                    <Button size="icon" variant="ghost" onClick={() => setDetailHabitId(habit.id)} title="Záznam">
+                      <Calendar size={16} className="text-muted-foreground/60" />
+                    </Button>
                     <Button size="icon" variant="ghost" onClick={() => startEditing(habit.id, habit.name)}>
                       <Edit2 size={16} />
                     </Button>
@@ -232,9 +236,22 @@ export default function Settings() {
               Maximální počet návyků ({maxHabits}) byl dosažen.
             </p>
           )}
+
+          {detailHabitId && (() => {
+            const habit = activeHabits.find(h => h.id === detailHabitId);
+            if (!habit) return null;
+            return (
+              <div className="border-t border-border/30 pt-4 mt-2">
+                <HabitDetailCalendar
+                  habitId={habit.id}
+                  habitName={habit.name}
+                  onClose={() => setDetailHabitId(null)}
+                />
+              </div>
+            );
+          })()}
         </CardContent>
       </Card>
-
       {/* Manage Daily Goals */}
       <Card>
         <CardHeader className="pb-3">

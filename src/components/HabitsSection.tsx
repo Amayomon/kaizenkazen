@@ -1,14 +1,12 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Flame, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { HabitDayIndicators } from '@/components/HabitDayIndicators';
 import { EmptyState } from '@/components/EmptyState';
 import { useHabits } from '@/hooks/useHabits';
 import { useLongPress } from '@/hooks/useLongPress';
 import { getTodayDateString } from '@/lib/dates';
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 
 function HabitRow({
   habit,
@@ -17,12 +15,10 @@ function HabitRow({
   isPrimary,
 }: {
   habit: { id: string; name: string };
-  isCompleted: (habitId: string, date: string) => boolean;
+  isCompleted: boolean;
   onToggle: () => void;
   isPrimary: boolean;
 }) {
-  const today = getTodayDateString();
-  const completed = isCompleted(habit.id, today);
   const [fillProgress, setFillProgress] = useState(0);
 
   const longPressHandlers = useLongPress({
@@ -37,21 +33,38 @@ function HabitRow({
       className={cn(
         'flex items-center justify-between gap-3 py-2 px-2 rounded-md transition-all select-none cursor-pointer habit-confirm',
         'hover:bg-muted/15',
-        completed && 'opacity-60'
+        isCompleted && 'opacity-60'
       )}
       style={{ touchAction: 'manipulation', WebkitUserSelect: 'none', userSelect: 'none' }}
     >
       <span className={cn(
-        'text-xs truncate min-w-0 transition-colors',
-        completed ? 'text-muted-foreground/50' : 'text-muted-foreground/70'
+        'text-xs truncate min-w-0 transition-colors flex-1',
+        isCompleted ? 'text-muted-foreground/50' : 'text-muted-foreground/70'
       )}>
         {habit.name}
       </span>
-      <HabitDayIndicators
-        habitId={habit.id}
-        isCompleted={isCompleted}
-        todayFillProgress={completed ? 0 : fillProgress}
-      />
+      {/* Single today-only indicator */}
+      <div className="relative flex items-center justify-center flex-shrink-0">
+        <span
+          className={cn(
+            'absolute w-6 h-6 rounded-full',
+            isCompleted ? 'bg-primary/10' : 'bg-muted-foreground/5'
+          )}
+        />
+        <span
+          className={cn(
+            'relative w-4 h-4 rounded-full transition-colors duration-200 overflow-hidden',
+            isCompleted ? 'bg-primary/70' : 'bg-muted-foreground/15'
+          )}
+        >
+          {!isCompleted && fillProgress > 0 && (
+            <span
+              className="absolute inset-0 bg-primary/50 rounded-full origin-bottom transition-none"
+              style={{ transform: `scaleY(${fillProgress})` }}
+            />
+          )}
+        </span>
+      </div>
     </div>
   );
 }
@@ -68,7 +81,6 @@ export function HabitsSection() {
     primaryHabitId,
   } = useHabits();
 
-  // Onboarding tooltip: show for first 5 days
   useEffect(() => {
     const key = 'kaizen_habit_tooltip_seen';
     const seen = localStorage.getItem(key);
@@ -136,7 +148,7 @@ export function HabitsSection() {
             <HabitRow
               key={habit.id}
               habit={habit}
-              isCompleted={isHabitCompleted}
+              isCompleted={isHabitCompleted(habit.id, today)}
               onToggle={() =>
                 toggleHabitLog.mutate({
                   habitId: habit.id,
