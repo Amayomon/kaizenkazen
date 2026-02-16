@@ -28,6 +28,7 @@ export function useWeeklyGoals(weekStart?: string) {
         .from('weekly_goals')
         .select('*')
         .eq('week_start', currentWeekStart)
+        .eq('is_cancelled', false)
         .order('created_at', { ascending: true });
       
       if (error) throw error;
