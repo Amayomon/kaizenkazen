@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { useMonthlyFocus } from '@/hooks/useMonthlyFocus';
-import { Compass, Navigation } from 'lucide-react';
+import { Compass, Navigation, ChevronDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const MONTH_NAMES_CS = [
   'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
@@ -10,49 +13,110 @@ const MONTH_NAMES_CS = [
 export function DirectionBar() {
   const { compassText, isLoading: compassLoading } = useAnnualCompass();
   const { focusText, isLoading: monthlyLoading, currentMonth } = useMonthlyFocus();
+  const isMobile = useIsMobile();
+  const [isOpen, setIsOpen] = useState(false);
 
   if (compassLoading || monthlyLoading) return null;
 
   const monthName = MONTH_NAMES_CS[currentMonth - 1];
+  const hasCompass = !!compassText;
+  const hasMonthly = !!focusText;
 
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 depth-1">
-      {/* Roční kompas */}
-      <div className="py-2">
-        <div className="flex items-center gap-1.5 mb-1">
-          <Compass size={11} className="text-muted-foreground/40" />
-          <span className="text-[10px] font-medium text-muted-foreground/45 uppercase tracking-wider">
-            Roční kompas
-          </span>
+  // Desktop: original two-column layout
+  if (!isMobile) {
+    return (
+      <div className="grid grid-cols-2 gap-8 depth-1">
+        <div className="py-2">
+          <div className="flex items-center gap-1.5 mb-1">
+            <Compass size={11} className="text-muted-foreground/40" />
+            <span className="text-[10px] font-medium text-muted-foreground/45 uppercase tracking-wider">
+              Roční kompas
+            </span>
+          </div>
+          {hasCompass ? (
+            <p className="text-sm text-foreground/55 italic leading-relaxed">{compassText}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+          )}
         </div>
-        {compassText ? (
-          <p className="text-sm text-foreground/55 italic leading-relaxed">
-            {compassText}
-          </p>
-        ) : (
-          <p className="text-xs text-muted-foreground/25 italic">
-            Nastav v Nastavení.
-          </p>
-        )}
+        <div className="py-2">
+          <div className="flex items-center gap-1.5 mb-1">
+            <Navigation size={11} className="text-muted-foreground/40" />
+            <span className="text-[10px] font-medium text-muted-foreground/45 uppercase tracking-wider">
+              {monthName} – směr
+            </span>
+          </div>
+          {hasMonthly ? (
+            <p className="text-sm text-foreground/55 italic leading-relaxed">{focusText}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+          )}
+        </div>
       </div>
+    );
+  }
 
-      {/* Směr měsíce */}
-      <div className="py-2">
-        <div className="flex items-center gap-1.5 mb-1">
-          <Navigation size={11} className="text-muted-foreground/40" />
-          <span className="text-[10px] font-medium text-muted-foreground/45 uppercase tracking-wider">
-            {monthName} – směr
-          </span>
+  // Mobile: collapsible single row
+  return (
+    <div className="depth-1">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex items-center justify-between py-2 text-left"
+      >
+        <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground/50 uppercase tracking-wider">
+          <Compass size={10} className="text-muted-foreground/35" />
+          <span>Roční kompas</span>
+          <span className="text-muted-foreground/25">·</span>
+          <span>Směr měsíce</span>
         </div>
-        {focusText ? (
-          <p className="text-sm text-foreground/55 italic leading-relaxed">
-            {focusText}
-          </p>
-        ) : (
-          <p className="text-xs text-muted-foreground/25 italic">
-            Nastav v Nastavení.
-          </p>
+        <ChevronDown
+          size={12}
+          className={cn(
+            'text-muted-foreground/35 transition-transform duration-200',
+            isOpen && 'rotate-180'
+          )}
+        />
+      </button>
+
+      <div
+        className={cn(
+          'grid transition-[grid-template-rows] duration-200 ease-out',
+          isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
         )}
+      >
+        <div className="overflow-hidden">
+          <div className="space-y-2.5 pb-2">
+            {/* Roční kompas */}
+            <div>
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <Compass size={10} className="text-muted-foreground/35" />
+                <span className="text-[9px] font-medium text-muted-foreground/40 uppercase tracking-wider">
+                  Roční kompas
+                </span>
+              </div>
+              {hasCompass ? (
+                <p className="text-[13px] text-foreground/50 italic leading-relaxed">{compassText}</p>
+              ) : (
+                <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+              )}
+            </div>
+
+            {/* Směr měsíce */}
+            <div>
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <Navigation size={10} className="text-muted-foreground/35" />
+                <span className="text-[9px] font-medium text-muted-foreground/40 uppercase tracking-wider">
+                  {monthName} – směr
+                </span>
+              </div>
+              {hasMonthly ? (
+                <p className="text-[13px] text-foreground/50 italic leading-relaxed">{focusText}</p>
+              ) : (
+                <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
