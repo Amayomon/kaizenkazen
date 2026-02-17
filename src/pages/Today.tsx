@@ -50,19 +50,19 @@ export default function Today() {
 
   return (
     <div className="space-y-5 fade-in">
-      {/* Header */}
-      <header className="space-y-3">
-        <p className="text-xs text-muted-foreground/70">{formatFullDate(getToday())}</p>
-
-        {/* Thin habits-only progress bar — visual separator */}
+      {/* Header — compact on mobile */}
+      <header className="space-y-1.5">
+        {/* Habit progress bar as subtle divider */}
         {totalHabits > 0 && (
-          <div className="w-full h-0.5 bg-muted/20 rounded-full overflow-hidden">
+          <div className="w-full h-[2px] bg-muted/15 rounded-full overflow-hidden">
             <div
-              className="h-full bg-primary/40 rounded-full transition-all duration-500 ease-out"
+              className="h-full bg-primary/30 rounded-full"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
         )}
+
+        <p className="text-[11px] text-muted-foreground/50">{formatFullDate(getToday())}</p>
       </header>
 
       {/* Weekly Rollover Panel */}

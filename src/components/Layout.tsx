@@ -26,8 +26,8 @@ export function Layout({ children }: LayoutProps) {
       <header className="sticky top-0 z-50 glass border-b border-border">
         <div className="container flex items-center justify-between h-14 px-4">
           <Link to="/" className="flex items-center gap-2">
-            <span className="text-5xl">○</span>
-            <span className="font-semibold text-foreground font-sans text-2xl text-center px-0">​K A I Z E Ň</span>
+            <span className="text-5xl md:text-5xl text-4xl">○</span>
+            <span className="font-semibold text-foreground font-sans text-2xl md:text-2xl text-lg text-center px-0">​K A I Z E Ň</span>
           </Link>
 
           {/* Desktop Nav */}
