@@ -27,7 +27,7 @@ function RoutineAccordionItem({
       {/* Collapsed header */}
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between gap-3 py-3.5 px-4 text-left hover:bg-muted/20 transition-colors"
+        className="w-full flex items-center justify-between gap-3 py-3.5 px-4 text-left hover:bg-muted/5 active:bg-muted/10 transition-colors duration-200"
         {...longPressHandlers}
       >
         <h3 className="text-sm font-semibold text-foreground truncate">{routine.title}</h3>
@@ -47,7 +47,7 @@ function RoutineAccordionItem({
           <ChevronDown
             size={14}
             className={cn(
-              'text-muted-foreground/40 transition-transform duration-200',
+              'text-muted-foreground/40 transition-transform duration-300 ease-out',
               isOpen && 'rotate-180'
             )}
           />
@@ -57,7 +57,7 @@ function RoutineAccordionItem({
       {/* Expanded content */}
       <div
         className={cn(
-          'overflow-hidden transition-all duration-200 ease-out',
+          'overflow-hidden transition-all duration-300 ease-out',
           isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
         )}
       >
