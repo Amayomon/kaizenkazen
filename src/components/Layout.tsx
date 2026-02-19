@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Calendar, CalendarDays, Settings, LogOut, CreditCard, BookOpen, RefreshCw } from 'lucide-react';
+import { Calendar, CalendarDays, Settings, LogOut, CreditCard, BookOpen, PersonStanding } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -13,6 +13,7 @@ const navItems = [
   { path: '/', label: 'Dnes', icon: Calendar },
   { path: '/week', label: 'Týden', icon: CalendarDays },
   { path: '/stoa', label: 'STOA', icon: BookOpen },
+  { path: '/body', label: 'Tělo', icon: PersonStanding },
   { path: '/subscriptions', label: 'Předplatné', icon: CreditCard },
 ];
 
