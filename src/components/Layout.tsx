@@ -1,20 +1,21 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Calendar, CalendarDays, Settings, LogOut, CreditCard, BookOpen, PersonStanding } from 'lucide-react';
+import { Settings, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { IconDnes, IconTyden, IconStoa, IconTelo, IconPredplatne } from '@/components/icons/KaizenIcons';
 
 interface LayoutProps {
   children: ReactNode;
 }
 
 const navItems = [
-  { path: '/', label: 'Dnes', icon: Calendar },
-  { path: '/week', label: 'Týden', icon: CalendarDays },
-  { path: '/stoa', label: 'STOA', icon: BookOpen },
-  { path: '/body', label: 'Tělo', icon: PersonStanding },
-  { path: '/subscriptions', label: 'Předplatné', icon: CreditCard },
+  { path: '/', label: 'Dnes', icon: IconDnes },
+  { path: '/week', label: 'Týden', icon: IconTyden },
+  { path: '/stoa', label: 'STOA', icon: IconStoa },
+  { path: '/body', label: 'Tělo', icon: IconTelo },
+  { path: '/subscriptions', label: 'Předplatné', icon: IconPredplatne },
 ];
 
 export function Layout({ children }: LayoutProps) {
