@@ -23,7 +23,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-50 glass md:border-b md:border-border">
+      <header className="sticky top-0 z-50 glass border-b border-border">
         <div className="container flex items-center justify-between h-14 px-4">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-5xl md:text-5xl text-4xl">○</span>

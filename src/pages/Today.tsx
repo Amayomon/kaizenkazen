@@ -52,15 +52,15 @@ export default function Today() {
     <div className="space-y-5 fade-in">
       {/* Header — compact on mobile */}
       <header className="space-y-1.5">
-        {/* Habit progress line — serves as the only header divider */}
-        <div className="w-full h-[2px] bg-muted/15 rounded-full overflow-hidden">
-          {totalHabits > 0 && (
+        {/* Habit progress bar as subtle divider */}
+        {totalHabits > 0 && (
+          <div className="w-full h-[2px] bg-muted/15 rounded-full overflow-hidden">
             <div
               className="h-full bg-primary/30 rounded-full"
               style={{ width: `${progressPercent}%` }}
             />
-          )}
-        </div>
+          </div>
+        )}
 
         <p className="text-[11px] text-muted-foreground/50">{formatFullDate(getToday())}</p>
       </header>
