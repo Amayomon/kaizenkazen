@@ -1,14 +1,81 @@
-import { useState } from 'react';
-import { Target, CheckCircle2, ChevronLeft } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Target, CheckCircle2, ChevronLeft, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HabitCheckbox } from '@/components/HabitCheckbox';
 import { AddItemForm } from '@/components/AddItemForm';
 import { EmptyState } from '@/components/EmptyState';
-import { EditableItem } from '@/components/EditableItem';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { getTodayDateString } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { format, subDays } from 'date-fns';
+
+function SwipeToDelete({ onDelete, disabled, children }: { onDelete: () => void; disabled?: boolean; children: React.ReactNode }) {
+  const startX = useRef(0);
+  const currentX = useRef(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState(0);
+  const [showDelete, setShowDelete] = useState(false);
+
+  if (disabled) return <>{children}</>;
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    startX.current = e.touches[0].clientX;
+    currentX.current = startX.current;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    currentX.current = e.touches[0].clientX;
+    const diff = startX.current - currentX.current;
+    const clamped = Math.max(0, Math.min(diff, 80));
+    setOffset(clamped);
+  };
+
+  const handleTouchEnd = () => {
+    if (offset > 50) {
+      setShowDelete(true);
+      setOffset(64);
+    } else {
+      setOffset(0);
+      setShowDelete(false);
+    }
+  };
+
+  const handleDelete = () => {
+    onDelete();
+    setOffset(0);
+    setShowDelete(false);
+  };
+
+  const handleClose = () => {
+    setOffset(0);
+    setShowDelete(false);
+  };
+
+  return (
+    <div ref={containerRef} className="relative overflow-hidden rounded-md">
+      {/* Delete background */}
+      <div className="absolute inset-y-0 right-0 flex items-center justify-end bg-destructive/10 rounded-md w-full">
+        {showDelete && (
+          <button onClick={handleDelete} className="flex items-center gap-1 px-4 text-destructive text-xs font-medium">
+            <Trash2 size={14} />
+            Smazat
+          </button>
+        )}
+      </div>
+      {/* Foreground content */}
+      <div
+        className="relative bg-card transition-transform"
+        style={{ transform: `translateX(-${offset}px)`, transition: offset === 0 || showDelete ? 'transform 0.2s ease' : 'none' }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onClick={showDelete ? handleClose : undefined}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function DailyGoalsSection() {
   const [viewingYesterday, setViewingYesterday] = useState(false);
@@ -22,7 +89,7 @@ export function DailyGoalsSection() {
     goals,
     isLoading,
     createGoal,
-    updateGoal,
+    
     deleteGoal,
     toggleLog,
     isGoalCompleted,
@@ -36,32 +103,8 @@ export function DailyGoalsSection() {
   const { goals: yesterdayGoals } = useDailyGoals(yesterday);
   const hasYesterdayGoals = yesterdayGoals.length > 0;
 
-  const handleRename = (id: string, newName: string) => {
-    updateGoal.mutate({ id, name: newName });
-  };
-
   const handleDelete = (id: string) => {
     deleteGoal.mutate(id);
-  };
-
-  const handleMoveUp = (id: string) => {
-    const index = activeGoals.findIndex(g => g.id === id);
-    if (index > 0) {
-      const prevGoal = activeGoals[index - 1];
-      const currentGoal = activeGoals[index];
-      updateGoal.mutate({ id: currentGoal.id, position: prevGoal.position });
-      updateGoal.mutate({ id: prevGoal.id, position: currentGoal.position });
-    }
-  };
-
-  const handleMoveDown = (id: string) => {
-    const index = activeGoals.findIndex(g => g.id === id);
-    if (index < activeGoals.length - 1) {
-      const nextGoal = activeGoals[index + 1];
-      const currentGoal = activeGoals[index];
-      updateGoal.mutate({ id: currentGoal.id, position: nextGoal.position });
-      updateGoal.mutate({ id: nextGoal.id, position: currentGoal.position });
-    }
   };
 
   if (isLoading) {
@@ -116,21 +159,14 @@ export function DailyGoalsSection() {
           activeGoals.map((goal, index) => {
             const isCompleted = isGoalCompleted(goal.id, targetDate);
             return (
-              <EditableItem
+              <SwipeToDelete
                 key={goal.id}
-                id={goal.id}
-                name={goal.name}
-                onRename={handleRename}
-                onDelete={handleDelete}
-                onMoveUp={handleMoveUp}
-                onMoveDown={handleMoveDown}
-                canMoveUp={index > 0}
-                canMoveDown={index < activeGoals.length - 1}
+                onDelete={() => handleDelete(goal.id)}
                 disabled={viewingYesterday}
               >
                 <div 
                   className={cn(
-                    'flex items-center gap-3 p-2.5 pr-8 rounded-md border transition-all click-snap',
+                    'flex items-center gap-3 p-2.5 rounded-md border transition-all click-snap',
                     isCompleted 
                       ? 'bg-primary/5 border-primary/20 opacity-70' 
                       : 'bg-card border-border hover:border-primary/30'
@@ -155,7 +191,7 @@ export function DailyGoalsSection() {
                     <CheckCircle2 size={16} className="text-primary flex-shrink-0 animate-check-pop" />
                   )}
                 </div>
-              </EditableItem>
+              </SwipeToDelete>
             );
           })
         )}
