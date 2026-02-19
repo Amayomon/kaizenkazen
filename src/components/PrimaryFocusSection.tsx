@@ -1,21 +1,20 @@
-import { useState } from 'react';
-import { Focus, X, RefreshCw } from 'lucide-react';
+import { useState, useCallback } from 'react';
+import { Focus, Pencil } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
-import { ChangeFocusDialog } from '@/components/ChangeFocusDialog';
+import { useLongPress } from '@/hooks/useLongPress';
+import { cn } from '@/lib/utils';
 
 interface PrimaryFocusSectionProps {
   onStartFocus?: () => void;
 }
 
 export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) {
-  const { focus, isLoading, setFocus, deleteFocus } = usePrimaryFocus();
+  const { focus, isLoading, setFocus } = usePrimaryFocus();
   const [inputValue, setInputValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
-  const [changeDialogOpen, setChangeDialogOpen] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,25 +29,26 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
     }
   };
 
-  const handleStartEdit = () => {
+  const handleStartEdit = useCallback(() => {
     if (focus) {
       setInputValue(focus.task_text);
       setIsEditing(true);
     }
-  };
+  }, [focus]);
 
   const handleCancelEdit = () => {
     setInputValue('');
     setIsEditing(false);
   };
 
-  const handleChangeFocus = (taskText: string) => {
-    setFocus.mutate(taskText);
-  };
+  const longPressHandlers = useLongPress({
+    onLongPress: handleStartEdit,
+    duration: 500,
+  });
 
   if (isLoading) {
     return (
-      <Card className="border-primary/30 bg-primary/5">
+      <Card className="border-primary/20 bg-primary/[0.03]">
         <CardContent className="py-6 px-5">
           <div className="h-8 bg-muted/30 rounded animate-pulse" />
         </CardContent>
@@ -56,24 +56,24 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
     );
   }
 
-  // No focus set - show input
+  // No focus set — show input
   if (!focus) {
     return (
-      <Card className="border-dashed border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+      <Card className="border-dashed border-primary/15 bg-primary/[0.02]">
         <CardContent className="py-5 px-5">
           <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="flex items-center gap-2 text-primary/70">
-              <Focus size={18} />
-              <span className="text-sm font-medium">Dnešní hlavní úkol</span>
+            <div className="flex items-center gap-2 text-primary/60">
+              <Focus size={14} />
+              <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
             </div>
             <Input
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Co je dnes tvůj jediný nejdůležitější úkol?"
-              className="border-primary/20 bg-transparent text-base placeholder:text-muted-foreground/50 focus-visible:ring-primary/30"
+              className="border-primary/15 bg-transparent text-base placeholder:text-muted-foreground/40 focus-visible:ring-primary/20"
               autoFocus
             />
-            <div className="flex gap-2 justify-end">
+            <div className="flex justify-end">
               <Button type="submit" size="sm" disabled={!inputValue.trim()}>
                 Uložit
               </Button>
@@ -87,17 +87,17 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   // Editing mode
   if (isEditing) {
     return (
-      <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-transparent">
+      <Card className="border-primary/20 bg-primary/[0.03]">
         <CardContent className="py-5 px-5">
           <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="flex items-center gap-2 text-primary/70">
-              <Focus size={18} />
-              <span className="text-sm font-medium">Dnešní hlavní úkol</span>
+            <div className="flex items-center gap-2 text-primary/60">
+              <Focus size={14} />
+              <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
             </div>
             <Input
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              className="border-primary/20 bg-transparent text-base focus-visible:ring-primary/30"
+              className="border-primary/15 bg-transparent text-base focus-visible:ring-primary/20"
               autoFocus
             />
             <div className="flex gap-2 justify-end">
@@ -114,74 +114,50 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
     );
   }
 
-  // Focus is set - display it with actions ("Altar of the day")
+  // Display state
   return (
-    <TooltipProvider>
-      <Card className="border-primary/30 altar-bg altar-glow depth-3 transition-all">
-        <CardContent className="py-6 px-5">
-          {/* Mobile: vertical | Desktop: horizontal */}
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
-            {/* Task text */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <Focus size={14} className="text-primary/60" />
-                <span className="text-xs font-medium text-primary/60 uppercase tracking-wide">
-                  Hlavní úkol
-                </span>
-              </div>
-              <button
-                onClick={handleStartEdit}
-                className="text-left text-xl font-semibold text-foreground w-full hover:text-primary transition-colors break-words md:truncate click-snap"
-              >
-                {focus.task_text}
-              </button>
-              <p className="text-xs text-muted-foreground/50 mt-1 italic">
-                Tohle je dnes jediné, na čem záleží.
-              </p>
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center gap-2 justify-end flex-shrink-0">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => setChangeDialogOpen(true)}
-                    className="p-2 rounded-lg text-muted-foreground/50 hover:text-foreground hover:bg-muted/20 transition-colors click-snap"
-                  >
-                    <RefreshCw size={16} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  <p>Změnit hlavní úkol</p>
-                </TooltipContent>
-              </Tooltip>
-
-              <Button
-                onClick={onStartFocus}
-                size="lg"
-                className="font-bold tracking-wider text-sm px-6 animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
-              >
-                FOCUS
-              </Button>
-
-              <button
-                onClick={() => deleteFocus.mutate()}
-                className="p-2 text-muted-foreground/40 hover:text-destructive transition-colors click-snap"
-                title="Odstranit"
-              >
-                <X size={16} />
-              </button>
-            </div>
+    <Card className="group border-primary/20 bg-primary/[0.03] transition-colors">
+      <CardContent className="py-5 px-5">
+        <div className="flex flex-col items-center text-center gap-3">
+          {/* Label */}
+          <div className="flex items-center gap-2 text-primary/50">
+            <Focus size={14} />
+            <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
           </div>
-        </CardContent>
-      </Card>
 
-      <ChangeFocusDialog
-        open={changeDialogOpen}
-        onOpenChange={setChangeDialogOpen}
-        onSelect={handleChangeFocus}
-        currentTask={focus.task_text}
-      />
-    </TooltipProvider>
+          {/* Task text — long press on mobile, hover edit on desktop */}
+          <div className="relative w-full">
+            <p
+              className="text-xl font-semibold text-foreground break-words select-none md:select-auto cursor-default"
+              {...longPressHandlers}
+            >
+              {focus.task_text}
+            </p>
+
+            {/* Desktop: hover edit button */}
+            <button
+              onClick={handleStartEdit}
+              className={cn(
+                'hidden md:flex items-center gap-1.5 absolute -right-1 top-1/2 -translate-y-1/2',
+                'px-2 py-1 rounded text-xs text-muted-foreground/0 group-hover:text-muted-foreground/60',
+                'hover:text-foreground hover:bg-muted/30 transition-all duration-150'
+              )}
+            >
+              <Pencil size={12} />
+              <span>Upravit</span>
+            </button>
+          </div>
+
+          {/* Focus button */}
+          <Button
+            onClick={onStartFocus}
+            size="lg"
+            className="font-bold tracking-wider text-sm px-8 mt-1 animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
+          >
+            FOCUS
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
