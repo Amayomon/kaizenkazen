@@ -139,7 +139,7 @@ export default function Body() {
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
-      <p className="text-sm italic text-muted-foreground/70 text-center leading-relaxed px-4">{QUOTE}</p>
+      <p className="text-sm md:text-xs italic text-muted-foreground/70 text-center leading-relaxed px-4 md:whitespace-nowrap">{QUOTE}</p>
 
       {view.kind === 'list' && (
         <div>
