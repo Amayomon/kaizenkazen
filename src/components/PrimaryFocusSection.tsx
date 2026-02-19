@@ -117,42 +117,60 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   // Display state
   return (
     <Card className="group border-primary/20 bg-primary/[0.03] transition-colors">
-      <CardContent className="py-5 px-5">
-        <div className="flex flex-col items-center text-center gap-3">
-          {/* Label */}
+      <CardContent className="py-5 px-5 md:py-3 md:px-5">
+        {/* Mobile: vertical stacked layout */}
+        <div className="flex flex-col items-center text-center gap-3 md:hidden">
           <div className="flex items-center gap-2 text-primary/50">
             <Focus size={14} />
             <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
           </div>
 
-          {/* Task text — long press on mobile, hover edit on desktop */}
           <div className="relative w-full">
             <p
-              className="text-xl font-semibold text-foreground break-words select-none md:select-auto cursor-default"
+              className="text-xl font-semibold text-foreground break-words select-none cursor-default"
               {...longPressHandlers}
             >
               {focus.task_text}
             </p>
-
-            {/* Desktop: hover edit button */}
-            <button
-              onClick={handleStartEdit}
-              className={cn(
-                'hidden md:flex items-center gap-1.5 absolute -right-1 top-1/2 -translate-y-1/2',
-                'px-2 py-1 rounded text-xs text-muted-foreground/0 group-hover:text-muted-foreground/60',
-                'hover:text-foreground hover:bg-muted/30 transition-all duration-150'
-              )}
-            >
-              <Pencil size={12} />
-              <span>Upravit</span>
-            </button>
           </div>
 
-          {/* Focus button */}
           <Button
             onClick={onStartFocus}
             size="lg"
             className="font-bold tracking-wider text-sm px-8 mt-1 animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
+          >
+            FOCUS
+          </Button>
+        </div>
+
+        {/* Desktop: compact horizontal layout */}
+        <div className="hidden md:flex items-center gap-4">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className="flex items-center gap-2 text-primary/50 shrink-0">
+              <Focus size={14} />
+              <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
+            </div>
+            <div className="relative flex-1 min-w-0">
+              <p className="text-base font-semibold text-foreground truncate cursor-default">
+                {focus.task_text}
+              </p>
+              <button
+                onClick={handleStartEdit}
+                className={cn(
+                  'flex items-center gap-1.5 absolute -right-1 top-1/2 -translate-y-1/2',
+                  'px-2 py-1 rounded text-xs text-muted-foreground/0 group-hover:text-muted-foreground/60',
+                  'hover:text-foreground hover:bg-muted/30 transition-all duration-150'
+                )}
+              >
+                <Pencil size={12} />
+                <span>Upravit</span>
+              </button>
+            </div>
+          </div>
+          <Button
+            onClick={onStartFocus}
+            size="sm"
+            className="font-bold tracking-wider text-sm px-6 shrink-0 animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
           >
             FOCUS
           </Button>
