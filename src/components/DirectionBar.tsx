@@ -28,36 +28,30 @@ export function DirectionBar() {
       <div className="border-b border-border/10">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center gap-6 py-2 text-left group hover:bg-muted/5 transition-colors duration-200 rounded"
+          className="w-full flex items-center gap-4 py-2 text-left group hover:bg-muted/5 transition-colors duration-200 rounded"
         >
-          {/* Compass preview */}
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
             <Compass size={10} className="text-muted-foreground/30 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider shrink-0">Kompas</span>
-            {hasCompass && (
-              <span className="text-xs text-foreground/40 italic truncate ml-1">{compassText}</span>
-            )}
+            <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider">Roční kompas</span>
           </div>
 
-          {/* Monthly preview */}
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <span className="text-muted-foreground/20 text-[10px]">·</span>
+
+          <div className="flex items-center gap-1.5">
             <Navigation size={10} className="text-muted-foreground/30 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider shrink-0">{monthName}</span>
-            {hasMonthly && (
-              <span className="text-xs text-foreground/40 italic truncate ml-1">{focusText}</span>
-            )}
+            <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider">Měsíční směr</span>
           </div>
 
           <ChevronDown
             size={12}
             className={cn(
-              'text-muted-foreground/25 transition-transform duration-300 ease-out shrink-0',
+              'text-muted-foreground/25 transition-transform duration-300 ease-out shrink-0 ml-auto',
               isOpen && 'rotate-180'
             )}
           />
         </button>
 
-        {/* Expanded content */}
+        {/* Expanded content — no repeated headings */}
         <div
           className={cn(
             'grid transition-[grid-template-rows] duration-300 ease-out',
@@ -65,31 +59,19 @@ export function DirectionBar() {
           )}
         >
           <div className="overflow-hidden">
-            <div className="grid grid-cols-2 gap-8 py-3">
+            <div className="grid grid-cols-2 gap-8 py-2">
               <div>
-                <div className="flex items-center gap-1.5 mb-1">
-                  <Compass size={11} className="text-muted-foreground/35" />
-                  <span className="text-[10px] font-medium text-muted-foreground/40 uppercase tracking-wider">
-                    Roční kompas
-                  </span>
-                </div>
                 {hasCompass ? (
-                  <p className="text-sm text-foreground/50 italic leading-relaxed line-clamp-3">{compassText}</p>
+                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-2">{compassText}</p>
                 ) : (
-                  <p className="text-xs text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+                  <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
                 )}
               </div>
               <div>
-                <div className="flex items-center gap-1.5 mb-1">
-                  <Navigation size={11} className="text-muted-foreground/35" />
-                  <span className="text-[10px] font-medium text-muted-foreground/40 uppercase tracking-wider">
-                    {monthName} – směr
-                  </span>
-                </div>
                 {hasMonthly ? (
-                  <p className="text-sm text-foreground/50 italic leading-relaxed line-clamp-3">{focusText}</p>
+                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-2">{focusText}</p>
                 ) : (
-                  <p className="text-xs text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+                  <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
                 )}
               </div>
             </div>

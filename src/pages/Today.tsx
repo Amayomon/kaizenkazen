@@ -51,8 +51,8 @@ export default function Today() {
   return (
     <div className="space-y-5 fade-in">
       {/* Header — date as calm context marker */}
-      <header className="pt-2 pb-1 md:pt-4 md:pb-2">
-        <p className="text-[11px] md:text-[10px] text-muted-foreground/40 pl-0.5">{formatFullDate(getToday())}</p>
+      <header className="pt-2 pb-1 md:pt-1.5 md:pb-0.5">
+        <p className="text-[11px] md:text-[10px] text-muted-foreground/40 pl-0.5 md:tracking-[0.15em]">{formatFullDate(getToday())}</p>
       </header>
 
       {/* Weekly Rollover Panel */}
