@@ -10,6 +10,7 @@ export interface STOAEntry {
   user_id: string;
   content: string;
   tag: STOATag | null;
+  author: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -37,7 +38,7 @@ export function useSTOA() {
   });
 
   const createEntry = useMutation({
-    mutationFn: async ({ content, tag }: { content: string; tag?: STOATag | null }) => {
+    mutationFn: async ({ content, tag, author }: { content: string; tag?: STOATag | null; author?: string | null }) => {
       if (!user) throw new Error('Not authenticated');
 
       const { data, error } = await supabase
@@ -46,7 +47,8 @@ export function useSTOA() {
           user_id: user.id,
           content,
           tag: tag || null,
-        })
+          author: author || null,
+        } as any)
         .select()
         .single();
 
@@ -66,12 +68,12 @@ export function useSTOA() {
   });
 
   const updateEntry = useMutation({
-    mutationFn: async ({ id, content, tag }: { id: string; content: string; tag?: STOATag | null }) => {
+    mutationFn: async ({ id, content, tag, author }: { id: string; content: string; tag?: STOATag | null; author?: string | null }) => {
       if (!user) throw new Error('Not authenticated');
 
       const { error } = await supabase
         .from('stoa_entries')
-        .update({ content, tag: tag || null })
+        .update({ content, tag: tag || null, author: author || null } as any)
         .eq('id', id)
         .eq('user_id', user.id);
 

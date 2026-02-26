@@ -1,0 +1,1 @@
+ALTER TABLE public.stoa_entries ADD COLUMN author text DEFAULT NULL;

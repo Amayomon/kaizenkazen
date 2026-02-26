@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Plus, Pencil, X, ChevronDown, ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const QUOTE = '„Je hanba pro člověka zestárnout, aniž by viděl krásu a sílu, jíž je jeho tělo schopno."';
+const QUOTE = 'Je hanba pro člověka zestárnout, aniž by viděl krásu a sílu, jíž je jeho tělo schopno.';
 
 function RoutineAccordionItem({
   routine,
@@ -23,7 +23,10 @@ function RoutineAccordionItem({
   const longPressHandlers = useLongPress({ onLongPress: onStartEdit, duration: 700 });
 
   return (
-    <div className="group border-b border-border/20 last:border-b-0">
+    <div className={cn(
+      "group border-b border-border/20 last:border-b-0 transition-colors duration-300 ease-out",
+      isOpen && "bg-muted/5"
+    )}>
       {/* Collapsed header */}
       <button
         onClick={onToggle}
@@ -139,7 +142,9 @@ export default function Body() {
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
-      <p className="text-sm md:text-xs italic text-muted-foreground/70 text-center leading-relaxed px-4 md:whitespace-nowrap">{QUOTE}</p>
+      <div className="py-4 md:py-6">
+        <p className="text-xs md:text-[11px] italic text-muted-foreground/50 text-center leading-relaxed px-4 md:whitespace-nowrap">{QUOTE}</p>
+      </div>
 
       {view.kind === 'list' && (
         <div>
