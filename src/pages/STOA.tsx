@@ -5,6 +5,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useSTOA, STOATag } from '@/hooks/useSTOA';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -29,13 +30,31 @@ const TAG_LABELS: Record<STOATag, string> = {
   question: 'otázka',
 };
 
+function TagSelect({ value, onChange }: { value: STOATag | 'none'; onChange: (v: STOATag | 'none') => void }) {
+  return (
+    <Select value={value} onValueChange={(v) => onChange(v as STOATag | 'none')}>
+      <SelectTrigger className="w-[140px] bg-transparent border-border/30">
+        <SelectValue placeholder="Typ (volitelné)" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="none">bez typu</SelectItem>
+        <SelectItem value="thought">myšlenka</SelectItem>
+        <SelectItem value="quote">citát</SelectItem>
+        <SelectItem value="question">otázka</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+}
+
 export default function STOA() {
   const { entries, isLoading, createEntry, updateEntry, deleteEntry } = useSTOA();
   const [isCreating, setIsCreating] = useState(false);
   const [newContent, setNewContent] = useState('');
+  const [newAuthor, setNewAuthor] = useState('');
   const [newTag, setNewTag] = useState<STOATag | 'none'>('none');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
+  const [editAuthor, setEditAuthor] = useState('');
   const [editTag, setEditTag] = useState<STOATag | 'none'>('none');
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
@@ -45,9 +64,11 @@ export default function STOA() {
     await createEntry.mutateAsync({
       content: newContent.trim(),
       tag: newTag === 'none' ? null : newTag,
+      author: newAuthor.trim() || null,
     });
     
     setNewContent('');
+    setNewAuthor('');
     setNewTag('none');
     setIsCreating(false);
   };
@@ -59,6 +80,7 @@ export default function STOA() {
       id,
       content: editContent.trim(),
       tag: editTag === 'none' ? null : editTag,
+      author: editAuthor.trim() || null,
     });
     
     setEditingId(null);
@@ -70,9 +92,10 @@ export default function STOA() {
     setDeleteId(null);
   };
 
-  const startEditing = (entry: { id: string; content: string; tag: STOATag | null }) => {
+  const startEditing = (entry: { id: string; content: string; tag: STOATag | null; author?: string | null }) => {
     setEditingId(entry.id);
     setEditContent(entry.content);
+    setEditAuthor(entry.author || '');
     setEditTag(entry.tag || 'none');
   };
 
@@ -110,7 +133,7 @@ export default function STOA() {
 
       {/* New Entry Form */}
       {isCreating && (
-        <div className="space-y-4 py-6 border-b border-border/30">
+        <div className="space-y-3 py-6 border-b border-border/30">
           <Textarea
             value={newContent}
             onChange={(e) => setNewContent(e.target.value)}
@@ -118,19 +141,15 @@ export default function STOA() {
             className="min-h-[120px] bg-transparent border-border/30 focus:border-border resize-none"
             autoFocus
           />
+          <Input
+            value={newAuthor}
+            onChange={(e) => setNewAuthor(e.target.value)}
+            placeholder="Autor (volitelné)"
+            className="bg-transparent border-border/30 focus:border-border"
+          />
           
           <div className="flex items-center justify-between">
-            <Select value={newTag} onValueChange={(v) => setNewTag(v as STOATag | 'none')}>
-              <SelectTrigger className="w-[140px] bg-transparent border-border/30">
-                <SelectValue placeholder="Typ (volitelné)" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">bez typu</SelectItem>
-                <SelectItem value="thought">myšlenka</SelectItem>
-                <SelectItem value="quote">citát</SelectItem>
-                <SelectItem value="question">otázka</SelectItem>
-              </SelectContent>
-            </Select>
+            <TagSelect value={newTag} onChange={setNewTag} />
             
             <div className="flex gap-2">
               <Button
@@ -139,6 +158,7 @@ export default function STOA() {
                 onClick={() => {
                   setIsCreating(false);
                   setNewContent('');
+                  setNewAuthor('');
                   setNewTag('none');
                 }}
               >
@@ -171,26 +191,22 @@ export default function STOA() {
               className="group py-5 border-b border-border/20 last:border-0"
             >
               {editingId === entry.id ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <Textarea
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
                     className="min-h-[120px] bg-transparent border-border/30 focus:border-border resize-none"
                     autoFocus
                   />
+                  <Input
+                    value={editAuthor}
+                    onChange={(e) => setEditAuthor(e.target.value)}
+                    placeholder="Autor (volitelné)"
+                    className="bg-transparent border-border/30 focus:border-border"
+                  />
                   
                   <div className="flex items-center justify-between">
-                    <Select value={editTag} onValueChange={(v) => setEditTag(v as STOATag | 'none')}>
-                      <SelectTrigger className="w-[140px] bg-transparent border-border/30">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">bez typu</SelectItem>
-                        <SelectItem value="thought">myšlenka</SelectItem>
-                        <SelectItem value="quote">citát</SelectItem>
-                        <SelectItem value="question">otázka</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <TagSelect value={editTag} onChange={setEditTag} />
                     
                     <div className="flex gap-2">
                       <Button
@@ -212,21 +228,30 @@ export default function STOA() {
                 </div>
               ) : (
                 <div
-                  className="cursor-pointer"
+                  className="cursor-pointer md:hover:bg-muted/5 md:transition-colors md:duration-200 rounded -mx-3 px-3 -my-2 py-2"
                   onClick={() => startEditing(entry)}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed">
-                        {entry.content}
-                      </p>
+                      {/* Vertical accent + content */}
+                      <div className="border-l border-border/20 pl-3">
+                        <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed">
+                          {entry.content}
+                        </p>
+                        {(entry as any).author && (
+                          <p className="text-xs text-muted-foreground/40 mt-2 text-right italic">
+                            {(entry as any).author}
+                          </p>
+                        )}
+                      </div>
                       
-                      <div className="flex items-center gap-3 mt-3">
-                        <span className="text-xs text-muted-foreground/50">
+                      {/* Metadata — small and de-emphasized */}
+                      <div className="flex items-center gap-2.5 mt-2.5 pl-3">
+                        <span className="text-[10px] text-muted-foreground/35">
                           {format(new Date(entry.created_at), 'd. MMMM yyyy', { locale: cs })}
                         </span>
                         {entry.tag && (
-                          <span className="text-xs text-muted-foreground/40 italic">
+                          <span className="text-[10px] text-muted-foreground/30 italic">
                             {TAG_LABELS[entry.tag]}
                           </span>
                         )}
