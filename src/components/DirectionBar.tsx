@@ -28,30 +28,40 @@ export function DirectionBar() {
       <div className="border-b border-border/10">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center gap-4 py-2 text-left group hover:bg-muted/5 transition-colors duration-200 rounded"
+          className="w-full grid grid-cols-[1fr_1fr_auto] gap-6 py-2 text-left group hover:bg-muted/5 transition-colors duration-200 rounded items-start"
         >
-          <div className="flex items-center gap-1.5">
-            <Compass size={10} className="text-muted-foreground/30 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider">Roční kompas</span>
+          {/* Left column: Roční kompas */}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <Compass size={10} className="text-muted-foreground/30 shrink-0" />
+              <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider">Roční kompas</span>
+            </div>
+            {!isOpen && hasCompass && (
+              <p className="text-xs text-foreground/40 italic truncate">{compassText}</p>
+            )}
           </div>
 
-          <span className="text-muted-foreground/20 text-[10px]">·</span>
-
-          <div className="flex items-center gap-1.5">
-            <Navigation size={10} className="text-muted-foreground/30 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider">Měsíční směr</span>
+          {/* Right column: Měsíční směr */}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <Navigation size={10} className="text-muted-foreground/30 shrink-0" />
+              <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider">Měsíční směr</span>
+            </div>
+            {!isOpen && hasMonthly && (
+              <p className="text-xs text-foreground/40 italic truncate">{focusText}</p>
+            )}
           </div>
 
           <ChevronDown
             size={12}
             className={cn(
-              'text-muted-foreground/25 transition-transform duration-300 ease-out shrink-0 ml-auto',
+              'text-muted-foreground/25 transition-transform duration-300 ease-out shrink-0 mt-0.5',
               isOpen && 'rotate-180'
             )}
           />
         </button>
 
-        {/* Expanded content — no repeated headings */}
+        {/* Expanded content — text only, no repeated headings */}
         <div
           className={cn(
             'grid transition-[grid-template-rows] duration-300 ease-out',
@@ -59,17 +69,17 @@ export function DirectionBar() {
           )}
         >
           <div className="overflow-hidden">
-            <div className="grid grid-cols-2 gap-8 py-2">
+            <div className="grid grid-cols-2 gap-6 pb-2">
               <div>
                 {hasCompass ? (
-                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-2">{compassText}</p>
+                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-3">{compassText}</p>
                 ) : (
                   <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
                 )}
               </div>
               <div>
                 {hasMonthly ? (
-                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-2">{focusText}</p>
+                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-3">{focusText}</p>
                 ) : (
                   <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
                 )}
