@@ -25,7 +25,7 @@ export function DirectionBar() {
   // Desktop: compact collapsible strip
   if (!isMobile) {
     return (
-      <div className="border-b border-foreground/[0.08]">
+      <div>
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="w-full grid grid-cols-[1fr_1fr_auto] gap-6 py-2 text-left group transition-colors duration-200 rounded items-center"
