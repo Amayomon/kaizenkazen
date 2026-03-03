@@ -25,37 +25,27 @@ export function DirectionBar() {
   // Desktop: compact collapsible strip
   if (!isMobile) {
     return (
-      <div className="border-b border-border/10">
+      <div className="border-b border-foreground/[0.08]">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full grid grid-cols-[1fr_1fr_auto] gap-6 py-2 text-left group hover:bg-muted/5 transition-colors duration-200 rounded items-start"
+          className="w-full grid grid-cols-[1fr_1fr_auto] gap-6 py-2 text-left group transition-colors duration-200 rounded items-center"
         >
           {/* Left column: Roční kompas */}
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <Compass size={10} className="text-muted-foreground/30 shrink-0" />
-              <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider">Roční kompas</span>
-            </div>
-            {!isOpen && hasCompass && (
-              <p className="text-xs text-foreground/40 italic truncate">{compassText}</p>
-            )}
+          <div className="flex items-center gap-1.5">
+            <Compass size={10} className="text-muted-foreground/30 shrink-0" />
+            <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/70 uppercase tracking-wider transition-opacity duration-200">Roční kompas</span>
           </div>
 
           {/* Right column: Měsíční směr */}
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <Navigation size={10} className="text-muted-foreground/30 shrink-0" />
-              <span className="text-[10px] text-muted-foreground/40 uppercase tracking-wider">Měsíční směr</span>
-            </div>
-            {!isOpen && hasMonthly && (
-              <p className="text-xs text-foreground/40 italic truncate">{focusText}</p>
-            )}
+          <div className="flex items-center gap-1.5">
+            <Navigation size={10} className="text-muted-foreground/30 shrink-0" />
+            <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/70 uppercase tracking-wider transition-opacity duration-200">Měsíční směr</span>
           </div>
 
           <ChevronDown
             size={12}
             className={cn(
-              'text-muted-foreground/25 transition-transform duration-300 ease-out shrink-0 mt-0.5',
+              'text-muted-foreground/25 transition-transform duration-200 ease-out shrink-0',
               isOpen && 'rotate-180'
             )}
           />
