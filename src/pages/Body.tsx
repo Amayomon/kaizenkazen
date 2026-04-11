@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Plus, Pencil, X, ChevronDown, ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import MilestonesSection from '@/components/MilestonesSection';
 
 const QUOTE = 'Je hanba pro člověka zestárnout, aniž by viděl krásu a sílu, jíž je jeho tělo schopno.';
 
@@ -209,6 +210,8 @@ export default function Body() {
           />
         </div>
       )}
+
+      <MilestonesSection />
     </div>
   );
 }
