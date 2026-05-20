@@ -108,6 +108,14 @@ export default function Week() {
             onChange={(value) => handleReflectionChange('what_to_change', value)}
             disabled={isCompleted}
           />
+
+          <WeeklyReflection
+            label="Co bych si o tom týdnu řekl, kdyby ho prožil někdo jiný?"
+            placeholder="Pohled zvenčí, bez emocí..."
+            value={review?.outside_view ?? null}
+            onChange={(value) => handleReflectionChange('outside_view', value)}
+            disabled={isCompleted}
+          />
         </CardContent>
       </Card>
 
