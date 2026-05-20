@@ -39,21 +39,21 @@ function HabitRow({
     >
       <span className={cn(
         'text-xs truncate min-w-0 transition-colors flex-1',
-        isCompleted ? 'text-muted-foreground/50' : 'text-muted-foreground/70'
+        isCompleted ? 'text-muted-foreground/50 font-normal' : 'text-foreground font-semibold'
       )}>
         {habit.name}
       </span>
-      {/* Single today-only indicator */}
-      <div className="relative flex items-center justify-center flex-shrink-0">
+      {/* Single today-only indicator (enlarged ~1/3) */}
+      <div className="relative flex items-center justify-center flex-shrink-0 w-8 h-8">
         <span
           className={cn(
-            'absolute w-6 h-6 rounded-full',
+            'absolute w-8 h-8 rounded-full',
             isCompleted ? 'bg-primary/10' : 'bg-muted-foreground/5'
           )}
         />
         <span
           className={cn(
-            'relative w-4 h-4 rounded-full transition-colors duration-200 overflow-hidden',
+            'relative w-[1.35rem] h-[1.35rem] rounded-full transition-colors duration-200 overflow-hidden',
             isCompleted ? 'bg-primary/70' : 'bg-muted-foreground/15'
           )}
         >
