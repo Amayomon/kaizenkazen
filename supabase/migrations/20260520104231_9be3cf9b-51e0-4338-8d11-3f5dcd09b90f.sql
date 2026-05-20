@@ -1,0 +1,1 @@
+ALTER TABLE public.body_milestones ADD COLUMN IF NOT EXISTS major boolean NOT NULL DEFAULT true;

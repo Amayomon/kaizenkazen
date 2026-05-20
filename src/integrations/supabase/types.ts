@@ -81,6 +81,7 @@ export type Database = {
           achieved_at: string
           created_at: string
           id: string
+          major: boolean
           note: string | null
           title: string
           updated_at: string
@@ -90,6 +91,7 @@ export type Database = {
           achieved_at?: string
           created_at?: string
           id?: string
+          major?: boolean
           note?: string | null
           title: string
           updated_at?: string
@@ -99,6 +101,7 @@ export type Database = {
           achieved_at?: string
           created_at?: string
           id?: string
+          major?: boolean
           note?: string | null
           title?: string
           updated_at?: string
