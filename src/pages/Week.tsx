@@ -26,7 +26,7 @@ export default function Week() {
 
   const isCurrentWeek = getWeekStartString(new Date()) === weekStart;
 
-  const handleReflectionChange = (field: 'what_worked' | 'what_didnt_work' | 'what_to_change', value: string) => {
+  const handleReflectionChange = (field: 'what_worked' | 'what_didnt_work' | 'what_to_change' | 'outside_view', value: string) => {
     upsertReview.mutate({ [field]: value });
   };
 
@@ -106,6 +106,14 @@ export default function Week() {
             placeholder="Jaké malé úpravy zkusím..."
             value={review?.what_to_change ?? null}
             onChange={(value) => handleReflectionChange('what_to_change', value)}
+            disabled={isCompleted}
+          />
+
+          <WeeklyReflection
+            label="Co bych si o tom týdnu řekl, kdyby ho prožil někdo jiný?"
+            placeholder="Pohled zvenčí, bez emocí..."
+            value={review?.outside_view ?? null}
+            onChange={(value) => handleReflectionChange('outside_view', value)}
             disabled={isCompleted}
           />
         </CardContent>

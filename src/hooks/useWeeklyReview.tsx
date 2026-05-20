@@ -11,6 +11,7 @@ export interface WeeklyReview {
   what_worked: string | null;
   what_didnt_work: string | null;
   what_to_change: string | null;
+  outside_view: string | null;
   is_completed: boolean;
   created_at: string;
   updated_at: string;
@@ -41,6 +42,7 @@ export function useWeeklyReview(weekStart?: string) {
       what_worked?: string;
       what_didnt_work?: string;
       what_to_change?: string;
+      outside_view?: string;
       is_completed?: boolean;
     }) => {
       if (!user) throw new Error('Not authenticated');
