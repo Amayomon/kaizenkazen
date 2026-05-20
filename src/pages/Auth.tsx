@@ -107,6 +107,13 @@ export default function Auth() {
                     <div className="space-y-2">
                       <Label htmlFor="signin-password">Password</Label>
                       <Input id="signin-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} required />
+                      <button
+                        type="button"
+                        onClick={() => setForgotOpen(true)}
+                        className="text-[11px] text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors duration-150 cursor-pointer bg-transparent border-none p-0 text-left no-underline"
+                      >
+                        Zapomněli jste heslo?
+                      </button>
                     </div>
                     <Button type="submit" className="w-full" disabled={isSubmitting}>
                       {isSubmitting ? 'Signing in...' : 'Sign In'}
