@@ -142,10 +142,17 @@ export default function Body() {
   };
 
   return (
-    <div className="max-w-xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6">
       <div className="py-4 md:py-6">
         <p className="text-xs md:text-[11px] italic text-muted-foreground/50 text-center leading-relaxed px-4 md:whitespace-nowrap">{QUOTE}</p>
       </div>
+
+      <div className={cn(view.kind === 'list' ? "grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start" : "max-w-xl mx-auto")}>
+      {view.kind === 'list' && (
+        <h2 className="text-xs uppercase tracking-wider text-muted-foreground/50 font-medium md:col-span-1 -mb-1">Rutiny</h2>
+      )}
+      {view.kind === 'list' && <div className="hidden md:block" />}
+
 
       {view.kind === 'list' && (
         <div>
