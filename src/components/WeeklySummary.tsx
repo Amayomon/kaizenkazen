@@ -1,47 +1,61 @@
 import { useMemo } from 'react';
 import { useHabits } from '@/hooks/useHabits';
-import { getWeekDays, dateToString, formatDayName } from '@/lib/dates';
+import { getWeekDays, dateToString } from '@/lib/dates';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { format } from 'date-fns';
+import { cs } from 'date-fns/locale';
 
 interface WeeklySummaryProps {
   weekStart: Date;
 }
 
+const DAY_NAMES_CS: Record<string, string> = {
+  Monday: 'pondělí',
+  Tuesday: 'úterý',
+  Wednesday: 'středa',
+  Thursday: 'čtvrtek',
+  Friday: 'pátek',
+  Saturday: 'sobota',
+  Sunday: 'neděle',
+};
+
+const DAY_ACCUSATIVE_CS: Record<string, string> = {
+  Monday: 'pondělí',
+  Tuesday: 'úterý',
+  Wednesday: 'středu',
+  Thursday: 'čtvrtek',
+  Friday: 'pátek',
+  Saturday: 'sobotu',
+  Sunday: 'neděli',
+};
+
 export function WeeklySummary({ weekStart }: WeeklySummaryProps) {
-  const { activeHabits, isHabitCompleted, primaryHabitId } = useHabits();
+  const { activeHabits, isHabitCompleted } = useHabits();
   const weekDays = getWeekDays(weekStart);
 
   const summary = useMemo(() => {
     let totalCompleted = 0;
-    let totalPossible = activeHabits.length * 7;
+    const totalPossible = activeHabits.length * 7;
     const dayCompletions: Record<string, number> = {};
-    let primaryHabitCompleted = 0;
 
-    // Calculate completions for each day
-    weekDays.forEach(day => {
+    weekDays.forEach((day) => {
       const dateStr = dateToString(day);
-      const dayName = formatDayName(day);
+      const dayKey = format(day, 'EEEE'); // English day name
       let dayCount = 0;
 
-      activeHabits.forEach(habit => {
+      activeHabits.forEach((habit) => {
         if (isHabitCompleted(habit.id, dateStr)) {
           totalCompleted++;
           dayCount++;
-          
-          // Track primary habit
-          if (habit.id === primaryHabitId) {
-            primaryHabitCompleted++;
-          }
         }
       });
 
-      dayCompletions[dayName] = dayCount;
+      dayCompletions[dayKey] = dayCount;
     });
 
-    // Find most skipped day
-    let mostSkippedDay = '';
+    // Find most skipped day (lowest completion count)
+    let mostSkippedDay: string | null = null;
     let minCompletions = Infinity;
-    
     Object.entries(dayCompletions).forEach(([day, count]) => {
       if (count < minCompletions) {
         minCompletions = count;
@@ -49,23 +63,24 @@ export function WeeklySummary({ weekStart }: WeeklySummaryProps) {
       }
     });
 
-    // Calculate consistency
-    const consistency = totalPossible > 0 
-      ? Math.round((totalCompleted / totalPossible) * 100) 
-      : 0;
-
-    // Get primary habit name
-    const primaryHabit = activeHabits.find(h => h.id === primaryHabitId);
+    // Find strongest day
+    let strongestDay: string | null = null;
+    let maxCompletions = -1;
+    Object.entries(dayCompletions).forEach(([day, count]) => {
+      if (count > maxCompletions) {
+        maxCompletions = count;
+        strongestDay = day;
+      }
+    });
 
     return {
-      habitsCompleted: totalCompleted,
+      totalCompleted,
       totalPossible,
-      consistency,
-      mostSkippedDay: mostSkippedDay || 'N/A',
-      primaryHabitName: primaryHabit?.name || null,
-      primaryHabitCompleted,
+      mostSkippedDay,
+      strongestDay,
+      allSame: minCompletions === maxCompletions,
     };
-  }, [activeHabits, weekDays, isHabitCompleted, primaryHabitId]);
+  }, [activeHabits, weekDays, isHabitCompleted]);
 
   if (activeHabits.length === 0) {
     return (
@@ -74,13 +89,14 @@ export function WeeklySummary({ weekStart }: WeeklySummaryProps) {
           <CardTitle className="text-base font-medium">Souhrn týdne</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Žádné návyky k zobrazení.
-          </p>
+          <p className="text-sm text-muted-foreground">Žádné návyky k zobrazení.</p>
         </CardContent>
       </Card>
     );
   }
+
+  const skippedNom = summary.mostSkippedDay ? DAY_NAMES_CS[summary.mostSkippedDay] : null;
+  const skippedAcc = summary.mostSkippedDay ? DAY_ACCUSATIVE_CS[summary.mostSkippedDay] : null;
 
   return (
     <Card className="border-border/50">
@@ -88,40 +104,38 @@ export function WeeklySummary({ weekStart }: WeeklySummaryProps) {
         <CardTitle className="text-base font-medium">Souhrn týdne</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Splněné návyky</p>
-            <p className="text-lg font-medium text-foreground">
-              {summary.habitsCompleted} / {summary.totalPossible}
+        {/* Pattern observation */}
+        <div className="space-y-1">
+          <p className="text-xs uppercase tracking-wider text-muted-foreground/60">Vzorec</p>
+          {summary.totalCompleted === 0 ? (
+            <p className="text-sm text-foreground/80 leading-relaxed">
+              Tento týden zatím bez záznamů.
             </p>
-          </div>
-          
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Konzistence</p>
-            <p className="text-lg font-medium text-foreground">
-              {summary.consistency}%
+          ) : summary.allSame ? (
+            <p className="text-sm text-foreground/80 leading-relaxed">
+              Týden byl rovnoměrný, bez výrazného slabšího dne.
             </p>
-          </div>
-          
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Nejvíce vynechaný den</p>
-            <p className="text-lg font-medium text-foreground">
-              {summary.mostSkippedDay}
+          ) : (
+            <p className="text-sm text-foreground/80 leading-relaxed">
+              Tento týden byl nejčastěji vynechán {skippedNom}.
             </p>
-          </div>
-          
-          {summary.primaryHabitName && (
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">Primární návyk</p>
-              <p className="text-lg font-medium text-foreground">
-                {summary.primaryHabitCompleted} / 7
-              </p>
-              <p className="text-xs text-muted-foreground truncate">
-                {summary.primaryHabitName}
-              </p>
-            </div>
           )}
         </div>
+
+        {/* Directional nudge */}
+        {summary.totalCompleted > 0 && !summary.allSame && skippedAcc && (
+          <div className="space-y-1 pt-2 border-t border-border/30">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground/60">Směr</p>
+            <p className="text-sm text-foreground/80 leading-relaxed">
+              Příští týden se zaměř pouze na {skippedAcc}. Ostatní neměň.
+            </p>
+          </div>
+        )}
+
+        {/* Subtle footer with raw count */}
+        <p className="text-[11px] text-muted-foreground/40 pt-1">
+          {summary.totalCompleted} z {summary.totalPossible} dokončeno
+        </p>
       </CardContent>
     </Card>
   );
