@@ -36,7 +36,7 @@ export function useMilestones() {
   });
 
   const createMilestone = useMutation({
-    mutationFn: async (input: { title: string; achieved_at: string; note?: string }) => {
+    mutationFn: async (input: { title: string; achieved_at: string; note?: string; major?: boolean }) => {
       if (!user) throw new Error('Not authenticated');
       const { error } = await supabase
         .from('body_milestones')
