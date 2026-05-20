@@ -153,5 +153,6 @@ export default function Auth() {
           </Tabs>
         </Card>
       </div>
-    </div>;
+      <ForgotPasswordModal open={forgotOpen} onOpenChange={setForgotOpen} />
+    </div>);
 }
