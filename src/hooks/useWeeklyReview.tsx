@@ -11,6 +11,7 @@ export interface WeeklyReview {
   what_worked: string | null;
   what_didnt_work: string | null;
   what_to_change: string | null;
+  outside_view: string | null;
   is_completed: boolean;
   created_at: string;
   updated_at: string;
