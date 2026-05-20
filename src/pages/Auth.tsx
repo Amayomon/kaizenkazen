@@ -21,6 +21,7 @@ export default function Auth() {
     signUp
   } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   if (loading) {
