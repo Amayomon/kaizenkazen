@@ -3,7 +3,6 @@ import { useHabits } from '@/hooks/useHabits';
 import { getWeekDays, dateToString } from '@/lib/dates';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
-import { cs } from 'date-fns/locale';
 
 interface WeeklySummaryProps {
   weekStart: Date;
