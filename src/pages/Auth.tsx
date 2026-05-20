@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import ForgotPasswordModal from '@/components/ForgotPasswordModal';
 import { toast } from 'sonner';
 import { z } from 'zod';
 const authSchema = z.object({
@@ -20,6 +21,7 @@ export default function Auth() {
     signUp
   } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   if (loading) {
@@ -105,6 +107,13 @@ export default function Auth() {
                     <div className="space-y-2">
                       <Label htmlFor="signin-password">Password</Label>
                       <Input id="signin-password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} required />
+                      <button
+                        type="button"
+                        onClick={() => setForgotOpen(true)}
+                        className="text-[11px] text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors duration-150 cursor-pointer bg-transparent border-none p-0 text-left no-underline"
+                      >
+                        Zapomněli jste heslo?
+                      </button>
                     </div>
                     <Button type="submit" className="w-full" disabled={isSubmitting}>
                       {isSubmitting ? 'Signing in...' : 'Sign In'}
@@ -144,5 +153,6 @@ export default function Auth() {
           </Tabs>
         </Card>
       </div>
+      <ForgotPasswordModal open={forgotOpen} onOpenChange={setForgotOpen} />
     </div>;
 }
