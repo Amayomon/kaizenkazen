@@ -1,4 +1,5 @@
 import { DirectionBar } from '@/components/DirectionBar';
+import { DailySTOAQuote } from '@/components/DailySTOAQuote';
 import { HabitHeatmap } from '@/components/HabitHeatmap';
 import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
 import { DailyGoalsSection } from '@/components/DailyGoalsSection';
