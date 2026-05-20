@@ -1,0 +1,1 @@
+ALTER TABLE public.weekly_reviews ADD COLUMN IF NOT EXISTS outside_view text;
