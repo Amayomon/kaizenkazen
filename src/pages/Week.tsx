@@ -26,7 +26,7 @@ export default function Week() {
 
   const isCurrentWeek = getWeekStartString(new Date()) === weekStart;
 
-  const handleReflectionChange = (field: 'what_worked' | 'what_didnt_work' | 'what_to_change', value: string) => {
+  const handleReflectionChange = (field: 'what_worked' | 'what_didnt_work' | 'what_to_change' | 'outside_view', value: string) => {
     upsertReview.mutate({ [field]: value });
   };
 
