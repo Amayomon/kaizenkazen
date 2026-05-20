@@ -147,47 +147,45 @@ export default function Body() {
         <p className="text-xs md:text-[11px] italic text-muted-foreground/50 text-center leading-relaxed px-4 md:whitespace-nowrap">{QUOTE}</p>
       </div>
 
-      <div className={cn(view.kind === 'list' ? "grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start" : "max-w-xl mx-auto")}>
       {view.kind === 'list' && (
-        <h2 className="text-xs uppercase tracking-wider text-muted-foreground/50 font-medium md:col-span-1 -mb-1">Rutiny</h2>
-      )}
-      {view.kind === 'list' && <div className="hidden md:block" />}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start">
+          <div className="space-y-3">
+            <h2 className="text-xs uppercase tracking-wider text-muted-foreground/50 font-medium">Rutiny</h2>
+            {isLoading ? (
+              <p className="text-sm text-muted-foreground text-center py-8">Načítání…</p>
+            ) : routines.length === 0 ? (
+              <p className="text-sm text-muted-foreground/50 text-center py-8">Zatím žádné rutiny</p>
+            ) : (
+              <div className="rounded-lg border border-border/30 bg-card/30 overflow-hidden">
+                {routines.map((r) => (
+                  <RoutineAccordionItem
+                    key={r.id}
+                    routine={r}
+                    isOpen={openId === r.id}
+                    onToggle={() => handleToggle(r.id)}
+                    onStartEdit={() => setView({ kind: 'edit', id: r.id })}
+                  />
+                ))}
+              </div>
+            )}
 
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setView({ kind: 'create' })}
+              className="w-full justify-start text-muted-foreground hover:text-foreground gap-2 mt-1"
+            >
+              <Plus size={16} />
+              Přidat rutinu
+            </Button>
+          </div>
 
-      {view.kind === 'list' && (
-        <div>
-          {isLoading ? (
-            <p className="text-sm text-muted-foreground text-center py-8">Načítání…</p>
-          ) : routines.length === 0 ? (
-            <p className="text-sm text-muted-foreground/50 text-center py-8">Zatím žádné rutiny</p>
-          ) : (
-            <div className="rounded-lg border border-border/30 bg-card/30 overflow-hidden">
-              {routines.map((r) => (
-                <RoutineAccordionItem
-                  key={r.id}
-                  routine={r}
-                  isOpen={openId === r.id}
-                  onToggle={() => handleToggle(r.id)}
-                  onStartEdit={() => setView({ kind: 'edit', id: r.id })}
-                />
-              ))}
-            </div>
-          )}
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setView({ kind: 'create' })}
-            className="w-full justify-start text-muted-foreground hover:text-foreground gap-2 mt-3"
-          >
-            <Plus size={16} />
-            Přidat rutinu
-          </Button>
+          <MilestonesSection />
         </div>
       )}
 
       {view.kind === 'edit' && editRoutine && (
-        <div className="space-y-4">
+        <div className="max-w-xl mx-auto space-y-4">
           <button onClick={() => setView({ kind: 'list' })} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ChevronLeft size={16} /> Zpět
           </button>
@@ -205,7 +203,7 @@ export default function Body() {
       )}
 
       {view.kind === 'create' && (
-        <div className="space-y-4">
+        <div className="max-w-xl mx-auto space-y-4">
           <button onClick={() => setView({ kind: 'list' })} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ChevronLeft size={16} /> Zpět
           </button>
@@ -217,8 +215,7 @@ export default function Body() {
           />
         </div>
       )}
-
-      <MilestonesSection />
     </div>
   );
 }
+
