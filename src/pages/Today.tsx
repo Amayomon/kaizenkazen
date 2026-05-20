@@ -59,6 +59,9 @@ export default function Today() {
       {/* Weekly Rollover Panel */}
       <WeeklyRolloverPanel />
 
+      {/* Daily STOA quote */}
+      <DailySTOAQuote />
+
       {/* Roční kompas | Směr měsíce */}
       <DirectionBar />
 
