@@ -9,6 +9,7 @@ export interface Milestone {
   title: string;
   achieved_at: string;
   note: string | null;
+  major: boolean;
   created_at: string;
   updated_at: string;
 }
