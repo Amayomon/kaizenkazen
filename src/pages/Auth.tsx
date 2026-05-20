@@ -154,5 +154,5 @@ export default function Auth() {
         </Card>
       </div>
       <ForgotPasswordModal open={forgotOpen} onOpenChange={setForgotOpen} />
-    </div>);
+    </div>;
 }
