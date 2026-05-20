@@ -9,6 +9,7 @@ export interface Milestone {
   title: string;
   achieved_at: string;
   note: string | null;
+  major: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -35,7 +36,7 @@ export function useMilestones() {
   });
 
   const createMilestone = useMutation({
-    mutationFn: async (input: { title: string; achieved_at: string; note?: string }) => {
+    mutationFn: async (input: { title: string; achieved_at: string; note?: string; major?: boolean }) => {
       if (!user) throw new Error('Not authenticated');
       const { error } = await supabase
         .from('body_milestones')
@@ -47,7 +48,7 @@ export function useMilestones() {
   });
 
   const updateMilestone = useMutation({
-    mutationFn: async ({ id, ...fields }: { id: string; title?: string; achieved_at?: string; note?: string | null }) => {
+    mutationFn: async ({ id, ...fields }: { id: string; title?: string; achieved_at?: string; note?: string | null; major?: boolean }) => {
       if (!user) throw new Error('Not authenticated');
       const { error } = await supabase
         .from('body_milestones')
