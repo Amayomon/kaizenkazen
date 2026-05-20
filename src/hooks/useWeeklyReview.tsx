@@ -42,6 +42,7 @@ export function useWeeklyReview(weekStart?: string) {
       what_worked?: string;
       what_didnt_work?: string;
       what_to_change?: string;
+      outside_view?: string;
       is_completed?: boolean;
     }) => {
       if (!user) throw new Error('Not authenticated');
