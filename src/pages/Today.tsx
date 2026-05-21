@@ -59,8 +59,6 @@ export default function Today() {
       {/* Weekly Rollover Panel */}
       <WeeklyRolloverPanel />
 
-      {/* Daily STOA quote */}
-      <DailySTOAQuote />
 
       {/* Roční kompas | Směr měsíce */}
       <DirectionBar />
@@ -80,6 +78,11 @@ export default function Today() {
         activeHabits={activeHabits}
         getHabitLogs={getHabitLogs}
       />
+
+      {/* Daily STOA quote — reflective footer */}
+      <DailySTOAQuote />
+
+
 
       {/* Quiet motivational reminder */}
       <p className="text-center text-xs text-muted-foreground/50 font-light pt-4">
