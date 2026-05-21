@@ -32,19 +32,19 @@ export function DailySTOAQuote() {
   return (
     <section
       aria-label="Zápis ze STOA"
-      className="rounded-lg border border-border/20 bg-muted/[0.04] px-5 py-4 md:px-6 md:py-5"
+      className="mx-auto w-full max-w-2xl rounded-lg border border-border/15 bg-muted/[0.03] px-4 py-3 md:px-5 md:py-4 transition-colors hover:bg-muted/[0.06]"
     >
-      <p className="text-[10px] tracking-[0.18em] text-muted-foreground/45 font-light uppercase mb-2">
+      <p className="text-[10px] tracking-[0.18em] text-muted-foreground/40 font-light uppercase mb-1.5">
         Zápis ze STOA
       </p>
       <p
-        className="text-foreground/85 leading-relaxed italic"
-        style={{ fontFamily: '"Instrument Serif", "Cormorant Garamond", Georgia, serif', fontSize: '1.15rem' }}
+        className="text-foreground/75 leading-relaxed italic"
+        style={{ fontFamily: '"Instrument Serif", "Cormorant Garamond", Georgia, serif', fontSize: '1rem' }}
       >
         {entry.content}
       </p>
       {(author || dateStr) && (
-        <p className="text-xs text-muted-foreground/50 italic mt-2">
+        <p className="text-[11px] text-muted-foreground/45 italic mt-1.5">
           {author ? `— ${author}` : '—'}{author && dateStr ? `, ${dateStr}` : dateStr ? ` ${dateStr}` : ''}
         </p>
       )}
