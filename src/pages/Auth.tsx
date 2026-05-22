@@ -90,13 +90,14 @@ export default function Auth() {
   };
 
   const inputClass =
-    'rounded-md border bg-background px-3 h-10 text-sm transition-colors ' +
+    'border bg-background px-3 h-10 text-sm transition-colors ' +
     'border-[#d0cdc6] focus-visible:border-[#0F6E56] focus-visible:ring-0 focus-visible:ring-offset-0';
+  const inputStyle = { borderRadius: '6px' } as React.CSSProperties;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-warm p-4">
       <div className="w-full max-w-md animate-scale-in">
-        <div className="text-center mb-8">
+        <div className="text-center" style={{ marginBottom: '3rem' }}>
           <h1 className="text-foreground font-medium text-4xl font-sans tracking-[0.25em]">
             K A I Z E Ň
           </h1>
@@ -110,8 +111,8 @@ export default function Auth() {
 
         {/* Daily stoic quote */}
         <figure
-          className="mx-auto text-center mb-8"
-          style={{ maxWidth: '480px' }}
+          className="mx-auto text-center"
+          style={{ maxWidth: '480px', marginBottom: '1.5rem' }}
         >
           <blockquote
             style={{
@@ -138,13 +139,9 @@ export default function Auth() {
 
         <div
           className="bg-card p-6"
-          style={{ border: '1px solid #e8e5df', borderRadius: '8px', boxShadow: 'none' }}
+          style={{ border: '1px solid #e8e5df', borderRadius: '8px', boxShadow: 'none', background: '#ffffff' }}
         >
-          {mode === 'signin' ? (
-            <h2 className="text-lg font-medium mb-4">Vítej zpět</h2>
-          ) : (
-            <h2 className="text-lg font-medium mb-4">Vytvořit účet</h2>
-          )}
+
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -156,7 +153,7 @@ export default function Auth() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className={inputClass}
+                className={inputClass} style={inputStyle}
               />
             </div>
             <div className="space-y-2">
@@ -169,7 +166,7 @@ export default function Auth() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className={inputClass}
+                className={inputClass} style={inputStyle}
               />
               {mode === 'signin' && (
                 <button
