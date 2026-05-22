@@ -41,7 +41,7 @@ export function DailySTOAQuote() {
   return (
     <section
       aria-label="Zápis ze STOA"
-      className="mx-auto w-full max-w-2xl rounded-md bg-card border border-border/30 px-5 py-4 md:px-6 md:py-5 transition-colors hover:bg-card/80"
+      className="w-full rounded-md bg-card border border-border/30 px-5 py-4 md:px-6 md:py-5 transition-colors hover:bg-card/80"
       style={{ borderLeft: '3px solid #0F6E56' }}
     >
       <p className="text-[10px] tracking-[0.2em] text-muted-foreground/50 font-light uppercase mb-2">
