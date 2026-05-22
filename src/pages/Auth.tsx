@@ -97,7 +97,7 @@ export default function Auth() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-warm p-4">
       <div className="w-full max-w-md animate-scale-in">
-        <div className="text-center mb-8">
+        <div className="text-center" style={{ marginBottom: '3rem' }}>
           <h1 className="text-foreground font-medium text-4xl font-sans tracking-[0.25em]">
             K A I Z E Ň
           </h1>
@@ -111,8 +111,8 @@ export default function Auth() {
 
         {/* Daily stoic quote */}
         <figure
-          className="mx-auto text-center mb-8"
-          style={{ maxWidth: '480px' }}
+          className="mx-auto text-center"
+          style={{ maxWidth: '480px', marginBottom: '1.5rem' }}
         >
           <blockquote
             style={{
@@ -139,13 +139,9 @@ export default function Auth() {
 
         <div
           className="bg-card p-6"
-          style={{ border: '1px solid #e8e5df', borderRadius: '8px', boxShadow: 'none' }}
+          style={{ border: '1px solid #e8e5df', borderRadius: '8px', boxShadow: 'none', background: '#ffffff' }}
         >
-          {mode === 'signin' ? (
-            <h2 className="text-lg font-medium mb-4">Vítej zpět</h2>
-          ) : (
-            <h2 className="text-lg font-medium mb-4">Vytvořit účet</h2>
-          )}
+
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
