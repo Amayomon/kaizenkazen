@@ -90,8 +90,9 @@ export default function Auth() {
   };
 
   const inputClass =
-    'rounded-md border bg-background px-3 h-10 text-sm transition-colors ' +
+    'border bg-background px-3 h-10 text-sm transition-colors ' +
     'border-[#d0cdc6] focus-visible:border-[#0F6E56] focus-visible:ring-0 focus-visible:ring-offset-0';
+  const inputStyle = { borderRadius: '6px' } as React.CSSProperties;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-warm p-4">
