@@ -1,4 +1,24 @@
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, subDays, isToday, isSameDay, parseISO, differenceInDays, startOfDay } from 'date-fns';
+import { getCurrentLanguage } from '@/i18n/runtime';
+import { LOCALES } from '@/i18n/translations';
+
+function currentLocale(): string {
+  return LOCALES[getCurrentLanguage()] || 'cs-CZ';
+}
+
+export function formatLocaleDate(
+  date: Date | string,
+  options: Intl.DateTimeFormatOptions,
+  localeOverride?: string,
+): string {
+  const d = typeof date === 'string' ? parseISO(date) : date;
+  return new Intl.DateTimeFormat(localeOverride || currentLocale(), options).format(d);
+}
+
+export function getMonthName(monthIndex0: number, localeOverride?: string): string {
+  const d = new Date(2024, monthIndex0, 1);
+  return new Intl.DateTimeFormat(localeOverride || currentLocale(), { month: 'long' }).format(d);
+}
 
 // Timezone: Europe/Prague (CET/CEST)
 // Week starts on Monday
