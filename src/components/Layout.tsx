@@ -3,27 +3,28 @@ import { Link, useLocation } from 'react-router-dom';
 import { Calendar, CalendarDays, Settings, LogOut, CreditCard, BookOpen, PersonStanding } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface LayoutProps {
   children: ReactNode;
 }
 
-const navItems = [
-  { path: '/', label: 'Dnes', icon: Calendar },
-  { path: '/week', label: 'Týden', icon: CalendarDays },
-  { path: '/stoa', label: 'STOA', icon: BookOpen },
-  { path: '/body', label: 'Tělo', icon: PersonStanding },
-  { path: '/subscriptions', label: 'Předplatné', icon: CreditCard },
-];
-
 export function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const { signOut } = useAuth();
+  const { t } = useLanguage();
+
+  const navItems = [
+    { path: '/', label: t('nav.today'), icon: Calendar },
+    { path: '/week', label: t('nav.week'), icon: CalendarDays },
+    { path: '/stoa', label: t('nav.stoa'), icon: BookOpen },
+    { path: '/body', label: t('nav.body'), icon: PersonStanding },
+    { path: '/subscriptions', label: t('nav.subscriptions'), icon: CreditCard },
+  ];
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
       <header className="sticky top-0 z-50 glass border-b border-border">
         <div className="container flex items-center justify-between h-14 px-4">
           <Link to="/" className="flex items-center gap-2">
@@ -31,7 +32,6 @@ export function Layout({ children }: LayoutProps) {
             <span className="font-semibold text-foreground font-sans text-2xl md:text-2xl text-lg text-center px-0">​K A I Z E Ň</span>
           </Link>
 
-          {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-1">
             {navItems.map(({ path, label, icon: Icon }) => (
               <Link
@@ -50,7 +50,6 @@ export function Layout({ children }: LayoutProps) {
             ))}
           </nav>
 
-          {/* Settings + Sign out icons */}
           <div className="hidden md:flex items-center gap-1">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -66,7 +65,7 @@ export function Layout({ children }: LayoutProps) {
                   <Settings size={18} />
                 </Link>
               </TooltipTrigger>
-              <TooltipContent side="bottom"><p>Nastavení</p></TooltipContent>
+              <TooltipContent side="bottom"><p>{t('nav.settings')}</p></TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -77,31 +76,28 @@ export function Layout({ children }: LayoutProps) {
                   <LogOut size={18} />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="bottom"><p>Odhlásit</p></TooltipContent>
+              <TooltipContent side="bottom"><p>{t('nav.signOut')}</p></TooltipContent>
             </Tooltip>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 container px-4 py-6 pb-24 md:pb-6">
         {children}
       </main>
 
-      {/* Footer */}
       <footer className="hidden md:block border-t border-border/30 py-4">
         <div className="container px-4 flex items-center justify-between">
-          <span className="text-xs text-muted-foreground/50">© 2026 KAIZEŇ</span>
+          <span className="text-xs text-muted-foreground/50">{t('nav.footerCopyright')}</span>
           <Link to="/about" className="text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors">
-            O KAIZEŇ
+            {t('nav.about')}
           </Link>
         </div>
       </footer>
 
-      {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-border" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <div className="flex items-center justify-around h-16">
-          {[...navItems, { path: '/settings', label: 'Nastavení', icon: Settings }].map(({ path, label, icon: Icon }) => (
+          {[...navItems, { path: '/settings', label: t('nav.settings'), icon: Settings }].map(({ path, label, icon: Icon }) => (
             <Link
               key={path}
               to={path}

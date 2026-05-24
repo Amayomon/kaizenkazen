@@ -11,13 +11,12 @@ import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { HabitDetailCalendar } from '@/components/HabitDetailCalendar';
-
-const MONTH_NAMES_CS = [
-  'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
-  'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec',
-];
+import { useLanguage } from '@/i18n/LanguageContext';
+import { LANGUAGES, type Language } from '@/i18n/translations';
+import { getMonthName } from '@/lib/dates';
 
 export default function Settings() {
+  const { t, language, setLanguage } = useLanguage();
   const { user, signOut } = useAuth();
   const { activeHabits, isLoading: habitsLoading, updateHabit, deleteHabit, createHabit, canAddHabit, maxHabits } = useHabits();
   const { activeGoals, isLoading: goalsLoading, updateGoal, deleteGoal } = useDailyGoals();

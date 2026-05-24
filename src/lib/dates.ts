@@ -1,4 +1,24 @@
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, subDays, isToday, isSameDay, parseISO, differenceInDays, startOfDay } from 'date-fns';
+import { getCurrentLanguage } from '@/i18n/runtime';
+import { LOCALES } from '@/i18n/translations';
+
+function currentLocale(): string {
+  return LOCALES[getCurrentLanguage()] || 'cs-CZ';
+}
+
+export function formatLocaleDate(
+  date: Date | string,
+  options: Intl.DateTimeFormatOptions,
+  localeOverride?: string,
+): string {
+  const d = typeof date === 'string' ? parseISO(date) : date;
+  return new Intl.DateTimeFormat(localeOverride || currentLocale(), options).format(d);
+}
+
+export function getMonthName(monthIndex0: number, localeOverride?: string): string {
+  const d = new Date(2024, monthIndex0, 1);
+  return new Intl.DateTimeFormat(localeOverride || currentLocale(), { month: 'long' }).format(d);
+}
 
 // Timezone: Europe/Prague (CET/CEST)
 // Week starts on Monday
@@ -42,12 +62,11 @@ export function getLast30Days(): Date[] {
 }
 
 export function formatDateShort(date: Date | string): string {
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return format(d, 'MMM d');
+  return formatLocaleDate(date, { month: 'short', day: 'numeric' });
 }
 
 export function formatDayName(date: Date): string {
-  return format(date, 'EEE');
+  return formatLocaleDate(date, { weekday: 'short' });
 }
 
 export function formatDayNumber(date: Date): string {
@@ -55,14 +74,15 @@ export function formatDayNumber(date: Date): string {
 }
 
 export function formatFullDate(date: Date | string): string {
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return format(d, 'EEEE, MMMM d, yyyy');
+  return formatLocaleDate(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 }
 
 export function formatWeekRange(date: Date): string {
   const start = getWeekStart(date);
   const end = getWeekEnd(date);
-  return `${format(start, 'MMM d')} - ${format(end, 'MMM d, yyyy')}`;
+  const startStr = formatLocaleDate(start, { month: 'short', day: 'numeric' });
+  const endStr = formatLocaleDate(end, { month: 'short', day: 'numeric', year: 'numeric' });
+  return `${startStr} – ${endStr}`;
 }
 
 export function isTodayDate(date: Date | string): boolean {
@@ -144,5 +164,6 @@ export function getWeekNumber(date: Date): number {
 }
 
 export function getMonthLabel(date: Date): string {
-  return format(date, 'MMM');
+  return formatLocaleDate(date, { month: 'short' });
 }
+
