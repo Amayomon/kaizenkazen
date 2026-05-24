@@ -62,12 +62,11 @@ export function getLast30Days(): Date[] {
 }
 
 export function formatDateShort(date: Date | string): string {
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return format(d, 'MMM d');
+  return formatLocaleDate(date, { month: 'short', day: 'numeric' });
 }
 
 export function formatDayName(date: Date): string {
-  return format(date, 'EEE');
+  return formatLocaleDate(date, { weekday: 'short' });
 }
 
 export function formatDayNumber(date: Date): string {
@@ -75,14 +74,15 @@ export function formatDayNumber(date: Date): string {
 }
 
 export function formatFullDate(date: Date | string): string {
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return format(d, 'EEEE, MMMM d, yyyy');
+  return formatLocaleDate(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 }
 
 export function formatWeekRange(date: Date): string {
   const start = getWeekStart(date);
   const end = getWeekEnd(date);
-  return `${format(start, 'MMM d')} - ${format(end, 'MMM d, yyyy')}`;
+  const startStr = formatLocaleDate(start, { month: 'short', day: 'numeric' });
+  const endStr = formatLocaleDate(end, { month: 'short', day: 'numeric', year: 'numeric' });
+  return `${startStr} – ${endStr}`;
 }
 
 export function isTodayDate(date: Date | string): boolean {
