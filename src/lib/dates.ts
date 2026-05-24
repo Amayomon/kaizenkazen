@@ -164,5 +164,6 @@ export function getWeekNumber(date: Date): number {
 }
 
 export function getMonthLabel(date: Date): string {
-  return format(date, 'MMM');
+  return formatLocaleDate(date, { month: 'short' });
 }
+
