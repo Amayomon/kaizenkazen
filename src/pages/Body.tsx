@@ -146,17 +146,17 @@ export default function Body() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="py-4 md:py-6">
-        <p className="text-xs md:text-[11px] italic text-muted-foreground/50 text-center leading-relaxed px-4 md:whitespace-nowrap">{QUOTE}</p>
+        <p className="text-xs md:text-[11px] italic text-muted-foreground/50 text-center leading-relaxed px-4 md:whitespace-nowrap">{t('body.quote')}</p>
       </div>
 
       {view.kind === 'list' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start">
           <div className="space-y-3">
-            <h2 className="text-xs uppercase tracking-wider text-muted-foreground/50 font-medium">Rutiny</h2>
+            <h2 className="text-xs uppercase tracking-wider text-muted-foreground/50 font-medium">{t('body.routines')}</h2>
             {isLoading ? (
-              <p className="text-sm text-muted-foreground text-center py-8">Načítání…</p>
+              <p className="text-sm text-muted-foreground text-center py-8">{t('common.loading')}</p>
             ) : routines.length === 0 ? (
-              <p className="text-sm text-muted-foreground/50 text-center py-8">Zatím žádné rutiny</p>
+              <p className="text-sm text-muted-foreground/50 text-center py-8">{t('body.noRoutines')}</p>
             ) : (
               <div className="rounded-lg border border-border/30 bg-card/30 overflow-hidden">
                 {routines.map((r) => (
