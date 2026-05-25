@@ -140,7 +140,7 @@ export default function Settings() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-lg">Směr měsíce</CardTitle>
-          <CardDescription>{MONTH_NAMES_CS[currentMonth - 1]} – na co se tento měsíc soustředím</CardDescription>
+          <CardDescription>{getMonthName(currentMonth - 1)} – na co se tento měsíc soustředím</CardDescription>
         </CardHeader>
         <CardContent>
           <Input
