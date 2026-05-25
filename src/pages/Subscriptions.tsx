@@ -11,10 +11,12 @@ import { useSubscriptions, type Subscription, type SubscriptionInput, type Subsc
 import { SubscriptionForm } from '@/components/SubscriptionForm';
 import { SubscriptionCard } from '@/components/SubscriptionCard';
 import { EmptyState } from '@/components/EmptyState';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 type FilterStatus = 'all' | SubscriptionStatus;
 
 export default function Subscriptions() {
+  const { t, locale } = useLanguage();
   const { subscriptions, isLoading, createSubscription, updateSubscription, deleteSubscription } = useSubscriptions();
   const [formOpen, setFormOpen] = useState(false);
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
@@ -119,40 +121,40 @@ export default function Subscriptions() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground">Předplatné</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t('subs.title')}</h1>
         <Button onClick={() => handleOpenForm()} className="gap-2">
           <Plus className="h-4 w-4" />
-          Přidat
+          {t('subs.add')}
         </Button>
       </div>
 
       {/* Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="border border-border/50 rounded-lg p-4 bg-card/50">
-          <p className="text-xs text-muted-foreground mb-1">Celkem</p>
+          <p className="text-xs text-muted-foreground mb-1">{t('subs.overview.total')}</p>
           <p className="text-lg font-medium text-foreground">
             {overview.activeCount} / {overview.totalCount}
-            <span className="text-xs text-muted-foreground ml-1">aktivní</span>
+            <span className="text-xs text-muted-foreground ml-1">{t('subs.overview.active')}</span>
           </p>
         </div>
         <div className="border border-border/50 rounded-lg p-4 bg-card/50">
-          <p className="text-xs text-muted-foreground mb-1">Měsíčně</p>
+          <p className="text-xs text-muted-foreground mb-1">{t('subs.overview.monthly')}</p>
           <p className="text-lg font-medium text-foreground">
-            {overview.monthlyTotal.toLocaleString('cs-CZ')} <span className="text-xs text-muted-foreground">CZK</span>
+            {overview.monthlyTotal.toLocaleString(locale)} <span className="text-xs text-muted-foreground">CZK</span>
           </p>
         </div>
         <div className="border border-border/50 rounded-lg p-4 bg-card/50">
-          <p className="text-xs text-muted-foreground mb-1">Ročně</p>
+          <p className="text-xs text-muted-foreground mb-1">{t('subs.overview.yearly')}</p>
           <p className="text-lg font-medium text-foreground">
-            {overview.yearlyTotal.toLocaleString('cs-CZ')} <span className="text-xs text-muted-foreground">CZK</span>
+            {overview.yearlyTotal.toLocaleString(locale)} <span className="text-xs text-muted-foreground">CZK</span>
           </p>
         </div>
         <div className="border border-border/50 rounded-lg p-4 bg-card/50">
-          <p className="text-xs text-muted-foreground mb-1">Další obnovení</p>
+          <p className="text-xs text-muted-foreground mb-1">{t('subs.overview.nextRenewal')}</p>
           <p className="text-lg font-medium text-foreground">
             {overview.nextRenewalDays !== null ? (
               <>
-                {overview.nextRenewalDays} <span className="text-xs text-muted-foreground">dní</span>
+                {overview.nextRenewalDays} <span className="text-xs text-muted-foreground">{t('subs.overview.days')}</span>
               </>
             ) : (
               <span className="text-muted-foreground">—</span>
@@ -165,11 +167,11 @@ export default function Subscriptions() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <CardTitle className="text-lg font-medium flex-1">Všechna předplatné</CardTitle>
+            <CardTitle className="text-lg font-medium flex-1">{t('subs.allList')}</CardTitle>
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Hledat předplatné..."
+                placeholder={t('subs.search')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
@@ -178,9 +180,9 @@ export default function Subscriptions() {
           </div>
           <Tabs value={filter} onValueChange={(v) => setFilter(v as FilterStatus)} className="mt-3">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="active">Aktivní</TabsTrigger>
-              <TabsTrigger value="canceled">Zrušené</TabsTrigger>
-              <TabsTrigger value="all">Vše</TabsTrigger>
+              <TabsTrigger value="active">{t('subs.tab.active')}</TabsTrigger>
+              <TabsTrigger value="canceled">{t('subs.tab.canceled')}</TabsTrigger>
+              <TabsTrigger value="all">{t('subs.tab.all')}</TabsTrigger>
             </TabsList>
           </Tabs>
         </CardHeader>
@@ -188,8 +190,8 @@ export default function Subscriptions() {
           {filteredSubscriptions.length === 0 ? (
             <EmptyState
               icon={CreditCard}
-              title={searchQuery ? "Nic nenalezeno" : "Zatím žádné předplatné"}
-              description={searchQuery ? "Zkus jiný hledaný výraz" : "Přidej první předplatné"}
+              title={searchQuery ? t('subs.emptySearch') : t('subs.emptyList')}
+              description={searchQuery ? t('subs.emptySearchDesc') : t('subs.emptyListDesc')}
             />
           ) : (
             filteredSubscriptions.map((sub) => (
@@ -217,15 +219,15 @@ export default function Subscriptions() {
       <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Smazat předplatné?</AlertDialogTitle>
+            <AlertDialogTitle>{t('subs.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Tuto akci nelze vrátit zpět. Předplatné bude trvale odstraněno.
+              {t('subs.deleteDesc')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Zrušit</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Smazat
+              {t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
