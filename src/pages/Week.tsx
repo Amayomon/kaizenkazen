@@ -11,8 +11,10 @@ import { useHabits } from '@/hooks/useHabits';
 import { formatWeekRange, getWeekStart, getWeekStartString } from '@/lib/dates';
 import { addWeeks, subWeeks } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function Week() {
+  const { t } = useLanguage();
   const [currentWeek, setCurrentWeek] = useState(new Date());
   const weekStart = getWeekStartString(currentWeek);
   const weekStartDate = getWeekStart(currentWeek);
@@ -50,7 +52,7 @@ export default function Week() {
       {/* Header with week navigation */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-foreground">Týdenní uzavření</h1>
+          <h1 className="text-xl font-bold text-foreground">{t('week.title')}</h1>
           <p className="text-sm text-muted-foreground">{formatWeekRange(currentWeek)}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -59,7 +61,7 @@ export default function Week() {
           </Button>
           {!isCurrentWeek && (
             <Button variant="outline" size="sm" onClick={goToCurrentWeek} className="h-8 text-xs">
-              Tento týden
+              {t('week.thisWeek')}
             </Button>
           )}
           <Button variant="outline" size="icon" onClick={goToNextWeek} className="h-8 w-8">
@@ -72,46 +74,46 @@ export default function Week() {
       {isCompleted && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/30 rounded-lg px-3 py-2">
           <Check size={16} className="text-primary" />
-          <span>Uzavření dokončeno</span>
+          <span>{t('week.completedBadge')}</span>
         </div>
       )}
 
       {/* A. Reflection Section */}
       <Card className="border-border/50">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-medium">Reflexe</CardTitle>
+          <CardTitle className="text-base font-medium">{t('week.reflection')}</CardTitle>
           <p className="text-xs text-muted-foreground mt-1">
-            Krátké zamyšlení nad uplynulým týdnem
+            {t('week.reflectionDesc')}
           </p>
         </CardHeader>
         <CardContent className="space-y-5">
           <WeeklyReflection
-            label="Co fungovalo?"
-            placeholder="Co ti tento týden šlo dobře..."
+            label={t('week.q.worked')}
+            placeholder={t('week.q.workedPh')}
             value={review?.what_worked ?? null}
             onChange={(value) => handleReflectionChange('what_worked', value)}
             disabled={isCompleted}
           />
           
           <WeeklyReflection
-            label="Co nefungovalo?"
-            placeholder="Co bylo obtížné nebo se nepodařilo..."
+            label={t('week.q.didntWork')}
+            placeholder={t('week.q.didntWorkPh')}
             value={review?.what_didnt_work ?? null}
             onChange={(value) => handleReflectionChange('what_didnt_work', value)}
             disabled={isCompleted}
           />
           
           <WeeklyReflection
-            label="Co změním příští týden?"
-            placeholder="Jaké malé úpravy zkusím..."
+            label={t('week.q.change')}
+            placeholder={t('week.q.changePh')}
             value={review?.what_to_change ?? null}
             onChange={(value) => handleReflectionChange('what_to_change', value)}
             disabled={isCompleted}
           />
 
           <WeeklyReflection
-            label="Co bych si o tom týdnu řekl, kdyby ho prožil někdo jiný?"
-            placeholder="Pohled zvenčí, bez emocí..."
+            label={t('week.q.outside')}
+            placeholder={t('week.q.outsidePh')}
             value={review?.outside_view ?? null}
             onChange={(value) => handleReflectionChange('outside_view', value)}
             disabled={isCompleted}
@@ -132,10 +134,10 @@ export default function Week() {
             disabled={completeReview.isPending}
           >
             <Check size={16} className="mr-2" />
-            Uzavřít týden
+            {t('week.close')}
           </Button>
           <p className="text-xs text-muted-foreground/60 text-center mt-2">
-            Uzavři tento týden a pokračuj dál
+            {t('week.closeHint')}
           </p>
         </div>
       )}
