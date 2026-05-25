@@ -86,25 +86,51 @@ export default function Settings() {
   return (
     <div className="space-y-6 fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Nastavení</h1>
-        <p className="text-muted-foreground">Správa návyků a úkolů</p>
+        <h1 className="text-2xl font-bold text-foreground">{t('settings.title')}</h1>
+        <p className="text-muted-foreground">{t('settings.subtitle')}</p>
       </div>
 
       {/* Account Info */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Účet</CardTitle>
+          <CardTitle className="text-lg">{t('settings.account')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium">{user?.email}</p>
-              <p className="text-sm text-muted-foreground">Přihlášen</p>
+              <p className="text-sm text-muted-foreground">{t('settings.signedIn')}</p>
             </div>
             <Button variant="outline" onClick={signOut} className="gap-2">
               <LogOut size={16} />
-              Odhlásit
+              {t('nav.signOut')}
             </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Language picker */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg">{t('settings.language.title')}</CardTitle>
+          <CardDescription>{t('settings.language.subtitle')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="inline-flex rounded-lg border border-border/50 p-1 bg-muted/30">
+            {LANGUAGES.map(({ code, label }) => (
+              <button
+                key={code}
+                onClick={() => setLanguage(code as Language)}
+                className={cn(
+                  'px-4 py-1.5 text-sm rounded-md transition-colors',
+                  language === code
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </CardContent>
       </Card>
@@ -112,8 +138,8 @@ export default function Settings() {
       {/* Annual Compass */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Roční kompas</CardTitle>
-          <CardDescription>Identitní směr – kým se stávám</CardDescription>
+          <CardTitle className="text-lg">{t('settings.annualCompass.title')}</CardTitle>
+          <CardDescription>{t('settings.annualCompass.subtitle')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Input
@@ -130,7 +156,7 @@ export default function Settings() {
               if (compassDebounceRef.current) clearTimeout(compassDebounceRef.current);
               saveCompass.mutate(localCompass);
             }}
-            placeholder="Kam směřuji tento rok?"
+            placeholder={t('settings.annualCompass.placeholder')}
             maxLength={200}
             className="bg-transparent border-0 border-b border-border/30 rounded-none px-0 h-8 text-sm placeholder:text-muted-foreground/30 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary/30 transition-colors"
           />
@@ -139,8 +165,8 @@ export default function Settings() {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Směr měsíce</CardTitle>
-          <CardDescription>{getMonthName(currentMonth - 1)} – na co se tento měsíc soustředím</CardDescription>
+          <CardTitle className="text-lg">{t('settings.monthly.title')}</CardTitle>
+          <CardDescription>{t('settings.monthly.subtitle', { month: getMonthName(currentMonth - 1) })}</CardDescription>
         </CardHeader>
         <CardContent>
           <Input
@@ -157,7 +183,7 @@ export default function Settings() {
               if (monthlyDebounceRef.current) clearTimeout(monthlyDebounceRef.current);
               saveFocus.mutate(localMonthly);
             }}
-            placeholder="Jeden směr pro tento měsíc..."
+            placeholder={t('settings.monthly.placeholder')}
             maxLength={200}
             className="bg-transparent border-0 border-b border-border/30 rounded-none px-0 h-8 text-sm placeholder:text-muted-foreground/30 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary/30 transition-colors"
           />
@@ -167,13 +193,13 @@ export default function Settings() {
       {/* Manage Habits */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Správa návyků</CardTitle>
-          <CardDescription>Uprav nebo odstraň své návyky</CardDescription>
+          <CardTitle className="text-lg">{t('settings.habits.title')}</CardTitle>
+          <CardDescription>{t('settings.habits.subtitle')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
           {activeHabits.length === 0 && !isAddingHabit ? (
             <p className="text-sm text-muted-foreground py-4 text-center">
-              Zatím žádné návyky. Přidej první níže.
+              {t('settings.habits.empty')}
             </p>
           ) : (
             activeHabits.map(habit => (
@@ -194,7 +220,7 @@ export default function Settings() {
                 ) : (
                   <>
                     <span className="flex-1 font-medium">{habit.name}</span>
-                    <Button size="icon" variant="ghost" onClick={() => setDetailHabitId(habit.id)} title="Záznam">
+                    <Button size="icon" variant="ghost" onClick={() => setDetailHabitId(habit.id)} title={t('settings.habits.calendar')}>
                       <Calendar size={16} className="text-muted-foreground/60" />
                     </Button>
                     <Button size="icon" variant="ghost" onClick={() => startEditing(habit.id, habit.name)}>
@@ -212,7 +238,7 @@ export default function Settings() {
           {isAddingHabit ? (
             <div className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card">
               <span className="text-lg">✅</span>
-              <Input value={newHabitName} onChange={e => setNewHabitName(e.target.value)} placeholder="Název návyku" maxLength={50} className="flex-1" autoFocus onKeyDown={e => {
+              <Input value={newHabitName} onChange={e => setNewHabitName(e.target.value)} placeholder={t('settings.habits.placeholder')} maxLength={50} className="flex-1" autoFocus onKeyDown={e => {
                 if (e.key === 'Enter') handleAddHabit();
                 if (e.key === 'Escape') cancelAddingHabit();
               }} onBlur={() => {
@@ -228,11 +254,11 @@ export default function Settings() {
           ) : canAddHabit ? (
             <button onClick={() => setIsAddingHabit(true)} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors pt-1">
               <Plus size={14} />
-              <span>Přidat další návyk</span>
+              <span>{t('settings.habits.add')}</span>
             </button>
           ) : (
             <p className="text-xs text-muted-foreground pt-1">
-              Maximální počet návyků ({maxHabits}) byl dosažen.
+              {t('settings.habits.maxReached', { max: maxHabits })}
             </p>
           )}
 
@@ -254,13 +280,13 @@ export default function Settings() {
       {/* Manage Daily Goals */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Správa denních úkolů</CardTitle>
-          <CardDescription>Uprav nebo odstraň své denní úkoly</CardDescription>
+          <CardTitle className="text-lg">{t('settings.goals.title')}</CardTitle>
+          <CardDescription>{t('settings.goals.subtitle')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
           {activeGoals.length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">
-              Zatím žádné denní úkoly. Přidej je na stránce Dnes.
+              {t('settings.goals.empty')}
             </p>
           ) : (
             activeGoals.map(goal => (
@@ -298,19 +324,19 @@ export default function Settings() {
       {/* Preferences */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Předvolby</CardTitle>
+          <CardTitle className="text-lg">{t('settings.prefs.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium">Časové pásmo</p>
-              <p className="text-sm text-muted-foreground">Europe/Prague (CET)</p>
+              <p className="font-medium">{t('settings.prefs.timezone')}</p>
+              <p className="text-sm text-muted-foreground">{t('settings.prefs.timezoneValue')}</p>
             </div>
           </div>
           <div className="flex items-center justify-between mt-4">
             <div>
-              <p className="font-medium">Týden začíná</p>
-              <p className="text-sm text-muted-foreground">Pondělí</p>
+              <p className="font-medium">{t('settings.prefs.weekStart')}</p>
+              <p className="text-sm text-muted-foreground">{t('settings.prefs.weekStartValue')}</p>
             </div>
           </div>
         </CardContent>

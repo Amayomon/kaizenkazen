@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { format } from 'date-fns';
-import { cs } from 'date-fns/locale';
 import { Plus, Trash2, Search } from 'lucide-react';
 import { useSTOA, STOATag } from '@/hooks/useSTOA';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { formatLocaleDate } from '@/lib/dates';
+import { useLanguage } from '@/i18n/LanguageContext';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,23 +18,24 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-const TAG_LABELS: Record<STOATag, string> = {
-  thought: 'myšlenka',
-  quote: 'citát',
-  question: 'otázka',
-};
-
 type FilterValue = 'all' | STOATag;
 
-const FILTERS: { value: FilterValue; label: string }[] = [
-  { value: 'all', label: 'Vše' },
-  { value: 'quote', label: 'Citáty' },
-  { value: 'thought', label: 'Myšlenky' },
-  { value: 'question', label: 'Otázky' },
-];
-
 export default function STOA() {
+  const { t } = useLanguage();
   const { entries, isLoading, createEntry, updateEntry, deleteEntry } = useSTOA();
+
+  const TAG_LABELS: Record<STOATag, string> = {
+    thought: t('stoa.tag.thought'),
+    quote: t('stoa.tag.quote'),
+    question: t('stoa.tag.question'),
+  };
+
+  const FILTERS: { value: FilterValue; label: string }[] = [
+    { value: 'all', label: t('stoa.filter.all') },
+    { value: 'quote', label: t('stoa.filter.quotes') },
+    { value: 'thought', label: t('stoa.filter.thoughts') },
+    { value: 'question', label: t('stoa.filter.questions') },
+  ];
 
   // Search + filter
   const [search, setSearch] = useState('');
@@ -66,7 +67,7 @@ export default function STOA() {
         tagLabel.toLowerCase().includes(q)
       );
     });
-  }, [entries, search, filter]);
+  }, [entries, search, filter, TAG_LABELS]);
 
   const resetCreate = () => {
     setCreatingTag(null);
@@ -112,7 +113,7 @@ export default function STOA() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Načítání...</p>
+        <p className="text-muted-foreground">{t('common.loading')}</p>
       </div>
     );
   }
@@ -124,9 +125,9 @@ export default function STOA() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-light text-foreground tracking-wide">STOA</h1>
+          <h1 className="text-2xl font-light text-foreground tracking-wide">{t('stoa.title')}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Místo pro myšlenky, které stojí za to si zapamatovat
+            {t('stoa.subtitle')}
           </p>
         </div>
 
@@ -138,7 +139,7 @@ export default function STOA() {
             className="text-muted-foreground hover:text-foreground"
           >
             <Plus size={18} className="mr-1" />
-            Nový zápis
+            {t('stoa.new')}
           </Button>
         )}
       </div>
@@ -152,7 +153,7 @@ export default function STOA() {
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Hledat v zápisech..."
+          placeholder={t('stoa.search')}
           className="pl-9 bg-transparent border-border/30 focus-visible:border-border h-9"
         />
       </div>
@@ -181,24 +182,24 @@ export default function STOA() {
       {/* Type picker — step 1 of new entry */}
       {showTypePicker && (
         <div className="py-5 border-y border-border/30 space-y-3">
-          <p className="text-xs text-muted-foreground/70">Co chceš zapsat?</p>
+          <p className="text-xs text-muted-foreground/70">{t('stoa.chooseType')}</p>
           <div className="flex flex-wrap gap-2">
-            {(Object.keys(TAG_LABELS) as STOATag[]).map((t) => (
+            {(Object.keys(TAG_LABELS) as STOATag[]).map((tg) => (
               <Button
-                key={t}
+                key={tg}
                 variant="outline"
                 size="sm"
                 className="border-border/40 hover:border-primary/50 hover:text-primary"
                 onClick={() => {
-                  setCreatingTag(t);
+                  setCreatingTag(tg);
                   setShowTypePicker(false);
                 }}
               >
-                {TAG_LABELS[t]}
+                {TAG_LABELS[tg]}
               </Button>
             ))}
             <Button variant="ghost" size="sm" onClick={resetCreate}>
-              Zrušit
+              {t('common.cancel')}
             </Button>
           </div>
         </div>
@@ -217,10 +218,10 @@ export default function STOA() {
             onChange={(e) => setNewContent(e.target.value)}
             placeholder={
               creatingTag === 'quote'
-                ? 'Citát...'
+                ? t('stoa.placeholder.quote')
                 : creatingTag === 'question'
-                ? 'Otázka, ke které se chceš vracet...'
-                : 'Zapiš si myšlenku...'
+                ? t('stoa.placeholder.question')
+                : t('stoa.placeholder.thought')
             }
             className="min-h-[120px] bg-transparent border-border/30 focus:border-border resize-none"
             autoFocus
@@ -229,21 +230,21 @@ export default function STOA() {
             <Input
               value={newAuthor}
               onChange={(e) => setNewAuthor(e.target.value)}
-              placeholder="Autor (volitelné)"
+              placeholder={t('stoa.authorPlaceholder')}
               className="bg-transparent border-border/30 focus:border-border"
             />
           )}
 
           <div className="flex items-center justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={resetCreate}>
-              Zrušit
+              {t('common.cancel')}
             </Button>
             <Button
               size="sm"
               onClick={handleCreate}
               disabled={!newContent.trim() || createEntry.isPending}
             >
-              Uložit
+              {t('common.save')}
             </Button>
           </div>
         </div>
@@ -253,11 +254,11 @@ export default function STOA() {
       <div className="space-y-1">
         {entries.length === 0 && !isCreating ? (
           <div className="text-center py-16">
-            <p className="text-muted-foreground/60 italic">Zatím žádné zápisky</p>
+            <p className="text-muted-foreground/60 italic">{t('stoa.empty')}</p>
           </div>
         ) : filteredEntries.length === 0 ? (
           <p className="text-center text-sm text-muted-foreground/55 italic py-10">
-            Žádný záznam neodpovídá hledání.
+            {t('stoa.noMatch')}
           </p>
         ) : (
           filteredEntries.map((entry) => (
@@ -268,12 +269,12 @@ export default function STOA() {
               {editingId === entry.id ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    {(Object.keys(TAG_LABELS) as STOATag[]).map((t) => {
-                      const active = editTag === t;
+                    {(Object.keys(TAG_LABELS) as STOATag[]).map((tg) => {
+                      const active = editTag === tg;
                       return (
                         <button
-                          key={t}
-                          onClick={() => setEditTag(t)}
+                          key={tg}
+                          onClick={() => setEditTag(tg)}
                           className={cn(
                             'text-[11px] px-2.5 py-0.5 rounded-full transition-colors',
                             active
@@ -281,7 +282,7 @@ export default function STOA() {
                               : 'text-muted-foreground/60 hover:text-foreground hover:bg-muted/40',
                           )}
                         >
-                          {TAG_LABELS[t]}
+                          {TAG_LABELS[tg]}
                         </button>
                       );
                     })}
@@ -296,20 +297,20 @@ export default function STOA() {
                     <Input
                       value={editAuthor}
                       onChange={(e) => setEditAuthor(e.target.value)}
-                      placeholder="Autor (volitelné)"
+                      placeholder={t('stoa.authorPlaceholder')}
                       className="bg-transparent border-border/30 focus:border-border"
                     />
                   )}
                   <div className="flex items-center justify-end gap-2">
                     <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>
-                      Zrušit
+                      {t('common.cancel')}
                     </Button>
                     <Button
                       size="sm"
                       onClick={() => handleUpdate(entry.id)}
                       disabled={!editContent.trim() || updateEntry.isPending}
                     >
-                      Uložit
+                      {t('common.save')}
                     </Button>
                   </div>
                 </div>
@@ -333,7 +334,7 @@ export default function STOA() {
 
                       <div className="flex items-center gap-2.5 mt-2.5 pl-3">
                         <span className="text-[10px] text-muted-foreground/40">
-                          {format(new Date(entry.created_at), 'd. MMMM yyyy', { locale: cs })}
+                          {formatLocaleDate(new Date(entry.created_at), { day: 'numeric', month: 'long', year: 'numeric' })}
                         </span>
                         {entry.tag && (
                           <span className="inline-flex items-center rounded-full bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground/65 lowercase tracking-wide">
@@ -366,12 +367,12 @@ export default function STOA() {
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Smazat zápis?</AlertDialogTitle>
-            <AlertDialogDescription>Tuto akci nelze vrátit zpět.</AlertDialogDescription>
+            <AlertDialogTitle>{t('stoa.deleteTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('stoa.deleteDesc')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Zrušit</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Smazat</AlertDialogAction>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>{t('common.delete')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

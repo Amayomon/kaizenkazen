@@ -7,11 +7,7 @@ import { Label } from '@/components/ui/label';
 import ForgotPasswordModal from '@/components/ForgotPasswordModal';
 import { toast } from 'sonner';
 import { z } from 'zod';
-
-const authSchema = z.object({
-  email: z.string().email('Zadejte platný e-mail'),
-  password: z.string().min(6, 'Heslo musí mít alespoň 6 znaků'),
-});
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const STOIC_QUOTES: { text: string; author: string }[] = [
   { text: 'Ztráty jsou jen zdánlivé. Vrací se, odkud přišly.', author: 'Marcus Aurelius' },
@@ -33,12 +29,17 @@ function getDayOfYear(d: Date): number {
 }
 
 export default function Auth() {
+  const { t } = useLanguage();
   const { user, loading, signIn, signUp } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const authSchema = z.object({
+    email: z.string().email(t('auth.invalidEmail')),
+    password: z.string().min(6, t('auth.passwordTooShort')),
+  });
 
   const quote = useMemo(() => {
     const idx = getDayOfYear(new Date()) % STOIC_QUOTES.length;
@@ -48,7 +49,7 @@ export default function Auth() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Načítání…</div>
+        <div className="animate-pulse text-muted-foreground">{t('common.loading')}</div>
       </div>
     );
   }
@@ -67,7 +68,7 @@ export default function Auth() {
         const { error } = await signIn(email, password);
         if (error) {
           if (error.message.includes('Invalid login credentials')) {
-            toast.error('Nesprávný e-mail nebo heslo');
+            toast.error(t('auth.invalidCredentials'));
           } else {
             toast.error(error.message);
           }
@@ -76,12 +77,12 @@ export default function Auth() {
         const { error } = await signUp(email, password);
         if (error) {
           if (error.message.includes('already registered')) {
-            toast.error('Tento e-mail je již zaregistrován. Zkuste se přihlásit.');
+            toast.error(t('auth.alreadyRegistered'));
           } else {
             toast.error(error.message);
           }
         } else {
-          toast.success('Účet vytvořen. Jste přihlášeni.');
+          toast.success(t('auth.accountCreated'));
         }
       }
     } finally {
@@ -99,13 +100,13 @@ export default function Auth() {
       <div className="w-full max-w-md animate-scale-in">
         <div className="text-center" style={{ marginBottom: '3rem' }}>
           <h1 className="text-foreground font-medium text-4xl font-sans tracking-[0.25em]">
-            K A I Z E Ň
+            {t('auth.brand')}
           </h1>
           <p
             className="text-muted-foreground mt-3 lowercase"
             style={{ fontSize: '11px', letterSpacing: '2px' }}
           >
-            — zlepšuj se každý den —
+            {t('auth.tagline')}
           </p>
         </div>
 
@@ -145,11 +146,11 @@ export default function Auth() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="auth-email">E-mail</Label>
+              <Label htmlFor="auth-email">{t('auth.email')}</Label>
               <Input
                 id="auth-email"
                 type="email"
-                placeholder="vy@example.com"
+                placeholder={t('auth.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -157,11 +158,11 @@ export default function Auth() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="auth-password">Heslo</Label>
+              <Label htmlFor="auth-password">{t('auth.password')}</Label>
               <Input
                 id="auth-password"
                 type="password"
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -174,7 +175,7 @@ export default function Auth() {
                   onClick={() => setForgotOpen(true)}
                   className="text-[11px] text-muted-foreground/50 hover:text-muted-foreground/80 transition-colors cursor-pointer bg-transparent border-none p-0 text-left"
                 >
-                  Zapomněli jste heslo?
+                  {t('auth.forgot')}
                 </button>
               )}
             </div>
@@ -193,34 +194,34 @@ export default function Auth() {
             >
               {isSubmitting
                 ? mode === 'signin'
-                  ? 'Přihlašování…'
-                  : 'Vytváření účtu…'
+                  ? t('auth.signingIn')
+                  : t('auth.signingUp')
                 : mode === 'signin'
-                ? 'Přihlásit se'
-                : 'Zaregistrovat se'}
+                ? t('auth.signIn')
+                : t('auth.signUp')}
             </button>
 
             <p className="text-center text-xs text-muted-foreground pt-2">
               {mode === 'signin' ? (
                 <>
-                  Nemáte účet?{' '}
+                  {t('auth.noAccount')}{' '}
                   <button
                     type="button"
                     onClick={() => setMode('signup')}
                     className="underline-offset-2 hover:underline text-foreground/70"
                   >
-                    Zaregistrujte se
+                    {t('auth.signUpCta')}
                   </button>
                 </>
               ) : (
                 <>
-                  Máte účet?{' '}
+                  {t('auth.haveAccount')}{' '}
                   <button
                     type="button"
                     onClick={() => setMode('signin')}
                     className="underline-offset-2 hover:underline text-foreground/70"
                   >
-                    Přihlaste se
+                    {t('auth.signInCta')}
                   </button>
                 </>
               )}

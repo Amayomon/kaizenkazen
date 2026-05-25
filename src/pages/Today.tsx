@@ -12,11 +12,13 @@ import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { getTodayDateString, formatFullDate, getToday } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useState } from 'react';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function Today() {
   const today = getTodayDateString();
   const [isFocusMode, setIsFocusMode] = useState(false);
   const { focus } = usePrimaryFocus();
+  const { t } = useLanguage();
   const {
     activeHabits,
     isLoading: habitsLoading,
@@ -91,7 +93,7 @@ export default function Today() {
 
       {/* Quiet motivational reminder */}
       <p className="text-center text-xs text-muted-foreground/50 font-light pt-4">
-        Minulost je mrtvá, jednej nyní.
+        {t('today.minimalist')}
       </p>
     </div>
   );

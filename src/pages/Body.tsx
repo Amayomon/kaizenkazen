@@ -7,8 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Plus, Pencil, X, ChevronDown, ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import MilestonesSection from '@/components/MilestonesSection';
-
-const QUOTE = 'Je hanba pro člověka zestárnout, aniž by viděl krásu a sílu, jíž je jeho tělo schopno.';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 function RoutineAccordionItem({
   routine,
@@ -21,6 +20,7 @@ function RoutineAccordionItem({
   onToggle: () => void;
   onStartEdit: () => void;
 }) {
+  const { t } = useLanguage();
   const longPressHandlers = useLongPress({ onLongPress: onStartEdit, duration: 700 });
 
   return (
@@ -46,7 +46,7 @@ function RoutineAccordionItem({
             )}
           >
             <Pencil size={11} />
-            Upravit
+            {t('common.edit')}
           </span>
           <ChevronDown
             size={14}
@@ -75,7 +75,7 @@ function RoutineAccordionItem({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground/40">Žádné cviky</p>
+            <p className="text-sm text-muted-foreground/40">{t('body.noExercises')}</p>
           )}
         </div>
       </div>
@@ -94,6 +94,7 @@ function RoutineForm({
   onCancel: () => void;
   onDelete?: () => void;
 }) {
+  const { t } = useLanguage();
   const [title, setTitle] = useState(initial?.title ?? '');
   const [exercisesText, setExercisesText] = useState(initial?.exercises.join('\n') ?? '');
 
@@ -108,19 +109,19 @@ function RoutineForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="text-xs text-muted-foreground mb-1 block">Název rutiny</label>
-        <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Např. Ranní rozcvička" maxLength={80} />
+        <label className="text-xs text-muted-foreground mb-1 block">{t('body.routineName')}</label>
+        <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('body.routineNamePh')} maxLength={80} />
       </div>
       <div>
-        <label className="text-xs text-muted-foreground mb-1 block">Cviky (každý na nový řádek)</label>
-        <Textarea value={exercisesText} onChange={(e) => setExercisesText(e.target.value)} placeholder={"Kliky\nDřepy\nPlank"} rows={6} className="resize-none" />
+        <label className="text-xs text-muted-foreground mb-1 block">{t('body.exercises')}</label>
+        <Textarea value={exercisesText} onChange={(e) => setExercisesText(e.target.value)} placeholder={t('body.exercisesPh')} rows={6} className="resize-none" />
       </div>
       <div className="flex items-center gap-2">
-        <Button type="submit" size="sm" disabled={!title.trim()}>Uložit</Button>
-        <Button type="button" size="sm" variant="ghost" onClick={onCancel}>Zrušit</Button>
+        <Button type="submit" size="sm" disabled={!title.trim()}>{t('common.save')}</Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onCancel}>{t('common.cancel')}</Button>
         {onDelete && (
           <Button type="button" size="sm" variant="ghost" onClick={onDelete} className="ml-auto text-destructive hover:text-destructive">
-            <X size={14} /> Smazat
+            <X size={14} /> {t('common.delete')}
           </Button>
         )}
       </div>
@@ -131,6 +132,7 @@ function RoutineForm({
 type View = { kind: 'list' } | { kind: 'edit'; id: string } | { kind: 'create' };
 
 export default function Body() {
+  const { t } = useLanguage();
   const { routines, isLoading, createRoutine, updateRoutine, deleteRoutine } = useBody();
   const [view, setView] = useState<View>({ kind: 'list' });
   const [openId, setOpenId] = useState<string | null>(null);
@@ -144,17 +146,17 @@ export default function Body() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="py-4 md:py-6">
-        <p className="text-xs md:text-[11px] italic text-muted-foreground/50 text-center leading-relaxed px-4 md:whitespace-nowrap">{QUOTE}</p>
+        <p className="text-xs md:text-[11px] italic text-muted-foreground/50 text-center leading-relaxed px-4 md:whitespace-nowrap">{t('body.quote')}</p>
       </div>
 
       {view.kind === 'list' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-start">
           <div className="space-y-3">
-            <h2 className="text-xs uppercase tracking-wider text-muted-foreground/50 font-medium">Rutiny</h2>
+            <h2 className="text-xs uppercase tracking-wider text-muted-foreground/50 font-medium">{t('body.routines')}</h2>
             {isLoading ? (
-              <p className="text-sm text-muted-foreground text-center py-8">Načítání…</p>
+              <p className="text-sm text-muted-foreground text-center py-8">{t('common.loading')}</p>
             ) : routines.length === 0 ? (
-              <p className="text-sm text-muted-foreground/50 text-center py-8">Zatím žádné rutiny</p>
+              <p className="text-sm text-muted-foreground/50 text-center py-8">{t('body.noRoutines')}</p>
             ) : (
               <div className="rounded-lg border border-border/30 bg-card/30 overflow-hidden">
                 {routines.map((r) => (
@@ -176,7 +178,7 @@ export default function Body() {
               className="w-full justify-start text-muted-foreground hover:text-foreground gap-2 mt-1"
             >
               <Plus size={16} />
-              Přidat rutinu
+              {t('body.addRoutine')}
             </Button>
           </div>
 
@@ -187,7 +189,7 @@ export default function Body() {
       {view.kind === 'edit' && editRoutine && (
         <div className="max-w-xl mx-auto space-y-4">
           <button onClick={() => setView({ kind: 'list' })} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <ChevronLeft size={16} /> Zpět
+            <ChevronLeft size={16} /> {t('common.back')}
           </button>
           <RoutineForm
             initial={{ title: editRoutine.title, exercises: editRoutine.exercises.map((e) => e.name) }}
@@ -205,7 +207,7 @@ export default function Body() {
       {view.kind === 'create' && (
         <div className="max-w-xl mx-auto space-y-4">
           <button onClick={() => setView({ kind: 'list' })} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-            <ChevronLeft size={16} /> Zpět
+            <ChevronLeft size={16} /> {t('common.back')}
           </button>
           <RoutineForm
             onSave={(title, exercises) => {
