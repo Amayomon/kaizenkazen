@@ -6,11 +6,12 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { z } from 'zod';
-
-const passwordSchema = z.string().min(6, 'Heslo musí mít alespoň 6 znaků');
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function ResetPassword() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
+  const passwordSchema = z.string().min(6, t('auth.passwordTooShort'));
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isValidSession, setIsValidSession] = useState(false);
@@ -37,7 +38,7 @@ export default function ResetPassword() {
       if (error) {
         toast.error(error.message);
       } else {
-        toast.success('Heslo bylo úspěšně změněno.');
+        toast.success(t('reset.success'));
         navigate('/auth');
       }
     } finally {
@@ -48,7 +49,7 @@ export default function ResetPassword() {
   if (checking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-warm">
-        <p className="text-muted-foreground animate-pulse">Ověřování…</p>
+        <p className="text-muted-foreground animate-pulse">{t('common.checking')}</p>
       </div>
     );
   }
@@ -58,14 +59,14 @@ export default function ResetPassword() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-warm p-4">
         <Card className="w-full max-w-md shadow-medium border-border/30">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-lg font-medium">Neplatný odkaz</CardTitle>
+            <CardTitle className="text-lg font-medium">{t('reset.invalidLinkTitle')}</CardTitle>
             <CardDescription className="text-sm text-muted-foreground leading-relaxed">
-              Odkaz pro obnovu hesla je neplatný nebo vypršel.
+              {t('reset.invalidLinkDescription')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={() => navigate('/auth')} variant="ghost" className="w-full text-muted-foreground hover:text-foreground">
-              Zpět na přihlášení
+              {t('reset.backToSignIn')}
             </Button>
           </CardContent>
         </Card>
@@ -77,15 +78,15 @@ export default function ResetPassword() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-warm p-4">
       <Card className="w-full max-w-md shadow-medium border-border/30">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-lg font-medium">Nastavit nové heslo</CardTitle>
+          <CardTitle className="text-lg font-medium">{t('reset.title')}</CardTitle>
           <CardDescription className="text-sm text-muted-foreground leading-relaxed">
-            Zadejte nové heslo pro svůj účet.
+            {t('reset.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-xs text-muted-foreground">Nové heslo</label>
+              <label className="text-xs text-muted-foreground">{t('reset.newPassword')}</label>
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -95,10 +96,10 @@ export default function ResetPassword() {
                 required
                 autoFocus
               />
-              <p className="text-xs text-muted-foreground/60">Minimálně 6 znaků</p>
+              <p className="text-xs text-muted-foreground/60">{t('reset.minChars')}</p>
             </div>
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? 'Ukládání…' : 'Uložit heslo'}
+              {isSubmitting ? t('common.saving') : t('reset.submit')}
             </Button>
           </form>
         </CardContent>
