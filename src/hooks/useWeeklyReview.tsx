@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
 import { getWeekStartString } from '@/lib/dates';
+import { tt } from '@/i18n/runtime';
 
 export interface WeeklyReview {
   id: string;
@@ -91,7 +92,7 @@ export function useWeeklyReview(weekStart?: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['weekly_review'] });
-      toast.success('Týdenní reflexe dokončena');
+      toast.success(tt('week.completed'));
     },
     onError: (error: Error) => {
       toast.error(error.message);

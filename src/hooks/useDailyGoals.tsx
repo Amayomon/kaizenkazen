@@ -4,6 +4,7 @@ import { useAuth } from './useAuth';
 import { toast } from 'sonner';
 import { getTodayDateString } from '@/lib/dates';
 import { format, subDays } from 'date-fns';
+import { tt } from '@/i18n/runtime';
 
 export interface DailyGoal {
   id: string;
@@ -85,7 +86,7 @@ export function useDailyGoals(dateOverride?: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['daily_goals'] });
-      toast.success('Daily goal created!');
+      toast.success(tt('daily.created'));
     },
     onError: (error: Error) => {
       toast.error(error.message);
@@ -121,7 +122,7 @@ export function useDailyGoals(dateOverride?: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['daily_goals'] });
       queryClient.invalidateQueries({ queryKey: ['daily_goal_logs'] });
-      toast.success('Daily goal deleted');
+      toast.success(tt('daily.deleted'));
     },
   });
 
