@@ -20,6 +20,18 @@ export function getMonthName(monthIndex0: number, localeOverride?: string): stri
   return new Intl.DateTimeFormat(localeOverride || currentLocale(), { month: 'long' }).format(d);
 }
 
+// Returns the 7 short weekday labels starting from Monday, in the current locale.
+export function getShortWeekdayLabels(localeOverride?: string): string[] {
+  // Jan 1, 2024 is a Monday.
+  const monday = new Date(2024, 0, 1);
+  const fmt = new Intl.DateTimeFormat(localeOverride || currentLocale(), { weekday: 'short' });
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return fmt.format(d);
+  });
+}
+
 // Timezone: Europe/Prague (CET/CEST)
 // Week starts on Monday
 
