@@ -1073,6 +1073,7 @@ const ja: Record<TranslationKey, string> = {
   'intention.placeholder': '今日、何が一番大切ですか？',
 
   'err.notAuth': 'ログインしていません',
+  'err.generic': '問題が発生しました。',
 };
 
 export const translations: Record<Language, Record<TranslationKey, string>> = {
