@@ -383,6 +383,7 @@ const cs = {
 
   // Errors generic
   'err.notAuth': 'Nejste přihlášeni',
+  'err.generic': 'Něco se nepovedlo.',
 } as const;
 
 export type TranslationKey = keyof typeof cs;
@@ -728,6 +729,7 @@ const en: Record<TranslationKey, string> = {
   'intention.placeholder': 'What matters most today?',
 
   'err.notAuth': 'Not authenticated',
+  'err.generic': 'Something went wrong.',
 };
 
 const ja: Record<TranslationKey, string> = {
