@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getWeekDays, getWeekStart, dateToString, formatWeekRange } from '@/lib/dates';
 import { subWeeks } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface WeekHistoryProps {
   currentWeekStart: string;
@@ -19,6 +20,7 @@ interface WeekEntry {
 
 export function WeekHistory({ currentWeekStart, onSelectWeek }: WeekHistoryProps) {
   const { activeHabits, isHabitCompleted } = useHabits();
+  const { t } = useLanguage();
 
   const weeks = useMemo((): WeekEntry[] => {
     const now = new Date();
@@ -65,7 +67,7 @@ export function WeekHistory({ currentWeekStart, onSelectWeek }: WeekHistoryProps
   return (
     <Card className="border-border/50">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base font-medium">Historie týdnů</CardTitle>
+        <CardTitle className="text-base font-medium">{t('history.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-1">
         {weeks.map(week => {

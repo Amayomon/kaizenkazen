@@ -2,14 +2,15 @@ import { useState, useEffect, useRef } from 'react';
 import { useDailyIntention } from '@/hooks/useDailyIntention';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export function DailyIntention() {
   const { intention, isLoading, saveIntention } = useDailyIntention();
   const [localValue, setLocalValue] = useState(intention);
   const [isFocused, setIsFocused] = useState(false);
   const debounceRef = useRef<NodeJS.Timeout>();
+  const { t } = useLanguage();
 
-  // Sync local value when intention loads
   useEffect(() => {
     if (!isLoading) {
       setLocalValue(intention);
@@ -18,11 +19,7 @@ export function DailyIntention() {
 
   const handleChange = (value: string) => {
     setLocalValue(value);
-    
-    // Debounce save
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       saveIntention.mutate(value);
     }, 500);
@@ -30,17 +27,14 @@ export function DailyIntention() {
 
   const handleBlur = () => {
     setIsFocused(false);
-    // Save immediately on blur
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     saveIntention.mutate(localValue);
   };
 
   return (
     <div className="space-y-1.5">
       <label className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-wider">
-        Dnešní záměr
+        {t('intention.label')}
       </label>
       <Input
         type="text"
@@ -48,7 +42,7 @@ export function DailyIntention() {
         onChange={(e) => handleChange(e.target.value)}
         onFocus={() => setIsFocused(true)}
         onBlur={handleBlur}
-        placeholder="Co je dnes nejdůležitější?"
+        placeholder={t('intention.placeholder')}
         maxLength={120}
         className={cn(
           'bg-transparent border-0 border-b border-border/30 rounded-none px-0 h-7',

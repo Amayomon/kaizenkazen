@@ -1,45 +1,27 @@
 import { useMemo } from 'react';
 import { useHabits } from '@/hooks/useHabits';
-import { getWeekDays, dateToString } from '@/lib/dates';
+import { getWeekDays, dateToString, formatLocaleDate } from '@/lib/dates';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface WeeklySummaryProps {
   weekStart: Date;
 }
 
-const DAY_NAMES_CS: Record<string, string> = {
-  Monday: 'pondělí',
-  Tuesday: 'úterý',
-  Wednesday: 'středa',
-  Thursday: 'čtvrtek',
-  Friday: 'pátek',
-  Saturday: 'sobota',
-  Sunday: 'neděle',
-};
-
-const DAY_ACCUSATIVE_CS: Record<string, string> = {
-  Monday: 'pondělí',
-  Tuesday: 'úterý',
-  Wednesday: 'středu',
-  Thursday: 'čtvrtek',
-  Friday: 'pátek',
-  Saturday: 'sobotu',
-  Sunday: 'neděli',
-};
-
 export function WeeklySummary({ weekStart }: WeeklySummaryProps) {
   const { activeHabits, isHabitCompleted } = useHabits();
   const weekDays = getWeekDays(weekStart);
+  const { t } = useLanguage();
 
   const summary = useMemo(() => {
     let totalCompleted = 0;
     const totalPossible = activeHabits.length * 7;
-    const dayCompletions: Record<string, number> = {};
+    const dayCompletions: Record<string, { date: Date; count: number }> = {};
 
     weekDays.forEach((day) => {
       const dateStr = dateToString(day);
-      const dayKey = format(day, 'EEEE'); // English day name
+      const dayKey = format(day, 'EEEE');
       let dayCount = 0;
 
       activeHabits.forEach((habit) => {
@@ -49,34 +31,27 @@ export function WeeklySummary({ weekStart }: WeeklySummaryProps) {
         }
       });
 
-      dayCompletions[dayKey] = dayCount;
+      dayCompletions[dayKey] = { date: day, count: dayCount };
     });
 
-    // Find most skipped day (lowest completion count)
-    let mostSkippedDay: string | null = null;
+    let mostSkippedDay: Date | null = null;
     let minCompletions = Infinity;
-    Object.entries(dayCompletions).forEach(([day, count]) => {
+    Object.values(dayCompletions).forEach(({ date, count }) => {
       if (count < minCompletions) {
         minCompletions = count;
-        mostSkippedDay = day;
+        mostSkippedDay = date;
       }
     });
 
-    // Find strongest day
-    let strongestDay: string | null = null;
     let maxCompletions = -1;
-    Object.entries(dayCompletions).forEach(([day, count]) => {
-      if (count > maxCompletions) {
-        maxCompletions = count;
-        strongestDay = day;
-      }
+    Object.values(dayCompletions).forEach(({ count }) => {
+      if (count > maxCompletions) maxCompletions = count;
     });
 
     return {
       totalCompleted,
       totalPossible,
       mostSkippedDay,
-      strongestDay,
       allSame: minCompletions === maxCompletions,
     };
   }, [activeHabits, weekDays, isHabitCompleted]);
@@ -85,55 +60,53 @@ export function WeeklySummary({ weekStart }: WeeklySummaryProps) {
     return (
       <Card className="border-border/50">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-medium">Souhrn týdne</CardTitle>
+          <CardTitle className="text-base font-medium">{t('summary.title')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">Žádné návyky k zobrazení.</p>
+          <p className="text-sm text-muted-foreground">{t('summary.noHabits')}</p>
         </CardContent>
       </Card>
     );
   }
 
-  const skippedNom = summary.mostSkippedDay ? DAY_NAMES_CS[summary.mostSkippedDay] : null;
-  const skippedAcc = summary.mostSkippedDay ? DAY_ACCUSATIVE_CS[summary.mostSkippedDay] : null;
+  const skippedLabel = summary.mostSkippedDay
+    ? formatLocaleDate(summary.mostSkippedDay, { weekday: 'long' })
+    : null;
 
   return (
     <Card className="border-border/50">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base font-medium">Souhrn týdne</CardTitle>
+        <CardTitle className="text-base font-medium">{t('summary.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Pattern observation */}
         <div className="space-y-1">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground/60">Vzorec</p>
+          <p className="text-xs uppercase tracking-wider text-muted-foreground/60">{t('summary.pattern')}</p>
           {summary.totalCompleted === 0 ? (
             <p className="text-sm text-foreground/80 leading-relaxed">
-              Tento týden zatím bez záznamů.
+              {t('summary.noRecords')}
             </p>
           ) : summary.allSame ? (
             <p className="text-sm text-foreground/80 leading-relaxed">
-              Týden byl rovnoměrný, bez výrazného slabšího dne.
+              {t('summary.even')}
             </p>
           ) : (
             <p className="text-sm text-foreground/80 leading-relaxed">
-              Tento týden byl nejčastěji vynechán {skippedNom}.
+              {t('summary.skipped', { day: skippedLabel || '' })}
             </p>
           )}
         </div>
 
-        {/* Directional nudge */}
-        {summary.totalCompleted > 0 && !summary.allSame && skippedAcc && (
+        {summary.totalCompleted > 0 && !summary.allSame && skippedLabel && (
           <div className="space-y-1 pt-2 border-t border-border/30">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground/60">Směr</p>
+            <p className="text-xs uppercase tracking-wider text-muted-foreground/60">{t('summary.direction')}</p>
             <p className="text-sm text-foreground/80 leading-relaxed">
-              Příští týden se zaměř pouze na {skippedAcc}. Ostatní neměň.
+              {t('summary.focusNext', { day: skippedLabel })}
             </p>
           </div>
         )}
 
-        {/* Subtle footer with raw count */}
         <p className="text-[11px] text-muted-foreground/40 pt-1">
-          {summary.totalCompleted} z {summary.totalPossible} dokončeno
+          {t('summary.countOf', { completed: summary.totalCompleted, total: summary.totalPossible })}
         </p>
       </CardContent>
     </Card>

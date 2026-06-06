@@ -19,8 +19,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { z } from 'zod';
 import { toast } from 'sonner';
-
-const emailSchema = z.string().email('Zadejte platný email');
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function ForgotPasswordModal({
   open,
@@ -33,6 +32,9 @@ export default function ForgotPasswordModal({
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const { t } = useLanguage();
+
+  const emailSchema = z.string().email(t('forgot.invalidEmail'));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,20 +69,20 @@ export default function ForgotPasswordModal({
   const content = (
     <>
       <div className="space-y-1 text-center md:text-center">
-        <h2 className="text-base font-medium text-foreground">Obnova hesla</h2>
+        <h2 className="text-base font-medium text-foreground">{t('forgot.title')}</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Zadejte svůj email a pošleme vám odkaz pro nastavení nového hesla.
+          {t('forgot.description')}
         </p>
       </div>
 
       {!sent ? (
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="text-xs text-muted-foreground mb-1.5 block">Email</label>
+            <label className="text-xs text-muted-foreground mb-1.5 block">{t('auth.email')}</label>
             <Input
               autoFocus
               type="email"
-              placeholder="you@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -93,7 +95,7 @@ export default function ForgotPasswordModal({
               variant="secondary"
               className="flex-1"
             >
-              {isSubmitting ? 'Odesílání…' : 'Poslat odkaz'}
+              {isSubmitting ? t('forgot.sending') : t('forgot.sendLink')}
             </Button>
             <Button
               type="button"
@@ -101,14 +103,14 @@ export default function ForgotPasswordModal({
               onClick={handleClose}
               className="text-muted-foreground hover:text-foreground"
             >
-              Zrušit
+              {t('common.cancel')}
             </Button>
           </div>
         </form>
       ) : (
         <div className="mt-6 space-y-4">
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Pokud účet existuje, poslali jsme instrukce na váš email.
+            {t('forgot.sent')}
           </p>
           <Button
             type="button"
@@ -116,7 +118,7 @@ export default function ForgotPasswordModal({
             onClick={handleClose}
             className="w-full text-muted-foreground hover:text-foreground"
           >
-            Zavřít
+            {t('common.close')}
           </Button>
         </div>
       )}
@@ -131,9 +133,9 @@ export default function ForgotPasswordModal({
           className="max-w-none rounded-t-xl border-t border-border/50 bg-background p-6 shadow-lg outline-none"
         >
           <SheetHeader className="text-left space-y-1 pb-0">
-            <SheetTitle className="text-base font-medium text-foreground sr-only">Obnova hesla</SheetTitle>
+            <SheetTitle className="text-base font-medium text-foreground sr-only">{t('forgot.title')}</SheetTitle>
             <SheetDescription className="sr-only">
-              Zadejte svůj email a pošleme vám odkaz pro nastavení nového hesla.
+              {t('forgot.description')}
             </SheetDescription>
           </SheetHeader>
           {content}
@@ -146,9 +148,9 @@ export default function ForgotPasswordModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[400px] p-6 backdrop-blur-sm bg-background/95 border border-border/30 shadow-medium outline-none gap-0">
         <DialogHeader className="space-y-1 pb-0">
-          <DialogTitle className="text-base font-medium text-foreground sr-only">Obnova hesla</DialogTitle>
+          <DialogTitle className="text-base font-medium text-foreground sr-only">{t('forgot.title')}</DialogTitle>
           <DialogDescription className="sr-only">
-            Zadejte svůj email a pošleme vám odkaz pro nastavení nového hesla.
+            {t('forgot.description')}
           </DialogDescription>
         </DialogHeader>
         {content}

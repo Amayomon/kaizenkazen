@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Pause, Play, Square } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useFocusSession } from '@/hooks/useFocusSession';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface FocusModeProps {
   taskText: string;
@@ -15,6 +16,7 @@ export function FocusMode({ taskText, onFinish, defaultMinutes = 45 }: FocusMode
   const [isPaused, setIsPaused] = useState(false);
   const startedAtRef = useRef(new Date());
   const { saveFocusSession } = useFocusSession();
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (isPaused || remainingSeconds <= 0) return;
@@ -127,7 +129,7 @@ export function FocusMode({ taskText, onFinish, defaultMinutes = 45 }: FocusMode
 
       {/* Subtle label */}
       <p className="text-xs text-muted-foreground/40 mt-8">
-        {isPaused ? 'Pozastaveno' : 'Soustředění'}
+        {isPaused ? t('focus.paused') : t('focus.running')}
       </p>
     </div>
   );

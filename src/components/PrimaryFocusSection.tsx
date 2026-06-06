@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { useLongPress } from '@/hooks/useLongPress';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface PrimaryFocusSectionProps {
   onStartFocus?: () => void;
@@ -15,6 +16,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   const { focus, isLoading, setFocus } = usePrimaryFocus();
   const [inputValue, setInputValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const { t } = useLanguage();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +58,6 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
     );
   }
 
-  // No focus set — show input
   if (!focus) {
     return (
       <Card className="border-dashed border-primary/15 bg-primary/[0.02]">
@@ -64,18 +65,18 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="flex items-center gap-2 text-primary/60">
               <Focus size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
+              <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
             </div>
             <Input
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Co je dnes tvůj jediný nejdůležitější úkol?"
+              placeholder={t('focus.placeholder')}
               className="border-primary/15 bg-transparent text-base placeholder:text-muted-foreground/40 focus-visible:ring-primary/20"
               autoFocus
             />
             <div className="flex justify-end">
               <Button type="submit" size="sm" disabled={!inputValue.trim()}>
-                Uložit
+                {t('common.save')}
               </Button>
             </div>
           </form>
@@ -84,7 +85,6 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
     );
   }
 
-  // Editing mode
   if (isEditing) {
     return (
       <Card className="border-primary/20 bg-primary/[0.03]">
@@ -92,7 +92,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="flex items-center gap-2 text-primary/60">
               <Focus size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
+              <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
             </div>
             <Input
               value={inputValue}
@@ -102,10 +102,10 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
             />
             <div className="flex gap-2 justify-end">
               <Button type="button" size="sm" variant="ghost" onClick={handleCancelEdit}>
-                Zrušit
+                {t('common.cancel')}
               </Button>
               <Button type="submit" size="sm" disabled={!inputValue.trim()}>
-                Uložit
+                {t('common.save')}
               </Button>
             </div>
           </form>
@@ -114,15 +114,13 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
     );
   }
 
-  // Display state
   return (
     <Card className="group border-primary/20 bg-primary/[0.03] transition-colors">
       <CardContent className="py-5 px-5 md:py-3 md:px-5">
-        {/* Mobile: vertical stacked layout */}
         <div className="flex flex-col items-center text-center gap-3 md:hidden">
           <div className="flex items-center gap-2 text-primary/50">
             <Focus size={14} />
-            <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
+            <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
           </div>
 
           <div className="relative w-full">
@@ -139,16 +137,15 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
             size="lg"
             className="font-bold tracking-wider text-sm px-8 mt-1 animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
           >
-            FOCUS
+            {t('focus.button')}
           </Button>
         </div>
 
-        {/* Desktop: compact horizontal layout */}
         <div className="hidden md:flex items-center gap-4">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <div className="flex items-center gap-2 text-primary/50 shrink-0">
               <Focus size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">Hlavní úkol</span>
+              <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
             </div>
             <div className="relative flex-1 min-w-0">
               <p className="text-base font-semibold text-foreground truncate cursor-default">
@@ -163,7 +160,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
                 )}
               >
                 <Pencil size={12} />
-                <span>Upravit</span>
+                <span>{t('common.edit')}</span>
               </button>
             </div>
           </div>
@@ -172,7 +169,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
             size="sm"
             className="font-bold tracking-wider text-sm px-6 shrink-0 animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
           >
-            FOCUS
+            {t('focus.button')}
           </Button>
         </div>
       </CardContent>

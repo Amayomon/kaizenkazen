@@ -8,6 +8,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface EditableItemProps {
   id: string;
@@ -38,6 +39,7 @@ export function EditableItem({
   const [editValue, setEditValue] = useState(name);
   const [isOpen, setIsOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -132,7 +134,7 @@ export function EditableItem({
                   className="flex items-center gap-2 px-2 py-1.5 text-sm text-left rounded hover:bg-muted transition-colors"
                 >
                   <Pencil size={14} />
-                  Přejmenovat
+                  {t('common.rename')}
                 </button>
                 
                 {(onMoveUp || onMoveDown) && (
@@ -143,7 +145,7 @@ export function EditableItem({
                         className="flex items-center gap-2 px-2 py-1.5 text-sm text-left rounded hover:bg-muted transition-colors"
                       >
                         <GripVertical size={14} />
-                        Posunout nahoru
+                        {t('common.moveUp')}
                       </button>
                     )}
                     {canMoveDown && (
@@ -152,7 +154,7 @@ export function EditableItem({
                         className="flex items-center gap-2 px-2 py-1.5 text-sm text-left rounded hover:bg-muted transition-colors"
                       >
                         <GripVertical size={14} />
-                        Posunout dolů
+                        {t('common.moveDown')}
                       </button>
                     )}
                   </>
@@ -163,7 +165,7 @@ export function EditableItem({
                   className="flex items-center gap-2 px-2 py-1.5 text-sm text-left rounded hover:bg-destructive/10 text-destructive transition-colors"
                 >
                   <Trash2 size={14} />
-                  Smazat
+                  {t('common.delete')}
                 </button>
               </div>
             </PopoverContent>

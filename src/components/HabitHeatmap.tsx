@@ -3,22 +3,22 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from 'lucide-react';
-import { getLast8Weeks, dateToString, isTodayDate, formatDateShort, WEEK_START } from '@/lib/dates';
+import { getLast8Weeks, dateToString, isTodayDate, formatDateShort, WEEK_START, getShortWeekdayLabels } from '@/lib/dates';
 import { startOfWeek } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface HabitHeatmapProps {
   activeHabits: { id: string; name: string }[];
   getHabitLogs: (habitId: string) => string[];
 }
 
-const DAY_LABELS = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
-
 export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) {
   const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
+  const { t, language } = useLanguage();
+  const DAY_LABELS = useMemo(() => getShortWeekdayLabels(), [language]);
 
   const currentHabitId = selectedHabitId || (activeHabits.length > 0 ? activeHabits[0].id : null);
-  const currentHabit = activeHabits.find(h => h.id === currentHabitId);
   const habitLogs = currentHabitId ? getHabitLogs(currentHabitId) : [];
 
   const { weeks, stats } = useMemo(() => {
@@ -34,7 +34,6 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
       };
     });
 
-    // Group into weeks
     const weeks: (typeof dayData[0] | null)[][] = [];
     let currentWeek: (typeof dayData[0] | null)[] = [];
     let lastWeekStart: string | null = null;
@@ -73,7 +72,7 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
             onValueChange={setSelectedHabitId}
           >
             <SelectTrigger className="h-7 w-auto min-w-[120px] max-w-[200px] bg-transparent border-none shadow-none text-sm font-medium text-muted-foreground/70 px-1 gap-1">
-              <SelectValue placeholder="Select habit" />
+              <SelectValue placeholder={t('heatmap.selectHabit')} />
             </SelectTrigger>
             <SelectContent>
               {activeHabits.map(habit => (
@@ -91,19 +90,17 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
       <CardContent className="px-5 pb-4 pt-2">
         <TooltipProvider delayDuration={100}>
           <div className="flex gap-1">
-            {/* Day labels */}
             <div className="flex flex-col gap-1 mr-1.5">
               {DAY_LABELS.map((label, i) => (
                 <div
                   key={i}
                   className="w-3 h-3 flex items-center justify-center text-[9px] text-muted-foreground/40"
                 >
-                  {label}
+                  {label.slice(0, 2)}
                 </div>
               ))}
             </div>
 
-            {/* Weeks grid */}
             <div className="flex gap-1 flex-1 justify-end">
               {weeks.map((week, weekIndex) => (
                 <div key={weekIndex} className="flex flex-col gap-1">
@@ -118,6 +115,7 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
                     }
 
                     const isToday = isTodayDate(day.date);
+                    const completedLabel = day.isCompleted ? t('heatmap.completed') : t('heatmap.notCompleted');
 
                     return (
                       <Tooltip key={day.dateStr}>
@@ -131,14 +129,14 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
                               isToday && 'ring-1 ring-primary/40 ring-offset-1 ring-offset-background',
                               'hover:opacity-80'
                             )}
-                            aria-label={`${formatDateShort(day.date)}: ${day.isCompleted ? 'Splněno' : 'Nesplněno'}`}
+                            aria-label={`${formatDateShort(day.date)}: ${completedLabel}`}
                           />
                         </TooltipTrigger>
                         <TooltipContent side="top" className="text-xs">
                           <p className="font-medium">{formatDateShort(day.date)}</p>
                           <p className="text-muted-foreground">
-                            {day.isCompleted ? 'Splněno' : 'Nesplněno'}
-                            {isToday && ' (Dnes)'}
+                            {completedLabel}
+                            {isToday && ` (${t('heatmap.today')})`}
                           </p>
                         </TooltipContent>
                       </Tooltip>
