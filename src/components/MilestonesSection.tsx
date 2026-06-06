@@ -12,7 +12,8 @@ import {
 } from '@/components/ui/dialog';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { formatLocaleDate } from '@/lib/dates';
 
 type ModalState =
   | { kind: 'closed' }
@@ -23,22 +24,18 @@ function MilestoneRow({
   milestone,
   isLast,
   onEdit,
+  editAriaLabel,
 }: {
   milestone: Milestone;
   isLast: boolean;
   onEdit: () => void;
+  editAriaLabel: string;
 }) {
   return (
     <div className="group relative pl-8 pb-6 last:pb-0">
-      {/* Vertical line - hide for last item */}
       {!isLast && (
-        <span
-          aria-hidden
-          className="absolute left-[6px] top-2 bottom-0 w-px bg-border/40"
-        />
+        <span aria-hidden className="absolute left-[6px] top-2 bottom-0 w-px bg-border/40" />
       )}
-
-      {/* Dot */}
       <span
         aria-hidden
         className={cn(
@@ -48,30 +45,22 @@ function MilestoneRow({
             : 'left-[2px] top-2 w-[10px] h-[10px] border border-muted-foreground/50 bg-background'
         )}
       />
-
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p
-            className={cn(
-              'text-sm leading-snug',
-              milestone.major ? 'font-medium text-foreground' : 'text-foreground/90'
-            )}
-          >
+          <p className={cn('text-sm leading-snug', milestone.major ? 'font-medium text-foreground' : 'text-foreground/90')}>
             {milestone.title}
           </p>
           <p className="text-[11px] text-muted-foreground/60 mt-0.5">
-            {format(new Date(milestone.achieved_at), 'd. M. yyyy')}
+            {formatLocaleDate(milestone.achieved_at, { day: 'numeric', month: 'numeric', year: 'numeric' })}
           </p>
           {milestone.note && (
-            <p className="text-xs text-muted-foreground/70 mt-1 italic">
-              {milestone.note}
-            </p>
+            <p className="text-xs text-muted-foreground/70 mt-1 italic">{milestone.note}</p>
           )}
         </div>
         <button
           type="button"
           onClick={onEdit}
-          aria-label="Upravit milník"
+          aria-label={editAriaLabel}
           className="hidden md:flex shrink-0 p-1 rounded text-muted-foreground/0 group-hover:text-muted-foreground/60 hover:text-foreground hover:bg-muted/30 transition-all"
         >
           <Pencil size={12} />
@@ -92,6 +81,7 @@ function MilestoneModal({
   onSave: (data: { title: string; achieved_at: string; note: string; major: boolean }) => void;
   onDelete?: () => void;
 }) {
+  const { t } = useLanguage();
   const initial = state.kind === 'edit' ? state.milestone : undefined;
   const [title, setTitle] = useState(initial?.title ?? '');
   const [date, setDate] = useState(initial?.achieved_at ?? new Date().toISOString().slice(0, 10));
@@ -109,65 +99,40 @@ function MilestoneModal({
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
           <DialogTitle className="text-base font-medium">
-            {state.kind === 'edit' ? 'Upravit milník' : 'Nový milník'}
+            {state.kind === 'edit' ? t('milestones.editTitle') : t('milestones.newTitle')}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Název</label>
-            <Input
-              autoFocus
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Např. Muscle up na kruzích"
-              maxLength={100}
-            />
+            <label className="text-xs text-muted-foreground mb-1 block">{t('milestones.name')}</label>
+            <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('milestones.namePh')} maxLength={100} />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Datum</label>
+            <label className="text-xs text-muted-foreground mb-1 block">{t('milestones.date')}</label>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">
-              Poznámka (volitelná)
-            </label>
-            <Input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Krátká poznámka…"
-              maxLength={140}
-            />
+            <label className="text-xs text-muted-foreground mb-1 block">{t('milestones.note')}</label>
+            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('milestones.notePh')} maxLength={140} />
           </div>
           <div className="flex items-center justify-between pt-1">
             <div>
-              <p className="text-sm">Hlavní milník</p>
-              <p className="text-[11px] text-muted-foreground/60">
-                Větší tečka na časové ose
-              </p>
+              <p className="text-sm">{t('milestones.major')}</p>
+              <p className="text-[11px] text-muted-foreground/60">{t('milestones.majorDesc')}</p>
             </div>
             <Switch checked={major} onCheckedChange={setMajor} />
           </div>
           <DialogFooter className="flex !justify-between sm:!justify-between items-center pt-2">
             {onDelete ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onDelete}
-                className="text-destructive hover:text-destructive gap-1"
-              >
-                <Trash2 size={14} /> Smazat
+              <Button type="button" variant="ghost" size="sm" onClick={onDelete} className="text-destructive hover:text-destructive gap-1">
+                <Trash2 size={14} /> {t('common.delete')}
               </Button>
             ) : (
               <span />
             )}
             <div className="flex items-center gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={onClose}>
-                Zrušit
-              </Button>
-              <Button type="submit" size="sm" disabled={!title.trim()}>
-                Uložit
-              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={onClose}>{t('common.cancel')}</Button>
+              <Button type="submit" size="sm" disabled={!title.trim()}>{t('common.save')}</Button>
             </div>
           </DialogFooter>
         </form>
@@ -177,22 +142,22 @@ function MilestoneModal({
 }
 
 export default function MilestonesSection() {
-  const { milestones, isLoading, createMilestone, updateMilestone, deleteMilestone } =
-    useMilestones();
+  const { milestones, isLoading, createMilestone, updateMilestone, deleteMilestone } = useMilestones();
   const [modal, setModal] = useState<ModalState>({ kind: 'closed' });
+  const { t } = useLanguage();
 
   const closeModal = () => setModal({ kind: 'closed' });
 
   return (
     <div className="space-y-4">
       <h2 className="text-xs uppercase tracking-wider text-muted-foreground/50 font-medium">
-        Milníky
+        {t('body.milestones')}
       </h2>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground text-center py-4">Načítání…</p>
+        <p className="text-sm text-muted-foreground text-center py-4">{t('common.loading')}</p>
       ) : milestones.length === 0 ? (
-        <p className="text-sm text-muted-foreground/40 py-4">Zatím žádné milníky</p>
+        <p className="text-sm text-muted-foreground/40 py-4">{t('milestones.empty')}</p>
       ) : (
         <div>
           {milestones.map((m, i) => (
@@ -201,6 +166,7 @@ export default function MilestonesSection() {
               milestone={m}
               isLast={i === milestones.length - 1}
               onEdit={() => setModal({ kind: 'edit', milestone: m })}
+              editAriaLabel={t('milestones.editAria')}
             />
           ))}
         </div>
@@ -212,7 +178,7 @@ export default function MilestonesSection() {
         className="flex items-center gap-2 text-sm text-muted-foreground/70 hover:text-foreground transition-colors pl-8"
       >
         <Plus size={14} />
-        Přidat milník
+        {t('milestones.add')}
       </button>
 
       <MilestoneModal
@@ -222,31 +188,19 @@ export default function MilestonesSection() {
         onSave={(data) => {
           if (modal.kind === 'edit') {
             updateMilestone.mutate(
-              {
-                id: modal.milestone.id,
-                title: data.title,
-                achieved_at: data.achieved_at,
-                note: data.note || null,
-                major: data.major,
-              },
+              { id: modal.milestone.id, title: data.title, achieved_at: data.achieved_at, note: data.note || null, major: data.major },
               { onSuccess: closeModal }
             );
           } else if (modal.kind === 'create') {
             createMilestone.mutate(
-              {
-                title: data.title,
-                achieved_at: data.achieved_at,
-                note: data.note || undefined,
-                major: data.major,
-              },
+              { title: data.title, achieved_at: data.achieved_at, note: data.note || undefined, major: data.major },
               { onSuccess: closeModal }
             );
           }
         }}
         onDelete={
           modal.kind === 'edit'
-            ? () =>
-                deleteMilestone.mutate(modal.milestone.id, { onSuccess: closeModal })
+            ? () => deleteMilestone.mutate(modal.milestone.id, { onSuccess: closeModal })
             : undefined
         }
       />

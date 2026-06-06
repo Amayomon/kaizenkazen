@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
 import { getWeekStartString } from '@/lib/dates';
+import { tt } from '@/i18n/runtime';
 
 export interface WeeklyGoal {
   id: string;
@@ -61,7 +62,7 @@ export function useWeeklyGoals(weekStart?: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['weekly_goals'] });
-      toast.success('Weekly goal created!');
+      toast.success(tt('weekly.created'));
     },
     onError: (error: Error) => {
       toast.error(error.message);
@@ -116,7 +117,7 @@ export function useWeeklyGoals(weekStart?: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['weekly_goals'] });
-      toast.success('Weekly goal deleted');
+      toast.success(tt('weekly.deleted'));
     },
   });
 

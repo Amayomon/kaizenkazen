@@ -7,13 +7,14 @@ import { EditableItem } from '@/components/EditableItem';
 import { useWeeklyGoals } from '@/hooks/useWeeklyGoals';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
-import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export function WeeklyGoalsSection() {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useLanguage();
 
   const {
     goals: weeklyGoals,
@@ -42,13 +43,13 @@ export function WeeklyGoalsSection() {
 
   const handleMoveToDailyGoals = (name: string) => {
     createDailyGoal.mutate({ name }, {
-      onSuccess: () => toast.success('Přesunuto do denních cílů'),
+      onSuccess: () => toast.success(t('daily.movedToDailyToast')),
     });
   };
 
   const handleSetAsPrimaryFocus = (name: string) => {
     setFocus.mutate(name, {
-      onSuccess: () => toast.success('Nastaveno jako hlavní úkol'),
+      onSuccess: () => toast.success(t('focus.setAsPrimaryToast')),
     });
   };
 
@@ -58,12 +59,12 @@ export function WeeklyGoalsSection() {
         <CardHeader className="pb-2 pt-4 px-4">
           <CardTitle className="flex items-center gap-2 text-base text-muted-foreground/70">
             <Calendar size={16} className="text-muted-foreground/50" />
-            Týdenní závazky
+            {t('weekly.title')}
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4">
           <div className="h-20 flex items-center justify-center text-muted-foreground/40 text-sm">
-            Loading...
+            {t('common.loading')}
           </div>
         </CardContent>
       </Card>
@@ -79,7 +80,7 @@ export function WeeklyGoalsSection() {
               <button className="flex items-center justify-between w-full group">
                 <CardTitle className="flex items-center gap-2 text-base text-muted-foreground/70">
                   <Calendar size={16} className="text-muted-foreground/50" />
-                  Týdenní závazky
+                  {t('weekly.title')}
                 </CardTitle>
                 <span className="text-muted-foreground/40 group-hover:text-muted-foreground/60 transition-colors">
                   {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -89,12 +90,11 @@ export function WeeklyGoalsSection() {
           </CardHeader>
           <CollapsibleContent>
             <CardContent className="space-y-1.5 px-4 pb-4">
-              {/* Active items */}
               {activeItems.length === 0 && completedItems.length === 0 ? (
                 <EmptyState
                   icon={Calendar}
-                  title="Žádné závazky"
-                  description="Přidej závazky na tento týden"
+                  title={t('weekly.empty')}
+                  description={t('weekly.emptyDesc')}
                 />
               ) : (
                 activeItems.map((goal) => (
@@ -115,7 +115,6 @@ export function WeeklyGoalsSection() {
                       <span className="flex-1 text-sm text-muted-foreground/70 truncate">
                         {goal.name}
                       </span>
-                      {/* Action buttons */}
                       <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -126,7 +125,7 @@ export function WeeklyGoalsSection() {
                               <ArrowRight size={12} />
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent side="top"><p>Přesunout do dne</p></TooltipContent>
+                          <TooltipContent side="top"><p>{t('weekly.moveToDay')}</p></TooltipContent>
                         </Tooltip>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -137,7 +136,7 @@ export function WeeklyGoalsSection() {
                               <Focus size={12} />
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent side="top"><p>Zvolit jako hlavní úkol</p></TooltipContent>
+                          <TooltipContent side="top"><p>{t('weekly.chooseAsFocus')}</p></TooltipContent>
                         </Tooltip>
                       </div>
                     </div>
@@ -146,22 +145,21 @@ export function WeeklyGoalsSection() {
               )}
 
               <AddItemForm
-                placeholder="Přidat závazek"
+                placeholder={t('weekly.add')}
                 onAdd={name => createWeeklyGoal.mutate({ name })}
                 disabled={!canAddWeeklyGoal}
               />
 
               {activeItems.length + completedItems.length >= 5 && (
                 <p className="text-[10px] text-muted-foreground/40 text-center animate-fade-in italic pt-1">
-                  Zvaž, zda je tento počet závazků realistický.
+                  {t('weekly.tooMany')}
                 </p>
               )}
 
-              {/* Vyřešeno section */}
               {completedItems.length > 0 && (
                 <div className="pt-2 mt-2 border-t border-muted/15">
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground/30 mb-1.5">
-                    Vyřešeno
+                    {t('weekly.resolved')}
                   </p>
                   {completedItems.map((goal) => (
                     <div

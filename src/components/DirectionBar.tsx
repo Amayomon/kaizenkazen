@@ -1,28 +1,25 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { useMonthlyFocus } from '@/hooks/useMonthlyFocus';
 import { Compass, Navigation, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-
-const MONTH_NAMES_CS = [
-  'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
-  'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec',
-];
+import { useLanguage } from '@/i18n/LanguageContext';
+import { getMonthName } from '@/lib/dates';
 
 export function DirectionBar() {
   const { compassText, isLoading: compassLoading } = useAnnualCompass();
   const { focusText, isLoading: monthlyLoading, currentMonth } = useMonthlyFocus();
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useLanguage();
 
   if (compassLoading || monthlyLoading) return null;
 
-  const monthName = MONTH_NAMES_CS[currentMonth - 1];
+  const monthName = getMonthName(currentMonth - 1);
   const hasCompass = !!compassText;
   const hasMonthly = !!focusText;
 
-  // Desktop: compact collapsible strip
   if (!isMobile) {
     return (
       <div>
@@ -30,18 +27,14 @@ export function DirectionBar() {
           onClick={() => setIsOpen(!isOpen)}
           className="w-full grid grid-cols-[1fr_1fr_auto] gap-6 py-2 text-left group transition-colors duration-200 rounded items-center"
         >
-          {/* Left column: Roční kompas */}
           <div className="flex items-center gap-1.5">
             <Compass size={10} className="text-muted-foreground/30 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/70 uppercase tracking-wider transition-opacity duration-200">Roční kompas</span>
+            <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/70 uppercase tracking-wider transition-opacity duration-200">{t('direction.annualCompass')}</span>
           </div>
-
-          {/* Right column: Měsíční směr */}
           <div className="flex items-center gap-1.5">
             <Navigation size={10} className="text-muted-foreground/30 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/70 uppercase tracking-wider transition-opacity duration-200">Měsíční směr</span>
+            <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/70 uppercase tracking-wider transition-opacity duration-200">{t('direction.monthlyDirection')}</span>
           </div>
-
           <ChevronDown
             size={12}
             className={cn(
@@ -51,7 +44,6 @@ export function DirectionBar() {
           />
         </button>
 
-        {/* Expanded content — text only, no repeated headings */}
         <div
           className={cn(
             'grid transition-[grid-template-rows] duration-300 ease-out',
@@ -64,14 +56,14 @@ export function DirectionBar() {
                 {hasCompass ? (
                   <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-3">{compassText}</p>
                 ) : (
-                  <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+                  <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
                 )}
               </div>
               <div>
                 {hasMonthly ? (
                   <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-3">{focusText}</p>
                 ) : (
-                  <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+                  <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
                 )}
               </div>
             </div>
@@ -81,7 +73,6 @@ export function DirectionBar() {
     );
   }
 
-  // Mobile: collapsible single row
   return (
     <div className="depth-1">
       <button
@@ -90,9 +81,9 @@ export function DirectionBar() {
       >
         <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground/50 uppercase tracking-wider">
           <Compass size={10} className="text-muted-foreground/35" />
-          <span>Roční kompas</span>
+          <span>{t('direction.annualCompass')}</span>
           <span className="text-muted-foreground/25">·</span>
-          <span>Směr měsíce</span>
+          <span>{t('direction.monthlyDirection')}</span>
         </div>
         <ChevronDown
           size={12}
@@ -115,26 +106,26 @@ export function DirectionBar() {
               <div className="flex items-center gap-1.5 mb-0.5">
                 <Compass size={10} className="text-muted-foreground/35" />
                 <span className="text-[9px] font-medium text-muted-foreground/40 uppercase tracking-wider">
-                  Roční kompas
+                  {t('direction.annualCompass')}
                 </span>
               </div>
               {hasCompass ? (
                 <p className="text-[13px] text-foreground/50 italic leading-relaxed">{compassText}</p>
               ) : (
-                <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+                <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
               )}
             </div>
             <div>
               <div className="flex items-center gap-1.5 mb-0.5">
                 <Navigation size={10} className="text-muted-foreground/35" />
                 <span className="text-[9px] font-medium text-muted-foreground/40 uppercase tracking-wider">
-                  {monthName} – směr
+                  {monthName} – {t('direction.monthSuffix')}
                 </span>
               </div>
               {hasMonthly ? (
                 <p className="text-[13px] text-foreground/50 italic leading-relaxed">{focusText}</p>
               ) : (
-                <p className="text-[11px] text-muted-foreground/25 italic">Nastav v Nastavení.</p>
+                <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
               )}
             </div>
           </div>

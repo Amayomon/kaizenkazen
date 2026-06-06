@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface AddItemFormProps {
   placeholder: string;
@@ -21,6 +22,7 @@ export function AddItemForm({
 }: AddItemFormProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [name, setName] = useState('');
+  const { t } = useLanguage();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,10 +72,10 @@ export function AddItemForm({
         }}
       />
       <Button type="submit" size="sm" disabled={!name.trim()}>
-        Add
+        {t('common.add')}
       </Button>
       <Button type="button" size="sm" variant="ghost" onClick={handleCancel}>
-        Cancel
+        {t('common.cancel')}
       </Button>
     </form>
   );

@@ -1,17 +1,8 @@
 import { useMemo } from 'react';
-import { format } from 'date-fns';
-import { cs } from 'date-fns/locale';
 import { useSTOA, STOATag } from '@/hooks/useSTOA';
-import { getTodayDateString } from '@/lib/dates';
+import { getTodayDateString, formatLocaleDate } from '@/lib/dates';
+import { useLanguage } from '@/i18n/LanguageContext';
 
-const TAG_LABELS: Record<STOATag, string> = {
-  thought: 'myšlenka',
-  quote: 'citát',
-  question: 'otázka',
-};
-
-// Deterministic pseudo-random based on date string so the quote stays
-// stable for the whole day but changes daily.
 function hashString(str: string): number {
   let h = 0;
   for (let i = 0; i < str.length; i++) {
@@ -23,6 +14,7 @@ function hashString(str: string): number {
 export function DailySTOAQuote() {
   const { entries, isLoading } = useSTOA();
   const today = getTodayDateString();
+  const { t } = useLanguage();
 
   const entry = useMemo(() => {
     if (!entries || entries.length === 0) return null;
@@ -30,22 +22,22 @@ export function DailySTOAQuote() {
     return entries[idx];
   }, [entries, today]);
 
-  // Hide entirely if STOA is empty — no placeholder.
   if (isLoading || !entry) return null;
 
   const author = (entry as any).author as string | null;
   const tag = entry.tag as STOATag | null;
   const showAuthor = tag === 'quote' && !!author;
-  const dateStr = format(new Date(entry.created_at), 'd. MMMM yyyy', { locale: cs });
+  const dateStr = formatLocaleDate(entry.created_at, { day: 'numeric', month: 'long', year: 'numeric' });
+  const tagLabel = tag ? t(`stoa.tag.${tag}` as any) : '';
 
   return (
     <section
-      aria-label="Zápis ze STOA"
+      aria-label={t('stoa.dailyLabel')}
       className="w-full rounded-md bg-card border border-border/30 px-5 py-4 md:px-6 md:py-5 transition-colors hover:bg-card/80"
       style={{ borderLeft: '3px solid #0F6E56' }}
     >
       <p className="text-[10px] tracking-[0.2em] text-muted-foreground/50 font-light uppercase mb-2">
-        Zápis ze STOA
+        {t('stoa.dailyLabel')}
       </p>
 
       <p
@@ -61,7 +53,7 @@ export function DailySTOAQuote() {
         </div>
         {tag && (
           <span className="shrink-0 inline-flex items-center rounded-full bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground/70 lowercase tracking-wide">
-            {TAG_LABELS[tag]}
+            {tagLabel}
           </span>
         )}
       </div>

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { useHabits } from '@/hooks/useHabits';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface ChangeFocusDialogProps {
   open: boolean;
@@ -16,6 +17,7 @@ export function ChangeFocusDialog({ open, onOpenChange, onSelect, currentTask }:
   const [customText, setCustomText] = useState('');
   const { activeGoals } = useDailyGoals();
   const { activeHabits } = useHabits();
+  const { t } = useLanguage();
 
   const handleSelect = (text: string) => {
     onSelect(text);
@@ -33,25 +35,23 @@ export function ChangeFocusDialog({ open, onOpenChange, onSelect, currentTask }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle className="text-base font-medium">Změnit hlavní úkol</DialogTitle>
+          <DialogTitle className="text-base font-medium">{t('focus.changeTitle')}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 mt-2">
-          {/* Custom input */}
           <form onSubmit={handleCustomSubmit}>
             <Input
               value={customText}
               onChange={(e) => setCustomText(e.target.value)}
-              placeholder="Vlastní úkol…"
+              placeholder={t('focus.customPlaceholder')}
               autoFocus
               className="text-sm"
             />
           </form>
 
-          {/* Daily Goals */}
           {activeGoals.length > 0 && (
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground/60 uppercase tracking-wide px-1">Denní cíle</p>
+              <p className="text-xs text-muted-foreground/60 uppercase tracking-wide px-1">{t('focus.dailyGoalsHeading')}</p>
               {activeGoals.map((goal) => (
                 <button
                   key={goal.id}
@@ -70,10 +70,9 @@ export function ChangeFocusDialog({ open, onOpenChange, onSelect, currentTask }:
             </div>
           )}
 
-          {/* Habits */}
           {activeHabits.length > 0 && (
             <div className="space-y-1">
-              <p className="text-xs text-muted-foreground/60 uppercase tracking-wide px-1">Návyky</p>
+              <p className="text-xs text-muted-foreground/60 uppercase tracking-wide px-1">{t('focus.habitsHeading')}</p>
               {activeHabits.map((habit) => (
                 <button
                   key={habit.id}

@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
 import { getTodayDateString } from '@/lib/dates';
+import { tt } from '@/i18n/runtime';
 
 export interface Habit {
   id: string;
@@ -105,7 +106,7 @@ export function useHabits() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['habits'] });
-      toast.success('Habit created!');
+      toast.success(tt('habits.created'));
     },
     onError: (error: Error) => {
       toast.error(error.message);
@@ -141,7 +142,7 @@ export function useHabits() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['habits'] });
       queryClient.invalidateQueries({ queryKey: ['habit_logs'] });
-      toast.success('Habit deleted');
+      toast.success(tt('habits.deleted'));
     },
   });
 

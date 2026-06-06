@@ -3,12 +3,14 @@ import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { Compass } from 'lucide-react';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 export function AnnualCompass() {
   const { compassText, isLoading, saveCompass } = useAnnualCompass();
   const [localValue, setLocalValue] = useState(compassText);
   const [isFocused, setIsFocused] = useState(false);
   const debounceRef = useRef<NodeJS.Timeout>();
+  const { t } = useLanguage();
 
   // Sync local value when compass loads
   useEffect(() => {
@@ -43,7 +45,7 @@ export function AnnualCompass() {
       <div className="flex items-center gap-2 mb-2">
         <Compass size={14} className="text-muted-foreground/50" />
         <label className="text-[10px] font-medium text-muted-foreground/60 uppercase tracking-wider">
-          Roční kompas
+          {t('settings.annualCompass.title')}
         </label>
       </div>
       <Input
@@ -52,7 +54,7 @@ export function AnnualCompass() {
         onChange={(e) => handleChange(e.target.value)}
         onFocus={() => setIsFocused(true)}
         onBlur={handleBlur}
-        placeholder="Kam směřuji tento rok?"
+        placeholder={t('settings.annualCompass.placeholder')}
         maxLength={200}
         className={cn(
           'bg-transparent border-0 border-b border-border/20 rounded-none px-0 h-8',

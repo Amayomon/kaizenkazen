@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { type Subscription, type SubscriptionInput, type BillingPeriod, type SubscriptionStatus } from '@/hooks/useSubscriptions';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface SubscriptionFormProps {
   open: boolean;
@@ -16,21 +17,11 @@ interface SubscriptionFormProps {
   isSubmitting?: boolean;
 }
 
-const billingPeriodOptions: { value: BillingPeriod; label: string }[] = [
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'yearly', label: 'Yearly' },
-  { value: 'weekly', label: 'Weekly' },
-  { value: 'one_time', label: 'One-time' },
-  { value: 'custom', label: 'Custom' },
-];
-
-const statusOptions: { value: SubscriptionStatus; label: string }[] = [
-  { value: 'active', label: 'Active' },
-  { value: 'canceled', label: 'Canceled' },
-  { value: 'paused', label: 'Paused' },
-];
+const billingPeriods: BillingPeriod[] = ['monthly', 'yearly', 'weekly', 'one_time', 'custom'];
+const statuses: SubscriptionStatus[] = ['active', 'canceled', 'paused'];
 
 export function SubscriptionForm({ open, onOpenChange, onSubmit, subscription, isSubmitting }: SubscriptionFormProps) {
+  const { t } = useLanguage();
   const [name, setName] = useState('');
   const [provider, setProvider] = useState('');
   const [cost, setCost] = useState('');
@@ -53,26 +44,15 @@ export function SubscriptionForm({ open, onOpenChange, onSubmit, subscription, i
       setStatus(subscription.status);
       setNotes(subscription.notes || '');
     } else {
-      resetForm();
+      setName(''); setProvider(''); setCost(''); setCurrency('CZK');
+      setBillingPeriod('monthly'); setRenewalDate(''); setAutoRenew(true);
+      setStatus('active'); setNotes('');
     }
   }, [subscription, open]);
-
-  const resetForm = () => {
-    setName('');
-    setProvider('');
-    setCost('');
-    setCurrency('CZK');
-    setBillingPeriod('monthly');
-    setRenewalDate('');
-    setAutoRenew(true);
-    setStatus('active');
-    setNotes('');
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !renewalDate) return;
-
     onSubmit({
       name: name.trim(),
       provider: provider.trim() || null,
@@ -90,122 +70,75 @@ export function SubscriptionForm({ open, onOpenChange, onSubmit, subscription, i
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{subscription ? 'Edit Subscription' : 'Add Subscription'}</DialogTitle>
+          <DialogTitle>{subscription ? t('subs.formTitleEdit') : t('subs.formTitleAdd')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Name *</Label>
-            <Input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Netflix, Spotify..."
-              required
-            />
+            <Label htmlFor="name">{t('subs.field.nameRequired')}</Label>
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('subs.field.namePh')} required />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="provider">Provider</Label>
-            <Input
-              id="provider"
-              value={provider}
-              onChange={(e) => setProvider(e.target.value)}
-              placeholder="Company or service name"
-            />
+            <Label htmlFor="provider">{t('subs.field.provider')}</Label>
+            <Input id="provider" value={provider} onChange={(e) => setProvider(e.target.value)} placeholder={t('subs.field.providerPh')} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="cost">Cost</Label>
-              <Input
-                id="cost"
-                type="number"
-                step="0.01"
-                value={cost}
-                onChange={(e) => setCost(e.target.value)}
-                placeholder="0.00"
-              />
+              <Label htmlFor="cost">{t('subs.field.cost')}</Label>
+              <Input id="cost" type="number" step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} placeholder="0.00" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="currency">Currency</Label>
-              <Input
-                id="currency"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                placeholder="CZK"
-              />
+              <Label htmlFor="currency">{t('subs.field.currency')}</Label>
+              <Input id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} placeholder="CZK" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="billing_period">Billing Period *</Label>
+            <Label htmlFor="billing_period">{t('subs.field.billingPeriod')}</Label>
             <Select value={billingPeriod} onValueChange={(v) => setBillingPeriod(v as BillingPeriod)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
+              <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {billingPeriodOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
+                {billingPeriods.map((p) => (
+                  <SelectItem key={p} value={p}>{t(`subs.period.${p}` as any)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="renewal_date">Renewal Date *</Label>
-            <Input
-              id="renewal_date"
-              type="date"
-              value={renewalDate}
-              onChange={(e) => setRenewalDate(e.target.value)}
-              required
-            />
+            <Label htmlFor="renewal_date">{t('subs.field.renewalDate')}</Label>
+            <Input id="renewal_date" type="date" value={renewalDate} onChange={(e) => setRenewalDate(e.target.value)} required />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="status">Status</Label>
+            <Label htmlFor="status">{t('subs.field.status')}</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as SubscriptionStatus)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
+              <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {statusOptions.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
+                {statuses.map((s) => (
+                  <SelectItem key={s} value={s}>{t(`subs.status.${s}` as any)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
           <div className="flex items-center justify-between">
-            <Label htmlFor="auto_renew">Auto-renew</Label>
-            <Switch
-              id="auto_renew"
-              checked={autoRenew}
-              onCheckedChange={setAutoRenew}
-            />
+            <Label htmlFor="auto_renew">{t('subs.field.autoRenew')}</Label>
+            <Switch id="auto_renew" checked={autoRenew} onCheckedChange={setAutoRenew} />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes</Label>
-            <Textarea
-              id="notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Additional notes..."
-              rows={3}
-            />
+            <Label htmlFor="notes">{t('subs.field.notes')}</Label>
+            <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('subs.field.notesPh')} rows={3} />
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting || !name.trim() || !renewalDate}>
-              {subscription ? 'Update' : 'Add'}
+              {subscription ? t('subs.btn.update') : t('subs.btn.add')}
             </Button>
           </DialogFooter>
         </form>

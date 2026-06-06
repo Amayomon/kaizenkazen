@@ -3,6 +3,7 @@ import { addMonths, addYears, addWeeks, parseISO, startOfDay, format } from 'dat
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { tt } from '@/i18n/runtime';
 
 function rollForwardDate(renewalDate: string, billingPeriod: string): string | null {
   if (billingPeriod === 'one_time' || billingPeriod === 'custom') return null;
@@ -95,10 +96,10 @@ export function useSubscriptions() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
-      toast({ title: 'Subscription added' });
+      toast({ title: tt('subs.created') });
     },
     onError: (error) => {
-      toast({ title: 'Error adding subscription', description: error.message, variant: 'destructive' });
+      toast({ title: tt('err.generic'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -113,10 +114,10 @@ export function useSubscriptions() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
-      toast({ title: 'Subscription updated' });
+      toast({ title: tt('subs.updated') });
     },
     onError: (error) => {
-      toast({ title: 'Error updating subscription', description: error.message, variant: 'destructive' });
+      toast({ title: tt('err.generic'), description: error.message, variant: 'destructive' });
     },
   });
 
@@ -131,10 +132,10 @@ export function useSubscriptions() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
-      toast({ title: 'Subscription deleted' });
+      toast({ title: tt('subs.deleted') });
     },
     onError: (error) => {
-      toast({ title: 'Error deleting subscription', description: error.message, variant: 'destructive' });
+      toast({ title: tt('err.generic'), description: error.message, variant: 'destructive' });
     },
   });
 

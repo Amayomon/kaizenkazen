@@ -7,6 +7,7 @@ import { useLongPress } from '@/hooks/useLongPress';
 import { getTodayDateString } from '@/lib/dates';
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 function HabitRow({
   habit,
@@ -72,6 +73,7 @@ function HabitRow({
 export function HabitsSection() {
   const today = getTodayDateString();
   const [showTooltip, setShowTooltip] = useState(false);
+  const { t } = useLanguage();
   const {
     activeHabits,
     isLoading,
@@ -110,12 +112,12 @@ export function HabitsSection() {
         <CardHeader className="pb-2 pt-4 px-4">
           <CardTitle className="flex items-center gap-2 text-base text-muted-foreground">
             <RefreshCw size={16} className="text-muted-foreground/60" />
-            Návyky
+            {t('habits.title')}
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4">
           <div className="h-20 flex items-center justify-center text-muted-foreground/50 text-sm">
-            Načítání...
+            {t('common.loading')}
           </div>
         </CardContent>
       </Card>
@@ -127,21 +129,21 @@ export function HabitsSection() {
       <CardHeader className="pb-2 pt-4 px-4">
         <CardTitle className="flex items-center gap-2 text-base text-muted-foreground">
           <RefreshCw size={16} className="text-muted-foreground/60" />
-          Návyky
+          {t('habits.title')}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-0.5 px-4 pb-4">
         {showTooltip && activeHabits.length > 0 && (
           <div className="text-xs text-muted-foreground/60 bg-muted/10 rounded-md px-3 py-2 mb-2 flex items-center justify-between">
-            <span>💡 Podrž pro potvrzení dnešního návyku</span>
+            <span>{t('habits.tooltip')}</span>
             <button onClick={() => { setShowTooltip(false); localStorage.setItem('kaizen_habit_tooltip_seen', 'true'); }} className="text-muted-foreground/40 hover:text-muted-foreground ml-2 text-xs">✕</button>
           </div>
         )}
         {activeHabits.length === 0 ? (
           <EmptyState
             icon={Flame}
-            title="Zatím žádné návyky"
-            description="Přidej návyky v Nastavení"
+            title={t('habits.empty')}
+            description={t('habits.emptyDesc')}
           />
         ) : (
           sortedHabits.map((habit) => (
