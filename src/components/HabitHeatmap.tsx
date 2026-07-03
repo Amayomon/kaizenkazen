@@ -21,11 +21,6 @@ interface HabitHeatmapProps {
   getHabitLogs: (habitId: string) => string[];
 }
 
-// GitHub-style cell sizing
-const CELL = 11; // px, square side
-const GAP = 3; // px, gap between cells
-const COL_WIDTH = CELL + GAP;
-
 export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) {
   const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
   const { t, language } = useLanguage();
@@ -87,8 +82,7 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
 
   if (activeHabits.length === 0) return null;
 
-  // Only show Mon (0), Wed (2), Fri (4)
-  const visibleDayLabelIndexes = new Set([0, 2, 4]);
+  const visibleDayLabelIndexes = new Set([0, 2, 4]); // Mon, Wed, Fri
 
   return (
     <Card className="bg-muted/20 border-muted/50 shadow-none">
@@ -110,95 +104,88 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
         </CardTitle>
       </CardHeader>
       <CardContent className="px-5 pb-4 pt-2">
+        {/* Fallback horizontal scroll only for very narrow screens */}
         <div className="overflow-x-auto">
           <TooltipProvider delayDuration={100}>
-            <div className="inline-block">
-              {/* Month labels row */}
-              <div
-                className="relative h-4 text-[10px] text-muted-foreground/50"
-                style={{ marginLeft: 20, width: weeks.length * COL_WIDTH }}
-              >
-                {monthLabels.map(({ label, colStart }, idx) => (
-                  <div
-                    key={idx}
-                    className="absolute top-0"
-                    style={{ left: colStart * COL_WIDTH }}
-                  >
-                    {label}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex" style={{ gap: GAP }}>
-                {/* Day labels column */}
+            <div
+              className="grid w-full"
+              style={{
+                gridTemplateColumns: `1.25rem repeat(${weeks.length}, minmax(4px, 1fr))`,
+                gridTemplateRows: `0.9rem repeat(7, auto)`,
+                columnGap: '2px',
+                rowGap: '2px',
+                minWidth: `${weeks.length * 4 + 20}px`,
+              }}
+            >
+              {/* Month labels (row 1) */}
+              {monthLabels.map(({ label, colStart }, idx) => (
                 <div
-                  className="flex flex-col"
-                  style={{ gap: GAP, width: 20 - GAP }}
+                  key={`m-${idx}`}
+                  className="text-[10px] text-muted-foreground/50 whitespace-nowrap leading-none"
+                  style={{ gridColumn: colStart + 2, gridRow: 1 }}
                 >
-                  {DAY_LABELS.map((label, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center text-[9px] text-muted-foreground/40"
-                      style={{ height: CELL }}
-                    >
-                      {visibleDayLabelIndexes.has(i) ? label.slice(0, 2) : ''}
-                    </div>
-                  ))}
+                  {label}
                 </div>
+              ))}
 
-                {/* Weeks grid */}
-                <div className="flex" style={{ gap: GAP }}>
-                  {weeks.map((week, weekIndex) => (
-                    <div
-                      key={weekIndex}
-                      className="flex flex-col"
-                      style={{ gap: GAP }}
-                    >
-                      {week.map((day, dayIndex) => {
-                        if (!day) {
-                          return (
-                            <div
-                              key={dayIndex}
-                              className="rounded-[2px] bg-transparent"
-                              style={{ width: CELL, height: CELL }}
-                            />
-                          );
-                        }
-
-                        const isToday = isTodayDate(day.date);
-                        const completedLabel = day.isCompleted
-                          ? t('heatmap.completed')
-                          : t('heatmap.notCompleted');
-
-                        return (
-                          <Tooltip key={day.dateStr}>
-                            <TooltipTrigger asChild>
-                              <div
-                                className={cn(
-                                  'rounded-[2px] transition-all cursor-default',
-                                  day.isCompleted ? 'bg-primary/50' : 'bg-muted/60',
-                                  isToday &&
-                                    'ring-1 ring-primary/40 ring-offset-1 ring-offset-background',
-                                  'hover:opacity-80'
-                                )}
-                                style={{ width: CELL, height: CELL }}
-                                aria-label={`${formatDateShort(day.date)}: ${completedLabel}`}
-                              />
-                            </TooltipTrigger>
-                            <TooltipContent side="top" className="text-xs">
-                              <p className="font-medium">{formatDateShort(day.date)}</p>
-                              <p className="text-muted-foreground">
-                                {completedLabel}
-                                {isToday && ` (${t('heatmap.today')})`}
-                              </p>
-                            </TooltipContent>
-                          </Tooltip>
-                        );
-                      })}
-                    </div>
-                  ))}
+              {/* Day labels (col 1, rows 2-8) */}
+              {DAY_LABELS.map((label, i) => (
+                <div
+                  key={`d-${i}`}
+                  className="flex items-center text-[9px] text-muted-foreground/40"
+                  style={{ gridColumn: 1, gridRow: i + 2 }}
+                >
+                  {visibleDayLabelIndexes.has(i) ? label.slice(0, 2) : ''}
                 </div>
-              </div>
+              ))}
+
+              {/* Cells */}
+              {weeks.map((week, weekIndex) =>
+                week.map((day, dayIndex) => {
+                  const gridColumn = weekIndex + 2;
+                  const gridRow = dayIndex + 2;
+
+                  if (!day) {
+                    return (
+                      <div
+                        key={`e-${weekIndex}-${dayIndex}`}
+                        className="aspect-square rounded-[2px] bg-transparent"
+                        style={{ gridColumn, gridRow }}
+                      />
+                    );
+                  }
+
+                  const isToday = isTodayDate(day.date);
+                  const completedLabel = day.isCompleted
+                    ? t('heatmap.completed')
+                    : t('heatmap.notCompleted');
+
+                  return (
+                    <Tooltip key={day.dateStr}>
+                      <TooltipTrigger asChild>
+                        <div
+                          className={cn(
+                            'aspect-square rounded-[2px] transition-all cursor-default',
+                            day.isCompleted ? 'bg-primary/50' : 'bg-muted/60',
+                            isToday &&
+                              'ring-1 ring-primary/40 ring-offset-1 ring-offset-background',
+                            'hover:opacity-80'
+                          )}
+                          style={{ gridColumn, gridRow }}
+                          aria-label={`${formatDateShort(day.date)}: ${completedLabel}`}
+                        />
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="text-xs">
+                        <p className="font-medium">{formatDateShort(day.date)}</p>
+                        <p className="text-muted-foreground">
+                          {completedLabel}
+                          {isToday && ` (${t('heatmap.today')})`}
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                })
+              )}
             </div>
           </TooltipProvider>
         </div>
