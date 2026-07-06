@@ -151,7 +151,7 @@ export function useWeeklyRollover() {
   return {
     unfinishedGoals: unfinishedQuery.data || [],
     needsRollover,
-    isLoading: unfinishedQuery.isLoading || currentWeekQuery.isLoading,
+    isLoading: unfinishedQuery.isLoading,
     rolloverGoal,
     cancelGoal,
     moveToMonthlyFocus,
