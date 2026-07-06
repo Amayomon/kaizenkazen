@@ -34,22 +34,11 @@ export function useWeeklyRollover() {
     enabled: !!user,
   });
 
-  // Check if current week already has goals (meaning rollover was already done)
-  const currentWeekQuery = useQuery({
-    queryKey: ['weekly_goals_exists', user?.id, currentWeekStart],
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from('weekly_goals')
-        .select('*', { count: 'exact', head: true })
-        .eq('week_start', currentWeekStart);
-
-      if (error) throw error;
-      return (count || 0) > 0;
-    },
-    enabled: !!user,
-  });
-
-  const needsRollover = !currentWeekQuery.data && (unfinishedQuery.data?.length || 0) > 0;
+  // Panel visibility is driven purely by remaining unfinished goals from last
+  // week. Do NOT gate on "current week has goals", because rolling a goal over
+  // inserts into the current week and would immediately hide the panel,
+  // preventing the user from acting on the remaining items.
+  const needsRollover = (unfinishedQuery.data?.length || 0) > 0;
 
   // Roll over a single goal to the new week
   const rolloverGoal = useMutation({
@@ -162,7 +151,7 @@ export function useWeeklyRollover() {
   return {
     unfinishedGoals: unfinishedQuery.data || [],
     needsRollover,
-    isLoading: unfinishedQuery.isLoading || currentWeekQuery.isLoading,
+    isLoading: unfinishedQuery.isLoading,
     rolloverGoal,
     cancelGoal,
     moveToMonthlyFocus,
