@@ -85,6 +85,10 @@ export function formatDayNumber(date: Date): string {
   return format(date, 'd');
 }
 
+export function formatHeaderDate(date: Date | string): string {
+  return formatLocaleDate(date, { weekday: 'short', day: 'numeric', month: 'numeric' });
+}
+
 export function formatFullDate(date: Date | string): string {
   return formatLocaleDate(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 }

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Focus, Pencil } from 'lucide-react';
+import { Focus, Pencil, Check, X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -61,22 +61,23 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   if (!focus) {
     return (
       <Card className="border-dashed border-primary/15 bg-primary/[0.02]">
-        <CardContent className="py-5 px-5">
-          <form onSubmit={handleSubmit} className="space-y-3">
+        <CardContent className="py-3 px-4">
+          <form onSubmit={handleSubmit} className="space-y-2">
             <div className="flex items-center gap-2 text-primary/60">
               <Focus size={14} />
               <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
             </div>
-            <Input
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder={t('focus.placeholder')}
-              className="border-primary/15 bg-transparent text-base placeholder:text-muted-foreground/40 focus-visible:ring-primary/20"
-              autoFocus
-            />
-            <div className="flex justify-end">
-              <Button type="submit" size="sm" disabled={!inputValue.trim()}>
-                {t('common.save')}
+            <div className="flex items-center gap-2">
+              <Input
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder={t('focus.placeholder')}
+                enterKeyHint="done"
+                className="flex-1 border-primary/15 bg-transparent text-base placeholder:text-muted-foreground/40 focus-visible:ring-primary/20"
+                autoFocus
+              />
+              <Button type="submit" size="icon" className="shrink-0" disabled={!inputValue.trim()} aria-label={t('common.save')}>
+                <Check size={18} />
               </Button>
             </div>
           </form>
@@ -88,24 +89,25 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   if (isEditing) {
     return (
       <Card className="border-primary/20 bg-primary/[0.03]">
-        <CardContent className="py-5 px-5">
-          <form onSubmit={handleSubmit} className="space-y-3">
+        <CardContent className="py-3 px-4">
+          <form onSubmit={handleSubmit} className="space-y-2">
             <div className="flex items-center gap-2 text-primary/60">
               <Focus size={14} />
               <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
             </div>
-            <Input
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              className="border-primary/15 bg-transparent text-base focus-visible:ring-primary/20"
-              autoFocus
-            />
-            <div className="flex gap-2 justify-end">
-              <Button type="button" size="sm" variant="ghost" onClick={handleCancelEdit}>
-                {t('common.cancel')}
+            <div className="flex items-center gap-2">
+              <Input
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                enterKeyHint="done"
+                className="flex-1 border-primary/15 bg-transparent text-base focus-visible:ring-primary/20"
+                autoFocus
+              />
+              <Button type="button" size="icon" variant="ghost" className="shrink-0" onClick={handleCancelEdit} aria-label={t('common.cancel')}>
+                <X size={18} />
               </Button>
-              <Button type="submit" size="sm" disabled={!inputValue.trim()}>
-                {t('common.save')}
+              <Button type="submit" size="icon" className="shrink-0" disabled={!inputValue.trim()} aria-label={t('common.save')}>
+                <Check size={18} />
               </Button>
             </div>
           </form>

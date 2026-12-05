@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Trash2, Edit2, Check, X, LogOut, Plus, Calendar } from 'lucide-react';
+import { Trash2, Edit2, Check, X, LogOut, Plus, Calendar, CreditCard, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -89,6 +90,17 @@ export default function Settings() {
         <h1 className="text-2xl font-bold text-foreground">{t('settings.title')}</h1>
         <p className="text-muted-foreground">{t('settings.subtitle')}</p>
       </div>
+
+      {/* Subscriptions */}
+      <Link to="/subscriptions" className="block">
+        <Card className="hover:bg-muted/40 transition-colors">
+          <CardContent className="flex items-center gap-3 py-4 px-5">
+            <CreditCard size={18} className="text-muted-foreground" />
+            <span className="flex-1 font-medium text-foreground">{t('nav.subscriptions')}</span>
+            <ChevronRight size={18} className="text-muted-foreground" />
+          </CardContent>
+        </Card>
+      </Link>
 
       {/* Account Info */}
       <Card>

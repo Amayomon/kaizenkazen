@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Calendar, CalendarDays, Settings, LogOut, CreditCard, BookOpen, PersonStanding } from 'lucide-react';
+import { Calendar, CalendarDays, Settings, LogOut, BookOpen, PersonStanding } from 'lucide-react';
+import { formatHeaderDate, getToday } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -20,7 +21,6 @@ export function Layout({ children }: LayoutProps) {
     { path: '/week', label: t('nav.week'), icon: CalendarDays },
     { path: '/stoa', label: t('nav.stoa'), icon: BookOpen },
     { path: '/body', label: t('nav.body'), icon: PersonStanding },
-    { path: '/subscriptions', label: t('nav.subscriptions'), icon: CreditCard },
   ];
 
   return (
@@ -31,6 +31,10 @@ export function Layout({ children }: LayoutProps) {
             <span className="text-5xl md:text-5xl text-4xl">○</span>
             <span className="font-semibold text-foreground font-sans text-2xl md:text-2xl text-lg text-center px-0">​K A I Z E Ň</span>
           </Link>
+
+          <span className="md:hidden text-sm text-muted-foreground/60 font-light tabular-nums">
+            {formatHeaderDate(getToday())}
+          </span>
 
           <nav className="hidden md:flex items-center gap-1">
             {navItems.map(({ path, label, icon: Icon }) => (

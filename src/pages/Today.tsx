@@ -54,7 +54,7 @@ export default function Today() {
   return (
     <div className="space-y-5 fade-in">
       {/* Header — date as calm context marker */}
-      <header className="pt-2 pb-1 md:pt-1 md:pb-0">
+      <header className="hidden md:block md:pt-1 md:pb-0">
         <p className="text-[11px] md:text-[10px] text-muted-foreground/35 pl-0.5 md:pl-1 md:tracking-[0.12em] font-light">{formatFullDate(getToday())}</p>
       </header>
 

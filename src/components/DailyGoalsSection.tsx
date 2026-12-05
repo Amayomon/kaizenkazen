@@ -3,7 +3,6 @@ import { Target, CheckCircle2, ChevronLeft, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HabitCheckbox } from '@/components/HabitCheckbox';
 import { AddItemForm } from '@/components/AddItemForm';
-import { EmptyState } from '@/components/EmptyState';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { getTodayDateString } from '@/lib/dates';
 import { cn } from '@/lib/utils';
@@ -151,11 +150,11 @@ export function DailyGoalsSection() {
         )}
 
         {activeGoals.length === 0 ? (
-          <EmptyState 
-            icon={Target} 
-            title={viewingYesterday ? t('daily.emptyYesterday') : t('daily.emptyToday')} 
-            description={viewingYesterday ? t('daily.emptyYesterdayDesc') : t('daily.emptyTodayDesc')}
-          />
+          <p className="py-2 text-sm text-muted-foreground/70 font-light">
+            {viewingYesterday
+              ? `${t('daily.emptyYesterday')} ${t('daily.emptyYesterdayDesc')}`
+              : `${t('daily.emptyToday')} ${t('daily.emptyTodayDesc')}`}
+          </p>
         ) : (
           activeGoals.map((goal, index) => {
             const isCompleted = isGoalCompleted(goal.id, targetDate);
