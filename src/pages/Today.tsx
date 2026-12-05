@@ -11,7 +11,12 @@ import { useHabits } from '@/hooks/useHabits';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { getTodayDateString } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { PhaseSwitch } from '@/components/PhaseSwitch';
+import { PrepareCard } from '@/components/PrepareCard';
+import { EveningReview } from '@/components/EveningReview';
+import { getAutoPhase, type DayPhase } from '@/lib/dayPhase';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function Today() {
@@ -19,6 +24,22 @@ export default function Today() {
   const [isFocusMode, setIsFocusMode] = useState(false);
   const { focus } = usePrimaryFocus();
   const { t } = useLanguage();
+  const isMobile = useIsMobile();
+  const [autoPhase, setAutoPhase] = useState<DayPhase>(() => getAutoPhase());
+  const [manualPhase, setManualPhase] = useState<DayPhase | null>(null);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      const next = getAutoPhase();
+      setAutoPhase((prev) => {
+        if (prev !== next) setManualPhase(null);
+        return next;
+      });
+    }, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const phase = manualPhase ?? autoPhase;
   const {
     activeHabits,
     isLoading: habitsLoading,
@@ -48,6 +69,48 @@ export default function Today() {
         taskText={focus.task_text}
         onFinish={() => setIsFocusMode(false)}
       />
+    );
+  }
+
+  if (isMobile) {
+    const heatmap = <HabitHeatmap activeHabits={activeHabits} getHabitLogs={getHabitLogs} />;
+    const quote = <DailySTOAQuote />;
+    return (
+      <div className="space-y-4 fade-in">
+        <PhaseSwitch value={phase} onChange={setManualPhase} />
+        <WeeklyRolloverPanel />
+
+        {phase === 'morning' && (
+          <>
+            {quote}
+            <DirectionBar />
+            <PrimaryFocusSection onStartFocus={() => setIsFocusMode(true)} />
+            <PrepareCard />
+            <HabitsSection />
+          </>
+        )}
+
+        {phase === 'day' && (
+          <>
+            <DirectionBar />
+            <PrimaryFocusSection onStartFocus={() => setIsFocusMode(true)} />
+            <HabitsSection />
+          </>
+        )}
+
+        {phase === 'evening' && (
+          <>
+            <EveningReview />
+            <HabitsSection />
+            <PrimaryFocusSection onStartFocus={() => setIsFocusMode(true)} />
+          </>
+        )}
+
+        <DailyGoalsSection />
+        <WeeklyGoalsSection />
+        {heatmap}
+        {phase !== 'morning' && <div className="pt-2">{quote}</div>}
+      </div>
     );
   }
 

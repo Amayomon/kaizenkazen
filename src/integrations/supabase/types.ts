@@ -228,6 +228,39 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_reflections: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          neglected: string | null
+          updated_at: string
+          user_id: string
+          went_badly: string | null
+          went_well: string | null
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          neglected?: string | null
+          updated_at?: string
+          user_id: string
+          went_badly?: string | null
+          went_well?: string | null
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          neglected?: string | null
+          updated_at?: string
+          user_id?: string
+          went_badly?: string | null
+          went_well?: string | null
+        }
+        Relationships: []
+      }
       focus_sessions: {
         Row: {
           completed: boolean
