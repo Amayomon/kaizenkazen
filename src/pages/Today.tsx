@@ -12,8 +12,6 @@ import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { getTodayDateString } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { useHeaderSlot } from '@/hooks/useHeaderSlot';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { PrepareCard } from '@/components/PrepareCard';
@@ -27,7 +25,6 @@ export default function Today() {
   const { focus } = usePrimaryFocus();
   const { t } = useLanguage();
   const isMobile = useIsMobile();
-  const headerSlot = useHeaderSlot();
   const [autoPhase, setAutoPhase] = useState<DayPhase>(() => getAutoPhase());
   const [manualPhase, setManualPhase] = useState<DayPhase | null>(null);
 
@@ -80,14 +77,8 @@ export default function Today() {
     const quote = <DailySTOAQuote />;
     return (
       <div className="space-y-3 fade-in">
-        {headerSlot
-          ? createPortal(
-              <div className="pb-2">
-                <PhaseSwitch value={phase} onChange={setManualPhase} />
-              </div>,
-              headerSlot,
-            )
-          : <PhaseSwitch value={phase} onChange={setManualPhase} />}
+        {/* Hangs directly under the header line */}
+        <PhaseSwitch value={phase} onChange={setManualPhase} attached />
         <WeeklyRolloverPanel />
 
         {phase === 'morning' && (

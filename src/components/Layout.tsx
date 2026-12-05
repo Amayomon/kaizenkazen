@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Calendar, CalendarDays, Settings, LogOut, BookOpen, PersonStanding } from 'lucide-react';
 import { formatHeaderDate, getToday } from '@/lib/dates';
@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { HeaderSlotContext } from '@/hooks/useHeaderSlot';
 
 interface LayoutProps {
   children: ReactNode;
@@ -16,7 +15,6 @@ export function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const { signOut } = useAuth();
   const { t } = useLanguage();
-  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
   const isToday = location.pathname === '/';
 
   const navItems = [
@@ -27,7 +25,6 @@ export function Layout({ children }: LayoutProps) {
   ];
 
   return (
-    <HeaderSlotContext.Provider value={headerSlot}>
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-50 glass border-b border-border">
         <div className="container flex items-center justify-between h-12 md:h-14 px-4">
@@ -91,11 +88,9 @@ export function Layout({ children }: LayoutProps) {
             </Tooltip>
           </div>
         </div>
-        {/* Mobile-only slot for page controls (Today's phase switch) */}
-        <div ref={setHeaderSlot} className="md:hidden container px-4 empty:hidden" />
       </header>
 
-      <main className={cn('flex-1 container px-4 pb-24 md:py-6', isToday ? 'pt-3' : 'pt-6')}>
+      <main className={cn('flex-1 container px-4 pb-24 md:py-6', isToday ? 'pt-0' : 'pt-6')}>
         {children}
       </main>
 
@@ -126,6 +121,5 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </nav>
     </div>
-    </HeaderSlotContext.Provider>
   );
 }
