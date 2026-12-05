@@ -3,6 +3,7 @@ import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { useMonthlyFocus } from '@/hooks/useMonthlyFocus';
 import { Compass, Navigation, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Link } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { getMonthName } from '@/lib/dates';
@@ -79,22 +80,26 @@ export function DirectionBar() {
     );
   }
 
+  const preview = hasMonthly ? focusText : compassText;
+
   return (
-    <div className="depth-1">
+    <section className="rounded-xl border border-foreground/10 bg-card px-4 py-3">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between py-2 text-left"
+        aria-expanded={isOpen}
+        className="w-full flex items-center gap-2 text-left"
       >
-        <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground/50 uppercase tracking-wider">
-          <Compass size={10} className="text-muted-foreground/35" />
-          <span>{t('direction.annualCompass')}</span>
-          <span className="text-muted-foreground/25">·</span>
-          <span>{t('direction.monthlyDirection')}</span>
-        </div>
+        <Compass size={14} className="text-muted-foreground/70 shrink-0" />
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground/80 shrink-0">
+          {t('direction.title')}
+        </span>
+        {!isOpen && preview && (
+          <span className="flex-1 min-w-0 truncate text-sm text-foreground/70">{preview}</span>
+        )}
         <ChevronDown
-          size={12}
+          size={16}
           className={cn(
-            'text-muted-foreground/35 transition-transform duration-200',
+            'ml-auto text-muted-foreground/60 transition-transform duration-200 shrink-0',
             isOpen && 'rotate-180'
           )}
         />
@@ -107,36 +112,33 @@ export function DirectionBar() {
         )}
       >
         <div className="overflow-hidden">
-          <div className="space-y-2.5 pb-2">
+          <div className="pt-3 space-y-3">
             <div>
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <Compass size={10} className="text-muted-foreground/35" />
-                <span className="text-[9px] font-medium text-muted-foreground/40 uppercase tracking-wider">
-                  {t('direction.annualCompass')}
-                </span>
+              <div className="text-[11px] uppercase tracking-wide text-muted-foreground/60 mb-0.5">
+                {t('direction.annualCompass')}
               </div>
               {hasCompass ? (
-                <p className="text-[13px] text-foreground/50 italic leading-relaxed">{compassText}</p>
+                <p className="text-sm text-foreground/85 leading-relaxed">{compassText}</p>
               ) : (
-                <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
+                <Link to="/settings" className="text-sm text-primary">{t('direction.setCompass')}</Link>
               )}
             </div>
-            <div>
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <Navigation size={10} className="text-muted-foreground/35" />
-                <span className="text-[9px] font-medium text-muted-foreground/40 uppercase tracking-wider">
-                  {monthName} – {t('direction.monthSuffix')}
-                </span>
+            <div className="border-t border-border/40 pt-3">
+              <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground/60 mb-0.5">
+                <Navigation size={11} />
+                <span>{monthName}</span>
               </div>
               {hasMonthly ? (
-                <p className="text-[13px] text-foreground/50 italic leading-relaxed">{focusText}</p>
+                <p className="text-sm text-foreground/85 leading-relaxed">{focusText}</p>
               ) : (
-                <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
+                <Link to="/settings" className="text-sm text-primary">
+                  {t('direction.setMonth', { month: monthName })}
+                </Link>
               )}
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
