@@ -103,6 +103,7 @@ const cs = {
   // Primary focus
   'focus.label': 'Hlavní úkol',
   'focus.placeholder': 'Co je dnes tvůj jediný nejdůležitější úkol?',
+  'focus.placeholderShort': 'Co je dnes nejdůležitější?',
   'focus.button': 'FOCUS',
   'focus.paused': 'Pozastaveno',
   'focus.running': 'Soustředění',
@@ -498,6 +499,7 @@ const en: Record<TranslationKey, string> = {
 
   'focus.label': 'Primary focus',
   'focus.placeholder': 'What is your single most important task today?',
+  'focus.placeholderShort': 'What matters most today?',
   'focus.button': 'FOCUS',
   'focus.paused': 'Paused',
   'focus.running': 'Focusing',
@@ -872,6 +874,7 @@ const ja: Record<TranslationKey, string> = {
 
   'focus.label': '今日の中心',
   'focus.placeholder': '今日の最も大切な一つの仕事は何ですか？',
+  'focus.placeholderShort': '今日一番大切なことは？',
   'focus.button': 'FOCUS',
   'focus.paused': '一時停止中',
   'focus.running': '集中中',

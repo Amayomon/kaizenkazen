@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Calendar, CalendarDays, Settings, LogOut, BookOpen, PersonStanding } from 'lucide-react';
 import { formatHeaderDate, getToday } from '@/lib/dates';
@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { HeaderSlotContext } from '@/hooks/useHeaderSlot';
 
 interface LayoutProps {
   children: ReactNode;
@@ -15,6 +16,8 @@ export function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const { signOut } = useAuth();
   const { t } = useLanguage();
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
+  const isToday = location.pathname === '/';
 
   const navItems = [
     { path: '/', label: t('nav.today'), icon: Calendar },
@@ -24,9 +27,10 @@ export function Layout({ children }: LayoutProps) {
   ];
 
   return (
+    <HeaderSlotContext.Provider value={headerSlot}>
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-50 glass border-b border-border">
-        <div className="container flex items-center justify-between h-14 px-4">
+        <div className="container flex items-center justify-between h-12 md:h-14 px-4">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-5xl md:text-5xl text-4xl">○</span>
             <span className="font-semibold text-foreground font-sans text-2xl md:text-2xl text-lg text-center px-0">​K A I Z E Ň</span>
@@ -87,9 +91,11 @@ export function Layout({ children }: LayoutProps) {
             </Tooltip>
           </div>
         </div>
+        {/* Mobile-only slot for page controls (Today's phase switch) */}
+        <div ref={setHeaderSlot} className="md:hidden container px-4 empty:hidden" />
       </header>
 
-      <main className="flex-1 container px-4 py-6 pb-24 md:pb-6">
+      <main className={cn('flex-1 container px-4 pb-24 md:py-6', isToday ? 'pt-3' : 'pt-6')}>
         {children}
       </main>
 
@@ -120,5 +126,6 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </nav>
     </div>
+    </HeaderSlotContext.Provider>
   );
 }

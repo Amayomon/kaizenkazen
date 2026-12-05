@@ -7,6 +7,7 @@ import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { useLongPress } from '@/hooks/useLongPress';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 interface PrimaryFocusSectionProps {
   onStartFocus?: () => void;
@@ -17,6 +18,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   const [inputValue, setInputValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const { t } = useLanguage();
+  const isMobile = useIsMobile();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,9 +63,10 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   if (!focus) {
     return (
       <Card className="border-dashed border-primary/15 bg-primary/[0.02]">
-        <CardContent className="py-3 px-4">
-          <form onSubmit={handleSubmit} className="space-y-2">
-            <div className="flex items-center gap-2 text-primary/60">
+        <CardContent className="py-2.5 md:py-3 px-3 md:px-4">
+          <form onSubmit={handleSubmit} className="md:space-y-2">
+            {/* Label hidden on mobile — the placeholder already says it */}
+            <div className="hidden md:flex items-center gap-2 text-primary/60">
               <Focus size={14} />
               <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
             </div>
@@ -71,7 +74,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               <Input
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder={t('focus.placeholder')}
+                placeholder={t(isMobile ? 'focus.placeholderShort' : 'focus.placeholder')}
                 enterKeyHint="done"
                 className="flex-1 border-primary/15 bg-transparent text-base placeholder:text-muted-foreground/40 focus-visible:ring-primary/20"
                 autoFocus

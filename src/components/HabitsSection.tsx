@@ -32,7 +32,7 @@ function HabitRow({
     <div
       {...longPressHandlers}
       className={cn(
-        'flex items-center justify-between gap-3 py-2 px-2 rounded-md transition-all select-none cursor-pointer habit-confirm',
+        'flex items-center justify-between gap-3 py-1.5 md:py-2 px-2 rounded-md transition-all select-none cursor-pointer habit-confirm',
         'hover:bg-muted/15',
         isCompleted && 'opacity-60'
       )}
@@ -126,13 +126,13 @@ export function HabitsSection() {
 
   return (
     <Card className="h-fit border-muted/50 bg-muted/5 depth-2">
-      <CardHeader className="pb-2 pt-4 px-4">
-        <CardTitle className="flex items-center gap-2 text-base text-muted-foreground">
-          <RefreshCw size={16} className="text-muted-foreground/60" />
+      <CardHeader className="pb-1 pt-3 px-4 md:pb-2 md:pt-4">
+        <CardTitle className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground/80 md:text-base md:font-semibold md:normal-case md:tracking-tight md:text-muted-foreground">
+          <RefreshCw size={14} className="text-muted-foreground/60 md:w-4 md:h-4" />
           {t('habits.title')}
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-0.5 px-4 pb-4">
+      <CardContent className="space-y-0.5 px-4 pb-3 md:pb-4">
         {showTooltip && activeHabits.length > 0 && (
           <div className="text-xs text-muted-foreground/60 bg-muted/10 rounded-md px-3 py-2 mb-2 flex items-center justify-between">
             <span>{t('habits.tooltip')}</span>

@@ -83,7 +83,7 @@ export function DirectionBar() {
   const preview = hasMonthly ? focusText : compassText;
 
   return (
-    <section className="rounded-xl border border-foreground/10 bg-card px-4 py-3">
+    <section className="rounded-xl border border-foreground/10 bg-card px-3.5 py-2.5">
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
@@ -112,24 +112,24 @@ export function DirectionBar() {
         )}
       >
         <div className="overflow-hidden">
-          <div className="pt-3 space-y-3">
+          <div className="pt-2 space-y-2">
             <div>
               <div className="text-[11px] uppercase tracking-wide text-muted-foreground/60 mb-0.5">
                 {t('direction.annualCompass')}
               </div>
               {hasCompass ? (
-                <p className="text-sm text-foreground/85 leading-relaxed">{compassText}</p>
+                <p className="text-[13px] text-foreground/85 leading-snug">{compassText}</p>
               ) : (
                 <Link to="/settings" className="text-sm text-primary">{t('direction.setCompass')}</Link>
               )}
             </div>
-            <div className="border-t border-border/40 pt-3">
+            <div className="border-t border-border/40 pt-2">
               <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground/60 mb-0.5">
                 <Navigation size={11} />
                 <span>{monthName}</span>
               </div>
               {hasMonthly ? (
-                <p className="text-sm text-foreground/85 leading-relaxed">{focusText}</p>
+                <p className="text-[13px] text-foreground/85 leading-snug">{focusText}</p>
               ) : (
                 <Link to="/settings" className="text-sm text-primary">
                   {t('direction.setMonth', { month: monthName })}
