@@ -11,7 +11,13 @@ export function DirectionBar() {
   const { compassText, isLoading: compassLoading } = useAnnualCompass();
   const { focusText, isLoading: monthlyLoading, currentMonth } = useMonthlyFocus();
   const isMobile = useIsMobile();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpenState] = useState(() => {
+    try { return localStorage.getItem('kaizen.directionOpen') !== 'false'; } catch { return true; }
+  });
+  const setIsOpen = (open: boolean) => {
+    setIsOpenState(open);
+    try { localStorage.setItem('kaizen.directionOpen', String(open)); } catch { /* ignore */ }
+  };
   const { t } = useLanguage();
 
   if (compassLoading || monthlyLoading) return null;

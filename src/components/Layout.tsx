@@ -55,6 +55,9 @@ export function Layout({ children }: LayoutProps) {
           </nav>
 
           <div className="hidden md:flex items-center gap-1">
+            <span className="text-sm text-muted-foreground/60 font-light tabular-nums mr-2">
+              {formatHeaderDate(getToday())}
+            </span>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Link

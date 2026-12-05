@@ -1,19 +1,15 @@
-import { useState } from 'react';
-import { Calendar, CheckCircle2, ChevronDown, ChevronUp, ArrowRight, Focus } from 'lucide-react';
+import { Calendar, CheckCircle2, ArrowRight, Focus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AddItemForm } from '@/components/AddItemForm';
-import { EmptyState } from '@/components/EmptyState';
 import { EditableItem } from '@/components/EditableItem';
 import { useWeeklyGoals } from '@/hooks/useWeeklyGoals';
 import { useDailyGoals } from '@/hooks/useDailyGoals';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export function WeeklyGoalsSection() {
-  const [isOpen, setIsOpen] = useState(false);
   const { t } = useLanguage();
 
   const {
@@ -55,10 +51,10 @@ export function WeeklyGoalsSection() {
 
   if (isLoading) {
     return (
-      <Card className="h-fit border-muted/30 bg-transparent">
+      <Card className="h-fit border-foreground/10 bg-card">
         <CardHeader className="pb-2 pt-4 px-4">
-          <CardTitle className="flex items-center gap-2 text-base text-muted-foreground/70">
-            <Calendar size={16} className="text-muted-foreground/50" />
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Calendar size={18} className="text-foreground" />
             {t('weekly.title')}
           </CardTitle>
         </CardHeader>
@@ -73,29 +69,18 @@ export function WeeklyGoalsSection() {
 
   return (
     <TooltipProvider>
-      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <Card className="h-fit border-muted/30 bg-transparent depth-1">
+        <Card className="h-fit border-foreground/10 bg-card depth-2">
           <CardHeader className="pb-2 pt-4 px-4">
-            <CollapsibleTrigger asChild>
-              <button className="flex items-center justify-between w-full group">
-                <CardTitle className="flex items-center gap-2 text-base text-muted-foreground/70">
-                  <Calendar size={16} className="text-muted-foreground/50" />
-                  {t('weekly.title')}
-                </CardTitle>
-                <span className="text-muted-foreground/40 group-hover:text-muted-foreground/60 transition-colors">
-                  {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                </span>
-              </button>
-            </CollapsibleTrigger>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Calendar size={18} className="text-foreground" />
+              {t('weekly.title')}
+            </CardTitle>
           </CardHeader>
-          <CollapsibleContent>
             <CardContent className="space-y-1.5 px-4 pb-4">
               {activeItems.length === 0 && completedItems.length === 0 ? (
-                <EmptyState
-                  icon={Calendar}
-                  title={t('weekly.empty')}
-                  description={t('weekly.emptyDesc')}
-                />
+                <p className="py-2 text-sm text-muted-foreground/70 font-light">
+                  {`${t('weekly.empty')}. ${t('weekly.emptyDesc')}.`}
+                </p>
               ) : (
                 activeItems.map((goal) => (
                   <EditableItem
@@ -112,7 +97,7 @@ export function WeeklyGoalsSection() {
                         onClick={() => toggleCompleted.mutate(goal.id)}
                         className="w-4 h-4 rounded-full border border-muted-foreground/20 hover:border-muted-foreground/40 flex items-center justify-center flex-shrink-0 transition-all"
                       />
-                      <span className="flex-1 text-sm text-muted-foreground/70 truncate">
+                      <span className="flex-1 text-sm text-foreground truncate">
                         {goal.name}
                       </span>
                       <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -180,9 +165,7 @@ export function WeeklyGoalsSection() {
                 </div>
               )}
             </CardContent>
-          </CollapsibleContent>
         </Card>
-      </Collapsible>
     </TooltipProvider>
   );
 }

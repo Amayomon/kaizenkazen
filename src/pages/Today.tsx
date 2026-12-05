@@ -9,7 +9,7 @@ import { WeeklyRolloverPanel } from '@/components/WeeklyRolloverPanel';
 import { FocusMode } from '@/components/FocusMode';
 import { useHabits } from '@/hooks/useHabits';
 import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
-import { getTodayDateString, formatFullDate, getToday } from '@/lib/dates';
+import { getTodayDateString } from '@/lib/dates';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -53,11 +53,6 @@ export default function Today() {
 
   return (
     <div className="space-y-5 fade-in">
-      {/* Header — date as calm context marker */}
-      <header className="hidden md:block md:pt-1 md:pb-0">
-        <p className="text-[11px] md:text-[10px] text-muted-foreground/35 pl-0.5 md:pl-1 md:tracking-[0.12em] font-light">{formatFullDate(getToday())}</p>
-      </header>
-
       {/* Weekly Rollover Panel */}
       <WeeklyRolloverPanel />
 
