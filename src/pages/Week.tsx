@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WeeklyReflection } from '@/components/WeeklyReflection';
 import { WeeklySummary } from '@/components/WeeklySummary';
+import { WeekEveningNotes } from '@/components/WeekEveningNotes';
 import { WeekHistory } from '@/components/WeekHistory';
 import { useWeeklyReview } from '@/hooks/useWeeklyReview';
 import { useHabits } from '@/hooks/useHabits';
@@ -77,6 +78,9 @@ export default function Week() {
           <span>{t('week.completedBadge')}</span>
         </div>
       )}
+
+      {/* Večerní zápisy z denní zkoušky */}
+      <WeekEveningNotes weekStart={weekStart} />
 
       {/* A. Reflection Section */}
       <Card className="border-border/50">

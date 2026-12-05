@@ -401,6 +401,12 @@ const cs = {
   'evening.save': 'Uložit den',
   'evening.saved': 'Den uložen',
   'evening.saveError': 'Uložení se nepovedlo.',
+  'weekNotes.title': 'Večerní zápisy',
+  'weekNotes.desc': 'Co sis během týdne zapsal ve večerní zkoušce',
+  'weekNotes.empty': 'Tento týden zatím žádné večerní zápisy.',
+  'weekNotes.well': 'Dobře',
+  'weekNotes.badly': 'Špatně',
+  'weekNotes.neglected': 'Opomněl',
 
   // Errors generic
   'err.notAuth': 'Nejste přihlášeni',
@@ -769,6 +775,12 @@ const en: Record<TranslationKey, string> = {
   'evening.save': 'Save the day',
   'evening.saved': 'Day saved',
   'evening.saveError': 'Could not save.',
+  'weekNotes.title': 'Evening notes',
+  'weekNotes.desc': 'What you wrote in your evening reviews this week',
+  'weekNotes.empty': 'No evening notes this week yet.',
+  'weekNotes.well': 'Well',
+  'weekNotes.badly': 'Wrong',
+  'weekNotes.neglected': 'Left undone',
 
   'err.notAuth': 'Not authenticated',
   'err.generic': 'Something went wrong.',
@@ -1134,6 +1146,12 @@ const ja: Record<TranslationKey, string> = {
   'evening.save': '一日を保存',
   'evening.saved': '保存しました',
   'evening.saveError': '保存できませんでした。',
+  'weekNotes.title': '夜の記録',
+  'weekNotes.desc': '今週の夜の振り返りで書いたこと',
+  'weekNotes.empty': '今週の夜の記録はまだありません。',
+  'weekNotes.well': '良かった',
+  'weekNotes.badly': '悪かった',
+  'weekNotes.neglected': 'やり残し',
 
   'err.notAuth': 'ログインしていません',
   'err.generic': '問題が発生しました。',
