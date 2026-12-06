@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { getMonthName } from '@/lib/dates';
+import { MonthlyDirectionInline } from '@/components/MonthlyDirection';
 
 export function DirectionBar() {
   const { compassText, isLoading: compassLoading } = useAnnualCompass();
@@ -67,11 +68,7 @@ export function DirectionBar() {
                 )}
               </div>
               <div>
-                {hasMonthly ? (
-                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-3">{focusText}</p>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
-                )}
+                <MonthlyDirectionInline textClassName="text-xs text-foreground/45 italic leading-relaxed line-clamp-3" />
               </div>
             </div>
           </div>
@@ -128,13 +125,7 @@ export function DirectionBar() {
                 <Navigation size={11} />
                 <span>{monthName}</span>
               </div>
-              {hasMonthly ? (
-                <p className="text-[13px] text-foreground/85 leading-snug">{focusText}</p>
-              ) : (
-                <Link to="/settings" className="text-sm text-primary">
-                  {t('direction.setMonth', { month: monthName })}
-                </Link>
-              )}
+              <MonthlyDirectionInline textClassName="text-[13px] text-foreground/85 leading-snug" />
             </div>
           </div>
         </div>
