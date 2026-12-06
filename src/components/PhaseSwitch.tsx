@@ -44,7 +44,7 @@ export function PhaseSwitch({ value, onChange, attached = false, size = 'sm' }: 
                   aria-label={t(`phase.${p}` as TranslationKey)}
                   onClick={() => onChange(p)}
                   className={cn(
-                    'flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors',
+                    'flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm transition-colors',
                     active
                       ? 'border-border/60 bg-card font-bold text-foreground shadow-sm'
                       : 'border-transparent text-foreground/70 hover:text-foreground',
@@ -52,13 +52,17 @@ export function PhaseSwitch({ value, onChange, attached = false, size = 'sm' }: 
                 >
                   <Icon size={15} strokeWidth={1.75} />
                   <span className="hidden lg:inline">{t(`phase.${p}` as TranslationKey)}</span>
-                  <span className="hidden xl:inline text-[11px] font-normal text-foreground/60 tabular-nums">{phaseRange(p, times)}</span>
                 </button>
               );
             })}
           </div>
         </TooltipTrigger>
-        <TooltipContent side="bottom"><p>{t('phase.autoHint')}</p></TooltipContent>
+        <TooltipContent side="bottom" className="space-y-1">
+          <p className="tabular-nums">
+            {PHASES.map((p) => `${t(`phase.${p}` as TranslationKey)} ${phaseRange(p, times)}`).join(' · ')}
+          </p>
+          <p className="text-muted-foreground">{t('phase.autoHint')}</p>
+        </TooltipContent>
       </Tooltip>
     );
   }

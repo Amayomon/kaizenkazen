@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Calendar, CalendarDays, Settings, LogOut, BookOpen, PersonStanding } from 'lucide-react';
+import { Calendar, CalendarDays, Settings, LogOut, BookOpen, PersonStanding, Wind } from 'lucide-react';
 import { formatHeaderDate, getToday } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,6 +24,7 @@ export function Layout({ children }: LayoutProps) {
     { path: '/', label: t('nav.today'), icon: Calendar },
     { path: '/week', label: t('nav.week'), icon: CalendarDays },
     { path: '/stoa', label: t('nav.stoa'), icon: BookOpen },
+    { path: '/dech', label: t('nav.breath'), icon: Wind },
     { path: '/body', label: t('nav.body'), icon: PersonStanding },
   ];
 
@@ -32,7 +33,7 @@ export function Layout({ children }: LayoutProps) {
       <header className="sticky top-0 z-50 glass border-b border-border">
         <div className="container flex items-center justify-between h-12 md:h-14 px-4">
           <div className="flex items-center gap-6 xl:gap-8">
-          <Link to="/" className="flex items-center gap-2">
+          <Link to="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <span className="text-5xl md:text-5xl text-4xl">○</span>
             <span className="font-semibold text-foreground font-sans text-2xl md:text-2xl text-lg text-center px-0">​K A I Z E Ň</span>
           </Link>
@@ -80,7 +81,7 @@ export function Layout({ children }: LayoutProps) {
                 <div aria-hidden className="mx-3 h-6 w-px bg-border" />
               </>
             )}
-            <span className="text-sm text-muted-foreground/60 font-light tabular-nums mr-2">
+            <span className="text-sm text-muted-foreground/60 font-light tabular-nums mr-2 whitespace-nowrap">
               {formatHeaderDate(getToday())}
             </span>
             <Tooltip>
@@ -134,7 +135,7 @@ export function Layout({ children }: LayoutProps) {
               key={path}
               to={path}
               className={cn(
-                'flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium transition-colors',
+                'flex flex-col items-center gap-1 px-1.5 py-2 rounded-lg text-[11px] font-medium transition-colors',
                 location.pathname === path ? 'text-primary' : 'text-muted-foreground'
               )}
             >

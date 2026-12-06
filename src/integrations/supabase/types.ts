@@ -255,6 +255,33 @@ export type Database = {
         }
         Relationships: []
       }
+      breath_sessions: {
+        Row: {
+          created_at: string
+          date: string
+          duration_seconds: number
+          id: string
+          technique: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          duration_seconds: number
+          id?: string
+          technique: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          duration_seconds?: number
+          id?: string
+          technique?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_reflections: {
         Row: {
           created_at: string

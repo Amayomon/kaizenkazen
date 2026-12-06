@@ -14,6 +14,7 @@ import Week from "./pages/Week";
 
 import STOA from "./pages/STOA";
 import Body from "./pages/Body";
+import Breath from "./pages/Breath";
 import Subscriptions from "./pages/Subscriptions";
 import Settings from "./pages/Settings";
 import About from "./pages/About";
@@ -70,6 +71,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <STOA />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dech"
+              element={
+                <ProtectedRoute>
+                  <Breath />
                 </ProtectedRoute>
               }
             />

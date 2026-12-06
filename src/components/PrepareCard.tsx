@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useDailyIntention } from '@/hooks/useDailyIntention';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { BreathShortcut } from '@/components/BreathShortcut';
 
 // Ranní praemeditatio malorum — ukládá se do daily_intentions
 export function PrepareCard() {
@@ -45,6 +46,7 @@ export function PrepareCard() {
           aria-label={t('prepare.label')}
           className="border-border/40 bg-transparent text-base md:h-14 md:rounded-xl md:px-4 md:text-lg placeholder:text-muted-foreground/40"
         />
+        <BreathShortcut technique="box" />
       </CardContent>
     </Card>
   );

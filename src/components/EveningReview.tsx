@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useDailyReflection, type ReflectionInput } from '@/hooks/useDailyReflection';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { BreathShortcut } from '@/components/BreathShortcut';
 
 const EMPTY: ReflectionInput = { went_well: '', went_badly: '', neglected: '' };
 
@@ -76,7 +77,8 @@ export function EveningReview() {
             </label>
           ))}
         </div>
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <BreathShortcut technique="478" label="breath.shortcutEvening" />
           <Button size="sm" variant="outline" onClick={handleSave} disabled={save.isPending} className="md:h-11 md:px-5 md:font-bold">
             {t('evening.save')}
           </Button>
