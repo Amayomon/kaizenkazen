@@ -14,7 +14,7 @@ interface PrimaryFocusSectionProps {
 }
 
 export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) {
-  const { focus, isLoading, setFocus } = usePrimaryFocus();
+  const { focus, isLoading, setFocus, toggleCompleted } = usePrimaryFocus();
   const [inputValue, setInputValue] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const { t } = useLanguage();
@@ -63,23 +63,24 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
   if (!focus) {
     return (
       <Card className="border-dashed border-primary/15 bg-primary/[0.02]">
-        <CardContent className="py-2.5 md:py-3 px-3 md:px-4">
-          <form onSubmit={handleSubmit} className="md:space-y-2">
+        <CardContent className="py-2.5 md:py-5 px-3 md:px-6">
+          <form onSubmit={handleSubmit} className="md:space-y-3.5">
             {/* Label hidden on mobile — the placeholder already says it */}
-            <div className="hidden md:flex items-center gap-2 text-primary/60">
-              <Focus size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
+            <div className="hidden md:flex items-center gap-2 text-primary">
+              <Focus size={15} strokeWidth={1.75} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em]">{t('focus.label')}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 md:gap-3">
               <Input
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={t(isMobile ? 'focus.placeholderShort' : 'focus.placeholder')}
                 enterKeyHint="done"
-                className="flex-1 border-primary/15 bg-transparent text-base placeholder:text-muted-foreground/40 focus-visible:ring-primary/20"
+                aria-label={t('focus.label')}
+                className="flex-1 border-primary/15 bg-transparent text-base md:h-14 md:rounded-xl md:bg-card md:px-4 md:text-xl placeholder:text-muted-foreground/40 focus-visible:ring-primary/20"
                 autoFocus
               />
-              <Button type="submit" size="icon" className="shrink-0" disabled={!inputValue.trim()} aria-label={t('common.save')}>
+              <Button type="submit" size="icon" className="shrink-0 md:h-14 md:w-14 md:rounded-xl" disabled={!inputValue.trim()} aria-label={t('common.save')}>
                 <Check size={18} />
               </Button>
             </div>
@@ -121,7 +122,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
 
   return (
     <Card className="group border-primary/20 bg-primary/[0.03] transition-colors">
-      <CardContent className="py-5 px-5 md:py-3 md:px-5">
+      <CardContent className="py-5 px-5 md:py-5 md:px-7">
         <div className="flex flex-col items-center text-center gap-3 md:hidden">
           <div className="flex items-center gap-2 text-primary/50">
             <Focus size={14} />
@@ -146,36 +147,50 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
           </Button>
         </div>
 
-        <div className="hidden md:flex items-center gap-4">
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="flex items-center gap-2 text-primary/50 shrink-0">
-              <Focus size={14} />
-              <span className="text-xs font-medium uppercase tracking-wide">{t('focus.label')}</span>
-            </div>
-            <div className="relative flex-1 min-w-0">
-              <p className="text-base font-semibold text-foreground truncate cursor-default">
-                {focus.task_text}
-              </p>
-              <button
-                onClick={handleStartEdit}
-                className={cn(
-                  'flex items-center gap-1.5 absolute -right-1 top-1/2 -translate-y-1/2',
-                  'px-2 py-1 rounded text-xs text-muted-foreground/0 group-hover:text-muted-foreground/60',
-                  'hover:text-foreground hover:bg-muted/30 transition-all duration-150'
-                )}
-              >
-                <Pencil size={12} />
-                <span>{t('common.edit')}</span>
-              </button>
-            </div>
+        <div className="hidden md:flex flex-col gap-4 py-2">
+          <div className="flex items-center gap-2 text-primary">
+            <Focus size={15} strokeWidth={1.75} />
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em]">{t('focus.label')}</span>
           </div>
-          <Button
-            onClick={onStartFocus}
-            size="sm"
-            className="font-bold tracking-wider text-sm px-6 shrink-0 animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
-          >
-            {t('focus.button')}
-          </Button>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => toggleCompleted.mutate()}
+              disabled={toggleCompleted.isPending}
+              aria-pressed={focus.is_completed}
+              aria-label={t('focus.markDone')}
+              className={cn(
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-primary transition-colors',
+                focus.is_completed ? 'bg-primary text-primary-foreground' : 'text-transparent hover:text-primary/40',
+              )}
+            >
+              <Check size={20} />
+            </button>
+            <p
+              className={cn(
+                'flex-1 min-w-0 text-[28px] font-bold leading-snug break-words cursor-default',
+                focus.is_completed ? 'text-foreground/50 line-through' : 'text-foreground',
+              )}
+            >
+              {focus.task_text}
+            </p>
+            <Button
+              variant="ghost"
+              onClick={handleStartEdit}
+              className="h-11 shrink-0 gap-2 text-sm font-normal text-foreground/70 hover:text-foreground"
+            >
+              <Pencil size={14} />
+              {t('common.edit')}
+            </Button>
+            {!focus.is_completed && (
+              <Button
+                onClick={onStartFocus}
+                className="h-[52px] shrink-0 rounded-full px-8 py-3.5 font-bold tracking-[0.16em] text-base animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
+              >
+                {t('focus.button')}
+              </Button>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>

@@ -1,22 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Check, Moon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { useHabits } from '@/hooks/useHabits';
-import { usePrimaryFocus } from '@/hooks/usePrimaryFocus';
 import { useDailyReflection, type ReflectionInput } from '@/hooks/useDailyReflection';
-import { getTodayDateString } from '@/lib/dates';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const EMPTY: ReflectionInput = { went_well: '', went_badly: '', neglected: '' };
 
+// Senecova večerní zkouška — bez skóre a hodnocení dne, jen tři otázky.
 export function EveningReview() {
   const { t } = useLanguage();
-  const today = getTodayDateString();
-  const { activeHabits, isHabitCompleted } = useHabits();
-  const { focus } = usePrimaryFocus();
+  const isMobile = useIsMobile();
   const { reflection, isLoading, save } = useDailyReflection();
   const [form, setForm] = useState<ReflectionInput>(EMPTY);
 
@@ -29,13 +26,6 @@ export function EveningReview() {
       });
     }
   }, [reflection, isLoading]);
-
-  const done = activeHabits.filter((h) => isHabitCompleted(h.id, today)).length;
-  const focusLabel = !focus
-    ? t('evening.focusNone')
-    : focus.is_completed
-      ? t('evening.focusDone')
-      : t('evening.focusNotDone');
 
   const handleSave = () => {
     save.mutate(form, {
@@ -50,55 +40,48 @@ export function EveningReview() {
     { key: 'neglected', label: t('evening.q3') },
   ];
 
-  return (
-    <div className="space-y-3">
-      <Card className="border-foreground/10 bg-card">
-        <CardContent className="py-3 px-4">
-          <div className="flex items-center gap-2 text-muted-foreground/70 mb-2">
-            <Moon size={14} />
-            <span className="text-xs font-medium uppercase tracking-wide">{t('evening.summary')}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-muted/40 px-3 py-2">
-              <div className="text-xs text-muted-foreground">{t('evening.habits')}</div>
-              <div className="text-base font-medium tabular-nums">{done} / {activeHabits.length}</div>
-            </div>
-            <div className="rounded-lg bg-muted/40 px-3 py-2">
-              <div className="text-xs text-muted-foreground">{t('evening.focus')}</div>
-              <div className="text-base font-medium flex items-center gap-1">
-                {focus?.is_completed && <Check size={16} className="text-primary" />}
-                {focusLabel}
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+  const fieldClass =
+    'border-border/40 bg-transparent text-base placeholder:text-muted-foreground/40';
 
-      <Card className="border-foreground/10 bg-card" style={{ borderLeft: '3px solid #0F6E56' }}>
-        <CardContent className="py-3 px-4 space-y-3">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground/70">
-            {t('evening.title')}
-          </span>
+  return (
+    <Card className="border-foreground/10 bg-card md:rounded-2xl" style={{ borderLeft: '3px solid #0F6E56' }}>
+      <CardContent className="py-3 px-4 space-y-3 md:py-5 md:px-6 md:space-y-4">
+        <span className="block text-xs font-medium uppercase tracking-wide text-muted-foreground/70 md:text-[11px] md:font-bold md:tracking-[0.14em] md:text-foreground/60">
+          {t('evening.title')}
+        </span>
+        <div className="space-y-3 md:grid md:grid-cols-3 md:gap-5 md:space-y-0">
           {questions.map((q) => (
-            <label key={q.key} className="block space-y-1">
-              <span className="text-sm text-foreground">{q.label}</span>
-              <Input
-                value={form[q.key]}
-                onChange={(e) => setForm((f) => ({ ...f, [q.key]: e.target.value }))}
-                placeholder={t('evening.placeholder')}
-                maxLength={200}
-                disabled={isLoading}
-                className="border-border/40 bg-transparent text-base placeholder:text-muted-foreground/40"
-              />
+            <label key={q.key} className="block space-y-1 md:space-y-2">
+              <span className="text-sm text-foreground md:text-[15px]">{q.label}</span>
+              {isMobile ? (
+                <Input
+                  value={form[q.key]}
+                  onChange={(e) => setForm((f) => ({ ...f, [q.key]: e.target.value }))}
+                  placeholder={t('evening.placeholder')}
+                  maxLength={200}
+                  disabled={isLoading}
+                  className={fieldClass}
+                />
+              ) : (
+                <Textarea
+                  value={form[q.key]}
+                  onChange={(e) => setForm((f) => ({ ...f, [q.key]: e.target.value }))}
+                  placeholder={t('evening.placeholder')}
+                  maxLength={200}
+                  rows={3}
+                  disabled={isLoading}
+                  className={`${fieldClass} resize-none rounded-xl`}
+                />
+              )}
             </label>
           ))}
-          <div className="flex justify-end">
-            <Button size="sm" variant="outline" onClick={handleSave} disabled={save.isPending}>
-              {t('evening.save')}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={handleSave} disabled={save.isPending} className="md:h-11 md:px-5 md:font-bold">
+            {t('evening.save')}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -1,4 +1,4 @@
-import { DirectionBar } from '@/components/DirectionBar';
+import { DirectionBar, DirectionCard, DirectionCompact } from '@/components/DirectionBar';
 import { DailySTOAQuote } from '@/components/DailySTOAQuote';
 import { HabitHeatmap } from '@/components/HabitHeatmap';
 import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
@@ -40,6 +40,12 @@ export default function Today() {
   }, []);
 
   const phase = manualPhase ?? autoPhase;
+
+  // Desktop: kompas je ráno rozbalený, přes den a večer sbalený do jednoho řádku.
+  const [directionOpen, setDirectionOpen] = useState(phase === 'morning');
+  useEffect(() => {
+    setDirectionOpen(phase === 'morning');
+  }, [phase]);
   const {
     activeHabits,
     isLoading: habitsLoading,
@@ -115,16 +121,40 @@ export default function Today() {
     );
   }
 
+  const startFocus = () => setIsFocusMode(true);
+  const focusSection = <PrimaryFocusSection onStartFocus={startFocus} />;
+
   return (
     <div className="space-y-5 fade-in">
-      {/* Weekly Rollover Panel */}
       <WeeklyRolloverPanel />
 
-      {/* Roční kompas | Směr měsíce */}
-      <DirectionBar />
+      {/* Ráno · Den · Večer + směr */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <PhaseSwitch value={phase} onChange={setManualPhase} size="lg" />
+        {directionOpen ? (
+          <p className="text-[13px] text-foreground/60">{t('phase.autoHint')}</p>
+        ) : (
+          <DirectionCompact onExpand={() => setDirectionOpen(true)} />
+        )}
+      </div>
 
-      {/* Primary Focus - The most important task */}
-      <PrimaryFocusSection onStartFocus={() => setIsFocusMode(true)} />
+      {phase === 'morning' ? (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {directionOpen && (
+            <DirectionCard onCollapse={() => setDirectionOpen(false)} className="lg:col-span-2" />
+          )}
+          <div className={directionOpen ? '' : 'lg:col-span-3'}>
+            <DailySTOAQuote />
+          </div>
+          <div className="lg:col-span-2">{focusSection}</div>
+          <PrepareCard />
+        </div>
+      ) : (
+        <>
+          {directionOpen && <DirectionCard onCollapse={() => setDirectionOpen(false)} />}
+          {phase === 'day' ? focusSection : <EveningReview />}
+        </>
+      )}
 
       {/* Three Column Layout */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -139,15 +169,12 @@ export default function Today() {
         getHabitLogs={getHabitLogs}
       />
 
-      {/* Zápis ze STOA — quiet reflective closing of the day */}
-      <div className="pt-2">
-        <DailySTOAQuote />
-      </div>
-
-
-
-
-
+      {/* Zápis ze STOA — ráno je nahoře, jinak tiché zakončení stránky */}
+      {phase !== 'morning' && (
+        <div className="pt-2">
+          <DailySTOAQuote />
+        </div>
+      )}
 
 
       {/* Quiet motivational reminder */}
