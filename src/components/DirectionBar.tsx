@@ -102,14 +102,14 @@ export function DirectionCard({ onCollapse, className }: { onCollapse?: () => vo
   const monthName = getMonthName(currentMonth - 1);
 
   return (
-    <section className={cn('relative grid grid-cols-2 gap-7 rounded-2xl border border-border/60 bg-card px-6 py-5', className)}>
+    <section className={cn('relative grid grid-cols-2 gap-7 rounded-2xl border border-border/60 bg-card px-5 py-4', className)}>
       <div className="space-y-2.5">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/60">
           <Compass size={15} strokeWidth={1.75} />
           {t('direction.annualCompass')}
         </div>
         {compassText ? (
-          <p className="text-lg leading-relaxed text-foreground/85">{compassText}</p>
+          <p className="text-sm leading-relaxed text-foreground/85">{compassText}</p>
         ) : (
           <Link to="/settings" className="text-sm text-primary">{t('direction.setCompass')}</Link>
         )}
@@ -120,7 +120,7 @@ export function DirectionCard({ onCollapse, className }: { onCollapse?: () => vo
           <span className="capitalize">{monthName}</span>
         </div>
         {focusText ? (
-          <p className="text-lg leading-relaxed text-foreground/85">{focusText}</p>
+          <p className="text-sm leading-relaxed text-foreground/85">{focusText}</p>
         ) : (
           <Link to="/settings" className="text-sm text-primary">{t('direction.setMonth', { month: monthName })}</Link>
         )}
@@ -154,7 +154,7 @@ export function DirectionCompact({ onExpand }: { onExpand: () => void }) {
     <button
       onClick={onExpand}
       aria-expanded={false}
-      className="flex h-11 min-w-0 max-w-[780px] items-center gap-3 rounded-xl border border-border/60 bg-card px-3.5 text-sm text-foreground/85 transition-colors hover:border-border"
+      className="flex h-11 w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3.5 text-left text-sm text-foreground/85 transition-colors hover:border-border"
     >
       {compassText && (
         <>
@@ -169,7 +169,7 @@ export function DirectionCompact({ onExpand }: { onExpand: () => void }) {
           <span className="shrink-0 whitespace-nowrap">{focusText}</span>
         </>
       )}
-      <ChevronDown size={15} className="shrink-0 text-foreground/60" />
+      <ChevronDown size={15} className="ml-auto shrink-0 text-foreground/60" />
     </button>
   );
 }

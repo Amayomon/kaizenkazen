@@ -116,9 +116,7 @@ export default function Today() {
 
       {/* Fáze se na PC přepínají v horní liště; tady jen sbalený směr */}
       {!directionOpen && (
-        <div className="flex">
-          <DirectionCompact onExpand={() => setDirectionOpen(true)} />
-        </div>
+        <DirectionCompact onExpand={() => setDirectionOpen(true)} />
       )}
 
       {phase === 'morning' ? (
