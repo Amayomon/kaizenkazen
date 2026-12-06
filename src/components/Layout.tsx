@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { PhaseSwitch } from '@/components/PhaseSwitch';
+import { useDayPhase } from '@/hooks/useDayPhase';
 
 interface LayoutProps {
   children: ReactNode;
@@ -16,6 +18,7 @@ export function Layout({ children }: LayoutProps) {
   const { signOut } = useAuth();
   const { t } = useLanguage();
   const isToday = location.pathname === '/';
+  const { phase, setPhase } = useDayPhase();
 
   const navItems = [
     { path: '/', label: t('nav.today'), icon: Calendar },
@@ -28,34 +31,55 @@ export function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-50 glass border-b border-border">
         <div className="container flex items-center justify-between h-12 md:h-14 px-4">
+          <div className="flex items-center gap-6 xl:gap-8">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-5xl md:text-5xl text-4xl">○</span>
             <span className="font-semibold text-foreground font-sans text-2xl md:text-2xl text-lg text-center px-0">​K A I Z E Ň</span>
           </Link>
 
+          <nav className="hidden md:flex items-center gap-1">
+            {navItems.map(({ path, label, icon: Icon }) => {
+              // Na Dnes je v liště i přepínač fází: na užších obrazovkách zůstanou jen ikony
+              const compact = isToday;
+              const link = (
+                <Link
+                  key={path}
+                  to={path}
+                  aria-label={label}
+                  className={cn(
+                    'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                    location.pathname === path
+                      ? 'nav-active'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  )}
+                >
+                  <Icon size={18} />
+                  <span className={cn(compact && 'hidden xl:inline')}>{label}</span>
+                </Link>
+              );
+              if (!compact) return link;
+              return (
+                <Tooltip key={path}>
+                  <TooltipTrigger asChild>{link}</TooltipTrigger>
+                  <TooltipContent side="bottom" className="xl:hidden"><p>{label}</p></TooltipContent>
+                </Tooltip>
+              );
+            })}
+          </nav>
+          </div>
+
           <span className="md:hidden text-sm text-muted-foreground/60 font-light tabular-nums">
             {formatHeaderDate(getToday())}
           </span>
 
-          <nav className="hidden md:flex items-center gap-1">
-            {navItems.map(({ path, label, icon: Icon }) => (
-              <Link
-                key={path}
-                to={path}
-                className={cn(
-                  'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                  location.pathname === path
-                    ? 'nav-active'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                )}
-              >
-                <Icon size={18} />
-                {label}
-              </Link>
-            ))}
-          </nav>
-
           <div className="hidden md:flex items-center gap-1">
+            {/* Fáze dne jen na stránce Dnes — jinde nic nepřepíná */}
+            {isToday && (
+              <>
+                <PhaseSwitch value={phase} onChange={setPhase} size="header" />
+                <div aria-hidden className="mx-3 h-6 w-px bg-border" />
+              </>
+            )}
             <span className="text-sm text-muted-foreground/60 font-light tabular-nums mr-2">
               {formatHeaderDate(getToday())}
             </span>

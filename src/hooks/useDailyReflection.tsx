@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { getTodayDateString } from '@/lib/dates';
+import { DEFAULT_PHASE_TIMES } from '@/lib/dayPhase';
+import { usePhaseTimes } from './useDayPhase';
 
 export interface ReflectionInput {
   went_well: string;
@@ -9,10 +11,10 @@ export interface ReflectionInput {
   neglected: string;
 }
 
-// Po půlnoci (do 5:00) patří večerní zkouška ještě ke včerejšku.
-export function getReflectionDate(): string {
+// Po půlnoci (do začátku rána) patří večerní zkouška ještě ke včerejšku.
+export function getReflectionDate(morningStart: number = DEFAULT_PHASE_TIMES.morning): string {
   const now = new Date();
-  if (now.getHours() < 5) {
+  if (now.getHours() * 60 + now.getMinutes() < morningStart) {
     const d = new Date(now);
     d.setDate(d.getDate() - 1);
     const y = d.getFullYear();
@@ -26,7 +28,8 @@ export function getReflectionDate(): string {
 export function useDailyReflection() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const date = getReflectionDate();
+  const { times } = usePhaseTimes();
+  const date = getReflectionDate(times.morning);
   const key = ['daily-reflection', user?.id, date];
 
   const query = useQuery({

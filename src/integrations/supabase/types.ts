@@ -228,6 +228,33 @@ export type Database = {
         }
         Relationships: []
       }
+      day_phase_settings: {
+        Row: {
+          created_at: string
+          day_start: number
+          evening_start: number
+          morning_start: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day_start?: number
+          evening_start?: number
+          morning_start?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day_start?: number
+          evening_start?: number
+          morning_start?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_reflections: {
         Row: {
           created_at: string

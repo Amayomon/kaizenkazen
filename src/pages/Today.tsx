@@ -16,7 +16,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { PrepareCard } from '@/components/PrepareCard';
 import { EveningReview } from '@/components/EveningReview';
-import { getAutoPhase, type DayPhase } from '@/lib/dayPhase';
+import { useDayPhase } from '@/hooks/useDayPhase';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function Today() {
@@ -25,21 +25,7 @@ export default function Today() {
   const { focus } = usePrimaryFocus();
   const { t } = useLanguage();
   const isMobile = useIsMobile();
-  const [autoPhase, setAutoPhase] = useState<DayPhase>(() => getAutoPhase());
-  const [manualPhase, setManualPhase] = useState<DayPhase | null>(null);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      const next = getAutoPhase();
-      setAutoPhase((prev) => {
-        if (prev !== next) setManualPhase(null);
-        return next;
-      });
-    }, 60_000);
-    return () => clearInterval(id);
-  }, []);
-
-  const phase = manualPhase ?? autoPhase;
+  const { phase, setPhase } = useDayPhase();
 
   // Desktop: kompas je ráno rozbalený, přes den a večer sbalený do jednoho řádku.
   const [directionOpen, setDirectionOpen] = useState(phase === 'morning');
@@ -84,7 +70,7 @@ export default function Today() {
     return (
       <div className="space-y-3 fade-in">
         {/* Hangs directly under the header line */}
-        <PhaseSwitch value={phase} onChange={setManualPhase} attached />
+        <PhaseSwitch value={phase} onChange={setPhase} attached />
         <WeeklyRolloverPanel />
 
         {phase === 'morning' && (
@@ -128,15 +114,12 @@ export default function Today() {
     <div className="space-y-5 fade-in">
       <WeeklyRolloverPanel />
 
-      {/* Ráno · Den · Večer + směr */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <PhaseSwitch value={phase} onChange={setManualPhase} size="lg" />
-        {directionOpen ? (
-          <p className="text-[13px] text-foreground/60">{t('phase.autoHint')}</p>
-        ) : (
+      {/* Fáze se na PC přepínají v horní liště; tady jen sbalený směr */}
+      {!directionOpen && (
+        <div className="flex">
           <DirectionCompact onExpand={() => setDirectionOpen(true)} />
-        )}
-      </div>
+        </div>
+      )}
 
       {phase === 'morning' ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
