@@ -28,11 +28,11 @@ export function PrepareCard() {
   };
 
   return (
-    <Card className="border-foreground/10 bg-card">
-      <CardContent className="py-3 px-4 space-y-2">
-        <div className="flex items-center gap-2 text-muted-foreground/70">
+    <Card className="border-foreground/10 bg-card md:rounded-2xl">
+      <CardContent className="py-3 px-4 space-y-2 md:py-5 md:px-6 md:space-y-3.5">
+        <div className="flex items-center gap-2 text-muted-foreground/70 md:text-foreground/60">
           <Shield size={14} />
-          <span className="text-xs font-medium uppercase tracking-wide">{t('prepare.label')}</span>
+          <span className="text-xs font-medium uppercase tracking-wide md:text-[11px] md:font-bold md:tracking-[0.14em]">{t('prepare.label')}</span>
         </div>
         <Input
           value={value}
@@ -42,7 +42,8 @@ export function PrepareCard() {
           maxLength={160}
           enterKeyHint="done"
           disabled={isLoading}
-          className="border-border/40 bg-transparent text-base placeholder:text-muted-foreground/40"
+          aria-label={t('prepare.label')}
+          className="border-border/40 bg-transparent text-base md:h-14 md:rounded-xl md:px-4 md:text-lg placeholder:text-muted-foreground/40"
         />
       </CardContent>
     </Card>

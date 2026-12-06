@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { useMonthlyFocus } from '@/hooks/useMonthlyFocus';
-import { Compass, Navigation, ChevronDown } from 'lucide-react';
+import { Compass, Navigation, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -27,58 +27,7 @@ export function DirectionBar() {
   const hasCompass = !!compassText;
   const hasMonthly = !!focusText;
 
-  if (!isMobile) {
-    return (
-      <div>
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="w-full grid grid-cols-[1fr_1fr_auto] gap-6 py-2 text-left group transition-colors duration-200 rounded items-center"
-        >
-          <div className="flex items-center gap-1.5">
-            <Compass size={10} className="text-muted-foreground/30 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/70 uppercase tracking-wider transition-opacity duration-200">{t('direction.annualCompass')}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Navigation size={10} className="text-muted-foreground/30 shrink-0" />
-            <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground/70 uppercase tracking-wider transition-opacity duration-200">{t('direction.monthlyDirection')}</span>
-          </div>
-          <ChevronDown
-            size={12}
-            className={cn(
-              'text-muted-foreground/25 transition-transform duration-200 ease-out shrink-0',
-              isOpen && 'rotate-180'
-            )}
-          />
-        </button>
-
-        <div
-          className={cn(
-            'grid transition-[grid-template-rows] duration-300 ease-out',
-            isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-          )}
-        >
-          <div className="overflow-hidden">
-            <div className="grid grid-cols-2 gap-6 pb-2">
-              <div>
-                {hasCompass ? (
-                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-3">{compassText}</p>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
-                )}
-              </div>
-              <div>
-                {hasMonthly ? (
-                  <p className="text-xs text-foreground/45 italic leading-relaxed line-clamp-3">{focusText}</p>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground/25 italic">{t('direction.notSet')}</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (!isMobile) return <DirectionCard />;
 
   const preview = hasMonthly ? focusText : compassText;
 
@@ -140,5 +89,87 @@ export function DirectionBar() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Desktop: full card with annual compass and the month's direction. */
+export function DirectionCard({ onCollapse, className }: { onCollapse?: () => void; className?: string }) {
+  const { compassText, isLoading: compassLoading } = useAnnualCompass();
+  const { focusText, isLoading: monthlyLoading, currentMonth } = useMonthlyFocus();
+  const { t } = useLanguage();
+
+  if (compassLoading || monthlyLoading) return null;
+  const monthName = getMonthName(currentMonth - 1);
+
+  return (
+    <section className={cn('relative grid grid-cols-2 gap-7 rounded-2xl border border-border/60 bg-card px-5 py-4', className)}>
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/60">
+          <Compass size={15} strokeWidth={1.75} />
+          {t('direction.annualCompass')}
+        </div>
+        {compassText ? (
+          <p className="text-sm leading-relaxed text-foreground/85">{compassText}</p>
+        ) : (
+          <Link to="/settings" className="text-sm text-primary">{t('direction.setCompass')}</Link>
+        )}
+      </div>
+      <div className="space-y-2.5 border-l border-border/60 pl-7">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/60">
+          <Navigation size={15} strokeWidth={1.75} />
+          <span className="capitalize">{monthName}</span>
+        </div>
+        {focusText ? (
+          <p className="text-sm leading-relaxed text-foreground/85">{focusText}</p>
+        ) : (
+          <Link to="/settings" className="text-sm text-primary">{t('direction.setMonth', { month: monthName })}</Link>
+        )}
+      </div>
+      {onCollapse && (
+        <button
+          onClick={onCollapse}
+          aria-label={t('direction.title')}
+          aria-expanded
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-foreground/60 hover:bg-muted/20 hover:text-foreground"
+        >
+          <ChevronUp size={16} />
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Desktop: one quiet line next to the phase switch; click to expand. */
+export function DirectionCompact({ onExpand }: { onExpand: () => void }) {
+  const { compassText, isLoading: compassLoading } = useAnnualCompass();
+  const { focusText, isLoading: monthlyLoading, currentMonth } = useMonthlyFocus();
+  const { t } = useLanguage();
+
+  if (compassLoading || monthlyLoading) return null;
+  if (!compassText && !focusText) return null;
+  const monthName = getMonthName(currentMonth - 1);
+  const label = 'text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/60 flex items-center gap-1.5 shrink-0';
+
+  return (
+    <button
+      onClick={onExpand}
+      aria-expanded={false}
+      className="flex h-11 w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3.5 text-left text-sm text-foreground/85 transition-colors hover:border-border"
+    >
+      {compassText && (
+        <>
+          <span className={label}><Compass size={14} strokeWidth={1.75} />{t('direction.annualCompass')}</span>
+          <span className="min-w-0 truncate">{compassText}</span>
+        </>
+      )}
+      {compassText && focusText && <span aria-hidden className="text-foreground/40">·</span>}
+      {focusText && (
+        <>
+          <span className={label}><Navigation size={14} strokeWidth={1.75} /><span className="capitalize">{monthName}</span></span>
+          <span className="shrink-0 whitespace-nowrap">{focusText}</span>
+        </>
+      )}
+      <ChevronDown size={15} className="ml-auto shrink-0 text-foreground/60" />
+    </button>
   );
 }

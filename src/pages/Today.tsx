@@ -1,4 +1,4 @@
-import { DirectionBar } from '@/components/DirectionBar';
+import { DirectionBar, DirectionCard, DirectionCompact } from '@/components/DirectionBar';
 import { DailySTOAQuote } from '@/components/DailySTOAQuote';
 import { HabitHeatmap } from '@/components/HabitHeatmap';
 import { PrimaryFocusSection } from '@/components/PrimaryFocusSection';
@@ -16,7 +16,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { PhaseSwitch } from '@/components/PhaseSwitch';
 import { PrepareCard } from '@/components/PrepareCard';
 import { EveningReview } from '@/components/EveningReview';
-import { getAutoPhase, type DayPhase } from '@/lib/dayPhase';
+import { useDayPhase } from '@/hooks/useDayPhase';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 export default function Today() {
@@ -25,21 +25,13 @@ export default function Today() {
   const { focus } = usePrimaryFocus();
   const { t } = useLanguage();
   const isMobile = useIsMobile();
-  const [autoPhase, setAutoPhase] = useState<DayPhase>(() => getAutoPhase());
-  const [manualPhase, setManualPhase] = useState<DayPhase | null>(null);
+  const { phase, setPhase } = useDayPhase();
 
+  // Desktop: kompas je ráno rozbalený, přes den a večer sbalený do jednoho řádku.
+  const [directionOpen, setDirectionOpen] = useState(phase === 'morning');
   useEffect(() => {
-    const id = setInterval(() => {
-      const next = getAutoPhase();
-      setAutoPhase((prev) => {
-        if (prev !== next) setManualPhase(null);
-        return next;
-      });
-    }, 60_000);
-    return () => clearInterval(id);
-  }, []);
-
-  const phase = manualPhase ?? autoPhase;
+    setDirectionOpen(phase === 'morning');
+  }, [phase]);
   const {
     activeHabits,
     isLoading: habitsLoading,
@@ -78,7 +70,7 @@ export default function Today() {
     return (
       <div className="space-y-3 fade-in">
         {/* Hangs directly under the header line */}
-        <PhaseSwitch value={phase} onChange={setManualPhase} attached />
+        <PhaseSwitch value={phase} onChange={setPhase} attached />
         <WeeklyRolloverPanel />
 
         {phase === 'morning' && (
@@ -115,16 +107,35 @@ export default function Today() {
     );
   }
 
+  const startFocus = () => setIsFocusMode(true);
+  const focusSection = <PrimaryFocusSection onStartFocus={startFocus} />;
+
   return (
     <div className="space-y-5 fade-in">
-      {/* Weekly Rollover Panel */}
       <WeeklyRolloverPanel />
 
-      {/* Roční kompas | Směr měsíce */}
-      <DirectionBar />
+      {/* Fáze se na PC přepínají v horní liště; tady jen sbalený směr */}
+      {!directionOpen && (
+        <DirectionCompact onExpand={() => setDirectionOpen(true)} />
+      )}
 
-      {/* Primary Focus - The most important task */}
-      <PrimaryFocusSection onStartFocus={() => setIsFocusMode(true)} />
+      {phase === 'morning' ? (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {directionOpen && (
+            <DirectionCard onCollapse={() => setDirectionOpen(false)} className="lg:col-span-2" />
+          )}
+          <div className={directionOpen ? '' : 'lg:col-span-3'}>
+            <DailySTOAQuote />
+          </div>
+          <div className="lg:col-span-2">{focusSection}</div>
+          <PrepareCard />
+        </div>
+      ) : (
+        <>
+          {directionOpen && <DirectionCard onCollapse={() => setDirectionOpen(false)} />}
+          {phase === 'day' ? focusSection : <EveningReview />}
+        </>
+      )}
 
       {/* Three Column Layout */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -139,15 +150,12 @@ export default function Today() {
         getHabitLogs={getHabitLogs}
       />
 
-      {/* Zápis ze STOA — quiet reflective closing of the day */}
-      <div className="pt-2">
-        <DailySTOAQuote />
-      </div>
-
-
-
-
-
+      {/* Zápis ze STOA — ráno je nahoře, jinak tiché zakončení stránky */}
+      {phase !== 'morning' && (
+        <div className="pt-2">
+          <DailySTOAQuote />
+        </div>
+      )}
 
 
       {/* Quiet motivational reminder */}

@@ -12,6 +12,7 @@ import { useAnnualCompass } from '@/hooks/useAnnualCompass';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { HabitDetailCalendar } from '@/components/HabitDetailCalendar';
+import { PhaseTimesSettings } from '@/components/PhaseTimesSettings';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LANGUAGES, type Language } from '@/i18n/translations';
 import { getMonthName } from '@/lib/dates';
@@ -332,6 +333,9 @@ export default function Settings() {
           )}
         </CardContent>
       </Card>
+
+      {/* Fáze dne */}
+      <PhaseTimesSettings />
 
       {/* Preferences */}
       <Card>
