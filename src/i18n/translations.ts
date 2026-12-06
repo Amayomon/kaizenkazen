@@ -99,7 +99,6 @@ const cs = {
   'direction.title': 'Směr',
   'direction.setCompass': 'Nastavit roční kompas →',
   'direction.setMonth': 'Nastavit směr na {month} →',
-  'direction.monthPrompt': 'Jakým směrem chceš tento měsíc vykročit?',
 
   // Primary focus
   'focus.label': 'Dnešní priorita',
@@ -497,7 +496,6 @@ const en: Record<TranslationKey, string> = {
   'direction.title': 'Direction',
   'direction.setCompass': 'Set your annual compass →',
   'direction.setMonth': 'Set direction for {month} →',
-  'direction.monthPrompt': 'Which way do you want to step this month?',
 
   'focus.label': "Today's priority",
   'focus.placeholder': 'What is your single most important task today?',
@@ -873,7 +871,6 @@ const ja: Record<TranslationKey, string> = {
   'direction.title': '方向',
   'direction.setCompass': '年間コンパスを設定 →',
   'direction.setMonth': '{month}の方向を設定 →',
-  'direction.monthPrompt': '今月はどの方向へ踏み出しますか？',
 
   'focus.label': '今日の中心',
   'focus.placeholder': '今日の最も大切な一つの仕事は何ですか？',
