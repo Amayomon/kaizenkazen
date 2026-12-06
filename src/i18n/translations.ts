@@ -104,7 +104,7 @@ const cs = {
   'focus.label': 'Dnešní priorita',
   'focus.placeholder': 'Co je dnes tvůj jediný nejdůležitější úkol?',
   'focus.placeholderShort': 'Co je dnes nejdůležitější?',
-  'focus.button': 'FOCUS',
+  'focus.button': 'Soustředit se',
   'focus.paused': 'Pozastaveno',
   'focus.running': 'Soustředění',
   'focus.changeTitle': 'Změnit dnešní prioritu',

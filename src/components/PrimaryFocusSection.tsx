@@ -122,7 +122,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
 
   return (
     <Card className="group border-primary/20 bg-primary/[0.03] transition-colors">
-      <CardContent className="py-5 px-5 md:py-5 md:px-7">
+      <CardContent className="py-5 px-5 md:py-4 md:px-6">
         <div className="flex flex-col items-center text-center gap-3 md:hidden">
           <div className="flex items-center gap-2 text-primary/50">
             <Focus size={14} />
@@ -147,7 +147,7 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
           </Button>
         </div>
 
-        <div className="hidden md:flex flex-col gap-4 py-2">
+        <div className="hidden md:flex flex-col gap-2.5">
           <div className="flex items-center gap-2 text-primary">
             <Focus size={15} strokeWidth={1.75} />
             <span className="text-[11px] font-bold uppercase tracking-[0.14em]">{t('focus.label')}</span>
@@ -160,15 +160,15 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
               aria-pressed={focus.is_completed}
               aria-label={t('focus.markDone')}
               className={cn(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-primary transition-colors',
+                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-primary transition-colors',
                 focus.is_completed ? 'bg-primary text-primary-foreground' : 'text-transparent hover:text-primary/40',
               )}
             >
-              <Check size={20} />
+              <Check size={16} />
             </button>
             <p
               className={cn(
-                'flex-1 min-w-0 text-[28px] font-bold leading-snug break-words cursor-default',
+                'flex-1 min-w-0 text-xl font-semibold leading-snug break-words cursor-default',
                 focus.is_completed ? 'text-foreground/50 line-through' : 'text-foreground',
               )}
             >
@@ -176,16 +176,18 @@ export function PrimaryFocusSection({ onStartFocus }: PrimaryFocusSectionProps) 
             </p>
             <Button
               variant="ghost"
+              size="icon"
               onClick={handleStartEdit}
-              className="h-11 shrink-0 gap-2 text-sm font-normal text-foreground/70 hover:text-foreground"
+              aria-label={t('common.edit')}
+              title={t('common.edit')}
+              className="h-10 w-10 shrink-0 text-foreground/60 hover:text-foreground"
             >
-              <Pencil size={14} />
-              {t('common.edit')}
+              <Pencil size={16} />
             </Button>
             {!focus.is_completed && (
               <Button
                 onClick={onStartFocus}
-                className="h-[52px] shrink-0 rounded-full px-8 py-3.5 font-bold tracking-[0.16em] text-base animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
+                className="h-10 shrink-0 rounded-full px-6 font-semibold tracking-wide text-sm animate-breath hover:scale-[1.03] active:scale-[0.98] transition-transform duration-120"
               >
                 {t('focus.button')}
               </Button>
