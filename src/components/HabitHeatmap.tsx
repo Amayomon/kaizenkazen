@@ -15,6 +15,9 @@ import {
 import { startOfWeek } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useIsMobile } from '@/hooks/use-mobile';
+
+const MOBILE_WEEKS = 26; // na mobilu půl roku, ať jsou buňky čitelné
 
 interface HabitHeatmapProps {
   activeHabits: { id: string; name: string }[];
@@ -25,6 +28,7 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
   const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
   const { t, language } = useLanguage();
   const DAY_LABELS = useMemo(() => getShortWeekdayLabels(), [language]);
+  const isMobile = useIsMobile();
 
   const currentHabitId = selectedHabitId || (activeHabits.length > 0 ? activeHabits[0].id : null);
   const habitLogs = currentHabitId ? getHabitLogs(currentHabitId) : [];
@@ -42,7 +46,7 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
       };
     });
 
-    const weeks: (typeof dayData[0] | null)[][] = [];
+    const allWeeks: (typeof dayData[0] | null)[][] = [];
     let currentWeek: (typeof dayData[0] | null)[] = [];
     let lastWeekStart: string | null = null;
 
@@ -51,7 +55,7 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
       if (lastWeekStart !== ws) {
         if (currentWeek.length > 0) {
           while (currentWeek.length < 7) currentWeek.unshift(null);
-          weeks.push(currentWeek);
+          allWeeks.push(currentWeek);
         }
         currentWeek = [day];
         lastWeekStart = ws;
@@ -61,8 +65,10 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
     });
     if (currentWeek.length > 0) {
       while (currentWeek.length < 7) currentWeek.push(null);
-      weeks.push(currentWeek);
+      allWeeks.push(currentWeek);
     }
+
+    const weeks = isMobile ? allWeeks.slice(-MOBILE_WEEKS) : allWeeks;
 
     const monthLabels: { label: string; colStart: number }[] = [];
     let lastMonth = '';
@@ -78,7 +84,7 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
     });
 
     return { weeks, monthLabels };
-  }, [habitLogs]);
+  }, [habitLogs, isMobile]);
 
   if (activeHabits.length === 0) return null;
 
@@ -112,8 +118,8 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
               style={{
                 gridTemplateColumns: `1.25rem repeat(${weeks.length}, minmax(4px, 1fr))`,
                 gridTemplateRows: `0.9rem repeat(7, auto)`,
-                columnGap: '2px',
-                rowGap: '2px',
+                columnGap: isMobile ? '3px' : '2px',
+                rowGap: isMobile ? '3px' : '2px',
                 minWidth: `${weeks.length * 4 + 20}px`,
               }}
             >
@@ -132,10 +138,13 @@ export function HabitHeatmap({ activeHabits, getHabitLogs }: HabitHeatmapProps) 
               {DAY_LABELS.map((label, i) => (
                 <div
                   key={`d-${i}`}
-                  className="flex items-center text-[9px] text-muted-foreground/40"
+                  className="relative"
                   style={{ gridColumn: 1, gridRow: i + 2 }}
                 >
-                  {visibleDayLabelIndexes.has(i) ? label.slice(0, 2) : ''}
+                  {/* absolutně, aby popisek neovlivňoval výšku řádku */}
+                  <span className="absolute inset-y-0 left-0 flex items-center text-[9px] leading-none text-muted-foreground/40">
+                    {visibleDayLabelIndexes.has(i) ? label.slice(0, 2) : ''}
+                  </span>
                 </div>
               ))}
 
