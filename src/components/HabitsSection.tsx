@@ -36,7 +36,7 @@ function HabitRow({
         'hover:bg-muted/15',
         isCompleted && 'opacity-60'
       )}
-      style={{ touchAction: 'manipulation', WebkitUserSelect: 'none', userSelect: 'none' }}
+      style={{ touchAction: 'manipulation', WebkitUserSelect: 'none', userSelect: 'none', WebkitTouchCallout: 'none' }}
     >
       <span className={cn(
         'text-xs truncate min-w-0 transition-colors flex-1',

@@ -182,6 +182,10 @@ export function useHabits() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['habit_logs'] });
     },
+    onError: (error) => {
+      console.error('Habit toggle failed', error);
+      toast.error('Návyk se nepodařilo uložit. Zkus to znovu.');
+    },
   });
 
   const setPrimaryHabit = useMutation({
