@@ -349,6 +349,8 @@
   /* Habit confirm pulse */
   .habit-confirm {
     transition: transform 120ms ease-out;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .habit-confirm:active {
     transform: scale(0.98);
