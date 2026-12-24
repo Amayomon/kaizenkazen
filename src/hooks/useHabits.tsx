@@ -56,12 +56,22 @@ export function useHabits() {
   const habitLogsQuery = useQuery({
     queryKey: ['habit_logs', user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('habit_logs')
-        .select('*');
-      
-      if (error) throw error;
-      return data as HabitLog[];
+      // Supabase vrací max. 1000 řádků na dotaz — záznamy načítáme po stránkách,
+      // jinak by novější dny chyběly (kalendář i heatmapa by je neukázaly).
+      const PAGE = 1000;
+      const all: HabitLog[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabase
+          .from('habit_logs')
+          .select('*')
+          .order('completed_date', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, from + PAGE - 1);
+        if (error) throw error;
+        all.push(...((data ?? []) as HabitLog[]));
+        if (!data || data.length < PAGE) break;
+      }
+      return all;
     },
     enabled: !!user,
   });
@@ -156,7 +166,8 @@ export function useHabits() {
         .select('id')
         .eq('habit_id', habitId)
         .eq('completed_date', date)
-        .single();
+        .limit(1)
+        .maybeSingle();
 
       if (existing) {
         // Remove log
